@@ -19,7 +19,7 @@
                     <hr />
                     <h5 class="d-flex justify-content-center">{{ __('If you did not receive the email') }} <a
                             class="ms-1 text-secondary"
-                            href="{{ route('verification.resend') }}">{{ __('click here to request another') }}</a>
+                            href="{{ route('verification.send') }}">{{ __('click here to request another') }}</a>
                     </h5>
                 </div>
             </div>

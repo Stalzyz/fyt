@@ -25,5 +25,15 @@ class AppServiceProvider extends ServiceProvider
     public function boot()
     {
             Schema::defaultStringLength(191);
+
+        // Real mygym triggers -> queued mygym automation. No unsupported fake triggers.
+        \App\Models\User::observe(\App\Observers\UserObserver::class);
+        \App\Models\TraineeDetail::observe(\App\Observers\TraineeDetailObserver::class);
+        \App\Models\Attendance::observe(\App\Observers\AttendanceObserver::class);
+        \App\Models\Invoice::observe(\App\Observers\InvoiceObserver::class);
+        \App\Models\InvoicePayment::observe(\App\Observers\InvoicePaymentObserver::class);
+        \App\Models\Contact::observe(\App\Observers\ContactObserver::class);
+        \App\Models\Workout::observe(\App\Observers\WorkoutObserver::class);
+        \App\Models\NutritionSchedule::observe(\App\Observers\NutritionScheduleObserver::class);
     }
 }

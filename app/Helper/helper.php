@@ -477,10 +477,20 @@ if (!function_exists('setup')) {
 if (!function_exists('userLoggedHistory')) {
     function userLoggedHistory()
     {
-        $serverip = $_SERVER['REMOTE_ADDR'];
-        $data = @unserialize(file_get_contents('http://ip-api.com/php/' . $serverip));
+        $serverip = $_SERVER['REMOTE_ADDR'] ?? (function_exists('request') ? request()->ip() : null) ?? '127.0.0.1';
+        $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? '';
+        $data = [];
+        try {
+            $raw = @file_get_contents('http://ip-api.com/php/' . $serverip);
+            $decoded = $raw ? @unserialize($raw, ['allowed_classes' => false]) : null;
+            if (is_array($decoded)) {
+                $data = $decoded;
+            }
+        } catch (\Throwable $e) {
+            $data = [];
+        }
         if (isset($data['status']) && $data['status'] == 'success') {
-            $browser = new \WhichBrowser\Parser($_SERVER['HTTP_USER_AGENT']);
+            $browser = new \WhichBrowser\Parser($userAgent);
             if ($browser->device->type == 'bot') {
                 return redirect()->intended(RouteServiceProvider::HOME);
             }
@@ -488,7 +498,7 @@ if (!function_exists('userLoggedHistory')) {
             $data['browser'] = $browser->browser->name ?? null;
             $data['os'] = $browser->os->name ?? null;
             $data['language'] = isset($_SERVER['HTTP_ACCEPT_LANGUAGE']) ? mb_substr($_SERVER['HTTP_ACCEPT_LANGUAGE'], 0, 2) : null;
-            $data['device'] = User::getDevice($_SERVER['HTTP_USER_AGENT']);
+            $data['device'] = User::getDevice($userAgent);
             $data['referrer_host'] = !empty($referrerData['host']);
             $data['referrer_path'] = !empty($referrerData['path']);
             $result = json_encode($data);
@@ -559,7 +569,15 @@ if (!function_exists('defaultTrainerCreate')) {
             ['name' => 'manage attendance'],
             ['name' => 'manage today attendance'],
         ];
-        $systemTrainerRole->givePermissionTo($systemTrainerPermission);
+        $trainerPermissionNames = array_map(function ($permission) {
+            return is_array($permission) ? ($permission['name'] ?? '') : (string) $permission;
+        }, $systemTrainerPermission);
+        foreach ($trainerPermissionNames as $permissionName) {
+            if ($permissionName !== '') {
+                \Spatie\Permission\Models\Permission::firstOrCreate(['name' => $permissionName, 'guard_name' => 'web']);
+            }
+        }
+        $systemTrainerRole->givePermissionTo(array_values(array_filter($trainerPermissionNames)));
     }
 }
 
@@ -593,7 +611,15 @@ if (!function_exists('defaultTraineeCreate')) {
             ['name' => 'show health update'],
             ['name' => 'manage attendance'],
         ];
-        $systemTraineeRole->givePermissionTo($systemTraineePermission);
+        $traineePermissionNames = array_map(function ($permission) {
+            return is_array($permission) ? ($permission['name'] ?? '') : (string) $permission;
+        }, $systemTraineePermission);
+        foreach ($traineePermissionNames as $permissionName) {
+            if ($permissionName !== '') {
+                \Spatie\Permission\Models\Permission::firstOrCreate(['name' => $permissionName, 'guard_name' => 'web']);
+            }
+        }
+        $systemTraineeRole->givePermissionTo(array_values(array_filter($traineePermissionNames)));
     }
 }
 
@@ -2160,6 +2186,11 @@ if (!function_exists('NewPermission')) {
             ['name' => 'manage product booking', 'guard_name' => 'web', 'roles' => ['owner', 'manager']],
             ['name' => 'create product booking', 'guard_name' => 'web', 'roles' => ['owner', 'manager']],
             ['name' => 'delete product booking', 'guard_name' => 'web', 'roles' => ['owner', 'manager']],
+            // mygym Automation Centre
+            ['name' => 'manage whatsapp', 'guard_name' => 'web', 'roles' => ['owner', 'manager']],
+            ['name' => 'manage email templates', 'guard_name' => 'web', 'roles' => ['owner', 'manager']],
+            ['name' => 'manage automation', 'guard_name' => 'web', 'roles' => ['owner', 'manager']],
+            ['name' => 'manage communication', 'guard_name' => 'web', 'roles' => ['owner', 'manager']],
         ];
 
         foreach ($permissions as $permData) {

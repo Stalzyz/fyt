@@ -17,3 +17,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
+
+// Meta WhatsApp Cloud API webhooks. Public callback, signature-verified in controller. CSRF is not applicable to /api.
+Route::get('/whatsapp/webhook', [\App\Http\Controllers\Communication\WhatsAppWebhookController::class, 'verify'])->name('whatsapp.webhook.verify');
+Route::post('/whatsapp/webhook', [\App\Http\Controllers\Communication\WhatsAppWebhookController::class, 'receive'])->name('whatsapp.webhook.receive');

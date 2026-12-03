@@ -15,6 +15,10 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
+        // mygym Automation Centre
+        $schedule->command('automation:process-due')->everyMinute()->withoutOverlapping();
+        $schedule->command('automation:sync-whatsapp-templates')->everySixHours()->withoutOverlapping();
+        // Membership expiry / inactivity scanning are added as queued jobs; no fake triggers are exposed.
         // $schedule->command('inspire')->hourly();
     }
 

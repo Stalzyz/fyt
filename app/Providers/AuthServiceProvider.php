@@ -25,6 +25,13 @@ class AuthServiceProvider extends ServiceProvider
     {
         $this->registerPolicies();
 
+        // mygym Automation Centre permissions. Super admins/owners pass; spatie permissions can grant others.
+        Gate::before(function ($user, $ability) {
+            if (! str_starts_with($ability, 'manage ')) return null;
+            if (in_array($user->type, ['super admin', 'owner'], true)) return true;
+            return null; // fall through to spatie/laravel-permission
+        });
+
         //
     }
 }

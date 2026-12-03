@@ -319,6 +319,23 @@
 
                 @endif
 
+                {{-- ============ COMMUNICATION / AUTOMATION ============ --}}
+                @if (Gate::check('manage automation') || Gate::check('manage whatsapp') || Gate::check('manage email templates') || Gate::check('manage communication'))
+                    <li class="pc-item pc-caption"><label>{{ __('Automation') }}</label><i class="ti ti-bolt"></i></li>
+                    @if (Gate::check('manage automation'))
+                        <li class="pc-item {{ request()->is('app/automation*') ? 'active' : '' }}"><a href="{{ route('automation.index') }}" class="pc-link"><span class="pc-micon"><i class="ti ti-bolt"></i></span><span class="pc-mtext">{{ __('Automation Centre') }}</span></a></li>
+                    @endif
+                    @if (Gate::check('manage whatsapp'))
+                        <li class="pc-item pc-hasmenu {{ request()->is('app/communication/whatsapp*') ? 'pc-trigger active' : '' }}"><a href="#!" class="pc-link"><span class="pc-micon"><i class="ti ti-brand-whatsapp"></i></span><span class="pc-mtext">{{ __('WhatsApp') }}</span><span class="pc-arrow"><i data-feather="chevron-right"></i></span></a><ul class="pc-submenu"><li class="pc-item"><a class="pc-link" href="{{ route('communication.whatsapp.settings') }}"><span class="pc-micon"><i class="ti ti-settings"></i></span>{{ __('Cloud API') }}</a></li><li class="pc-item"><a class="pc-link" href="{{ route('communication.whatsapp.templates') }}"><span class="pc-micon"><i class="ti ti-template"></i></span>{{ __('Template Library') }}</a></li></ul></li>
+                    @endif
+                    @if (Gate::check('manage email templates'))
+                        <li class="pc-item {{ request()->is('app/communication/email/templates*') ? 'active' : '' }}"><a href="{{ route('communication.email.templates') }}" class="pc-link"><span class="pc-micon"><i class="ti ti-mail"></i></span><span class="pc-mtext">{{ __('Email Templates') }}</span></a></li>
+                    @endif
+                    @if (Gate::check('manage communication'))
+                        <li class="pc-item {{ request()->is('app/communication/logs*') ? 'active' : '' }}"><a href="{{ route('communication.logs') }}" class="pc-link"><span class="pc-micon"><i class="ti ti-history"></i></span><span class="pc-mtext">{{ __('Communication Logs') }}</span></a></li>
+                    @endif
+                @endif
+
                 {{-- ============ WORKSPACE ============ --}}
                 @if (Gate::check('manage category') ||
                         Gate::check('manage event type') ||

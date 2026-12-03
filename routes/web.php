@@ -502,3 +502,49 @@ Route::get('product-detail/{id}', [ProductBookingController::class, 'productDeta
 
 
 
+
+
+// ------------------------------- mygym Email & WhatsApp Automation Centre -------------------------------
+Route::prefix('app')->middleware(['auth', 'XSS'])->group(function () {
+    Route::prefix('communication')->group(function () {
+        Route::get('/', fn () => redirect()->route('automation.index'));
+
+        Route::prefix('whatsapp')->group(function () {
+            Route::get('/settings', [\App\Http\Controllers\Communication\WhatsAppSettingsController::class, 'index'])->name('communication.whatsapp.settings');
+            Route::post('/settings', [\App\Http\Controllers\Communication\WhatsAppSettingsController::class, 'store'])->name('communication.whatsapp.store');
+            Route::post('/settings/{account}/verify', [\App\Http\Controllers\Communication\WhatsAppSettingsController::class, 'verify'])->name('communication.whatsapp.verify');
+            Route::post('/settings/{account}/synchronise-templates', [\App\Http\Controllers\Communication\WhatsAppSettingsController::class, 'sync'])->name('communication.whatsapp.sync');
+            Route::post('/settings/{account}/disconnect', [\App\Http\Controllers\Communication\WhatsAppSettingsController::class, 'disconnect'])->name('communication.whatsapp.disconnect');
+
+            Route::get('/templates', [\App\Http\Controllers\Communication\WhatsAppTemplateController::class, 'index'])->name('communication.whatsapp.templates');
+            Route::post('/templates/{account}/synchronise', [\App\Http\Controllers\Communication\WhatsAppTemplateController::class, 'sync'])->name('communication.whatsapp.templates.sync');
+            Route::get('/templates/{template}', [\App\Http\Controllers\Communication\WhatsAppTemplateController::class, 'show'])->name('communication.whatsapp.templates.show');
+        });
+
+        Route::prefix('email/templates')->group(function () {
+            Route::get('/', [\App\Http\Controllers\Communication\EmailTemplateController::class, 'index'])->name('communication.email.templates');
+            Route::post('/', [\App\Http\Controllers\Communication\EmailTemplateController::class, 'store'])->name('communication.email.templates.store');
+            Route::put('/{template}', [\App\Http\Controllers\Communication\EmailTemplateController::class, 'update'])->name('communication.email.templates.update');
+            Route::post('/{template}/duplicate', [\App\Http\Controllers\Communication\EmailTemplateController::class, 'duplicate'])->name('communication.email.templates.duplicate');
+            Route::post('/{template}/archive', [\App\Http\Controllers\Communication\EmailTemplateController::class, 'archive'])->name('communication.email.templates.archive');
+            Route::post('/{template}/preview', [\App\Http\Controllers\Communication\EmailTemplateController::class, 'preview'])->name('communication.email.templates.preview');
+            Route::post('/{template}/test', [\App\Http\Controllers\Communication\EmailTemplateController::class, 'test'])->name('communication.email.templates.test');
+        });
+
+        Route::get('/logs', [\App\Http\Controllers\Communication\AutomationController::class, 'communicationLogs'])->name('communication.logs');
+    });
+
+    Route::prefix('automation')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Communication\AutomationController::class, 'index'])->name('automation.index');
+        Route::get('/events', [\App\Http\Controllers\Communication\AutomationController::class, 'events'])->name('automation.events');
+        Route::post('/', [\App\Http\Controllers\Communication\AutomationController::class, 'store'])->name('automation.store');
+        Route::put('/{workflow}', [\App\Http\Controllers\Communication\AutomationController::class, 'update'])->name('automation.update');
+        Route::post('/{workflow}/publish', [\App\Http\Controllers\Communication\AutomationController::class, 'publish'])->name('automation.publish');
+        Route::post('/{workflow}/activate', [\App\Http\Controllers\Communication\AutomationController::class, 'activate'])->name('automation.activate');
+        Route::post('/{workflow}/pause', [\App\Http\Controllers\Communication\AutomationController::class, 'pause'])->name('automation.pause');
+        Route::post('/{workflow}/duplicate', [\App\Http\Controllers\Communication\AutomationController::class, 'duplicate'])->name('automation.duplicate');
+        Route::post('/{workflow}/archive', [\App\Http\Controllers\Communication\AutomationController::class, 'archive'])->name('automation.archive');
+        Route::get('/{workflow}/executions', [\App\Http\Controllers\Communication\AutomationController::class, 'executions'])->name('automation.executions');
+        Route::post('/{workflow}/test', [\App\Http\Controllers\Communication\AutomationController::class, 'test'])->name('automation.test');
+    });
+});

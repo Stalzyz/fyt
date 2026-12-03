@@ -24,7 +24,7 @@ class XSS
             return redirect()->back()->with('error', __("File type not supported."));
         }
         if (\Auth::check()) {
-            \App::setLocale(\Auth::user()->lang);
+            \App::setLocale(\Auth::user()->lang ?? 'en');
 
             $timezone = getSettingsValByName('timezone');
             \Config::set('app.timezone', $timezone);

@@ -25,7 +25,7 @@ class RegisteredUserController extends Controller
     public function create()
     {
         $user = User::find(1);
-        App::setLocale($user->lang);
+        App::setLocale($user?->lang ?? 'en');
         $registerPage = getSettingsValByName('register_page');
 
         if ($registerPage == 'on') {
@@ -73,7 +73,7 @@ class RegisteredUserController extends Controller
         $owner_email_verification = getSettingsValByName('owner_email_verification');
         $owner = User::create($userData);
 
-        $userRole = Role::findByName('owner');
+        $userRole = Role::firstOrCreate(['name' => 'owner', 'guard_name' => 'web'], ['name' => 'owner', 'guard_name' => 'web']);
         $owner->assignRole($userRole);
         Auth::login($owner);
         defaultTrainerCreate($owner->id);
