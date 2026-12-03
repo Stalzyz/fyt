@@ -321,17 +321,17 @@ div:where(.swal2-icon){
 body { background-color: var(--mygym-bg) !important; color: var(--mygym-text); }
 
 /* sidebar */
-.pc-sidebar { background: #0b3b3a !important; border-right: 1px solid rgba(255,255,255,.06); }
+.pc-sidebar { border-right: 1px solid var(--mygym-border); }
 .pc-sidebar .pc-navbar { padding: 8px; }
-.pc-sidebar .pc-link { color: rgba(255,255,255,.82) !important; border-radius: 10px; margin: 2px 0; }
-.pc-sidebar .pc-link:hover { background: rgba(255,255,255,.08) !important; color: #fff !important; }
+.pc-sidebar .pc-link { border-radius: 0 !important; margin: 0; }
+.pc-sidebar .pc-link:hover { background: transparent !important; }
 .pc-sidebar .pc-item.active > .pc-link,
 .pc-sidebar .pc-item.pc-trigger.active > .pc-link,
 .pc-sidebar .pc-item .pc-submenu .pc-item.active > .pc-link {
     background: var(--mygym-primary) !important; color: #fff !important; font-weight: 600;
 }
 .pc-sidebar .pc-item.active > .pc-link .pc-micon i,
-.pc-sidebar .pc-item.pc-trigger.active > .pc-link .pc-micon i { color: #fff !important; }
+.pc-sidebar .pc-item.pc-trigger.active > .pc-link .pc-micon i { color: var(--mygym-primary) !important; }
 .pc-sidebar .pc-caption { padding: 14px 12px 6px; opacity: .85; }
 .pc-sidebar .pc-caption label {
     color: var(--mygym-accent) !important; text-transform: uppercase; letter-spacing: .08em;
@@ -395,3 +395,113 @@ a:hover { color: var(--mygym-primary-dark); }
 body[data-pc-theme="dark"] { --mygym-bg: #0f172a; --mygym-card: #111827; --mygym-text: #e5e7eb; --mygym-border: #1f2937; --mygym-muted: #94a3b8; }
 body[data-pc-theme="dark"] .pc-header, body[data-pc-theme="dark"] .card { background: var(--mygym-card) !important; }
 body[data-pc-theme="dark"] .table { --bs-table-bg: var(--mygym-card); }
+
+/* ============================================================
+   mygym FLAT UI: no rounded rectangle blocks; icons + text only
+   ============================================================ */
+:root { --mygym-radius: 0px; }
+
+/* kill rounded corners everywhere in app chrome */
+.pc-sidebar,
+.pc-header,
+.pc-item,
+.pc-link,
+.pc-micon,
+.pc-caption,
+.pc-submenu,
+.page-header,
+.page-block,
+.card,
+.custom-card,
+.card-header,
+.card-body,
+.card-footer,
+.btn,
+.btn-primary,
+.btn-secondary,
+.btn-warning,
+.btn-danger,
+.form-control,
+.form-select,
+.input-group,
+.input-group-text,
+.dropdown-menu,
+.dropdown-item,
+.modal-content,
+.alert,
+.badge,
+.table,
+.list-group,
+.list-group-item,
+.pagination .page-link,
+.pagination .page-item,
+.pc-footer,
+.panel,
+.well,
+.rounded,
+[class*="rounded-"] {
+    border-radius: 0 !important;
+}
+
+/* remove rectangle/card blocks: icons + text sit on transparent space */
+.card,
+.custom-card,
+.panel,
+.well,
+.page-block,
+.page-header,
+.card-header,
+.card-body,
+.card-footer {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+.card,
+.custom-card { padding-left: 0 !important; padding-right: 0 !important; }
+.card-header { padding-left: 0 !important; padding-right: 0 !important; border: 0 !important; }
+.card-body { padding-left: 0 !important; padding-right: 0 !important; }
+.page-header { padding-left: 0 !important; padding-right: 0 !important; }
+
+/* no shadows on rectangle blocks */
+.pc-header,
+.pc-sidebar,
+.page-header,
+.card,
+.custom-card,
+.btn,
+.dropdown-menu,
+.modal-content,
+.alert,
+.table,
+.form-control,
+.form-select,
+.pagination .page-link { box-shadow: none !important; }
+
+/* light theme must produce light sidebar */
+body[data-pc-theme="light"][data-pc-sidebar-theme="light"] .pc-sidebar,
+body[data-pc-theme="light"][data-pc-sidebar-theme="light"] .pc-sidebar .navbar-content,
+body[data-pc-theme="light"][data-pc-sidebar-theme="light"] .pc-sidebar .m-header {
+    background: #ffffff !important;
+    color: #1f2937 !important;
+}
+body[data-pc-theme="light"][data-pc-sidebar-theme="light"] .pc-sidebar .pc-link,
+body[data-pc-theme="light"][data-pc-sidebar-theme="light"] .pc-sidebar .pc-caption label,
+body[data-pc-theme="light"][data-pc-sidebar-theme="light"] .pc-sidebar .pc-mtext {
+    color: #1f2937 !important;
+}
+body[data-pc-theme="light"][data-pc-sidebar-theme="light"] .pc-sidebar .pc-link:hover,
+body[data-pc-theme="light"][data-pc-sidebar-theme="light"] .pc-sidebar .pc-item.active > .pc-link,
+body[data-pc-theme="light"][data-pc-sidebar-theme="light"] .pc-sidebar .pc-item.pc-trigger.active > .pc-link {
+    background: transparent !important;
+}
+body[data-pc-theme="light"][data-pc-sidebar-theme="light"] .pc-sidebar .pc-link:hover .pc-mtext,
+body[data-pc-theme="light"][data-pc-sidebar-theme="light"] .pc-sidebar .pc-link:hover .pc-micon i,
+body[data-pc-theme="light"][data-pc-sidebar-theme="light"] .pc-sidebar .pc-item.active > .pc-link .pc-mtext,
+body[data-pc-theme="light"][data-pc-sidebar-theme="light"] .pc-sidebar .pc-item.active > .pc-link .pc-micon i,
+body[data-pc-theme="light"][data-pc-sidebar-theme="light"] .pc-sidebar .pc-item.pc-trigger.active > .pc-link .pc-mtext,
+body[data-pc-theme="light"][data-pc-sidebar-theme="light"] .pc-sidebar .pc-item.pc-trigger.active > .pc-link .pc-micon i {
+    color: var(--mygym-primary) !important;
+}
+body[data-pc-theme="light"][data-pc-sidebar-theme="light"] .pc-sidebar .pc-caption label { color: var(--mygym-accent-dark) !important; }

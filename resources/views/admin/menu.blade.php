@@ -63,18 +63,18 @@
                                 style="display: {{ in_array($routeName, ['users.index', 'logged.history', 'role.index', 'role.create', 'role.edit']) ? 'block' : 'none' }}">
                                 @if (Gate::check('manage user'))
                                     <li class="pc-item {{ in_array($routeName, ['users.index']) ? 'active' : '' }}">
-                                        <a class="pc-link" href="{{ route('users.index') }}">{{ __('Team Members') }}</a>
+                                        <a class="pc-link" href="{{ route('users.index') }}"><span class="pc-micon"><i class="ti ti-user"></i></span>{{ __('Team Members') }}</a>
                                     </li>
                                 @endif
                                 @if (Gate::check('manage role'))
                                     <li class="pc-item {{ in_array($routeName, ['role.index', 'role.create', 'role.edit']) ? 'active' : '' }}">
-                                        <a class="pc-link" href="{{ route('role.index') }}">{{ __('Roles & Permissions') }}</a>
+                                        <a class="pc-link" href="{{ route('role.index') }}"><span class="pc-micon"><i class="ti ti-key"></i></span>{{ __('Roles & Permissions') }}</a>
                                     </li>
                                 @endif
                                 @if ($pricing_feature_settings == 'off' || $subscription->enabled_logged_history == 1)
                                     @if (Gate::check('manage logged history'))
                                         <li class="pc-item {{ in_array($routeName, ['logged.history']) ? 'active' : '' }}">
-                                            <a class="pc-link" href="{{ route('logged.history') }}">{{ __('Activity Log') }}</a>
+                                            <a class="pc-link" href="{{ route('logged.history') }}"><span class="pc-micon"><i class="ti ti-history"></i></span>{{ __('Activity Log') }}</a>
                                         </li>
                                     @endif
                                 @endif
@@ -135,17 +135,17 @@
                                 style="display: {{ in_array($routeName, ['attendances.index', 'today.attendance', 'bulk.attendance']) ? 'block' : 'none' }}">
                                 @if (Gate::check('manage attendance'))
                                     <li class="pc-item {{ in_array($routeName, ['attendances.index']) ? 'active' : '' }}">
-                                        <a class="pc-link" href="{{ route('attendances.index') }}">{{ __('All Check-ins') }}</a>
+                                        <a class="pc-link" href="{{ route('attendances.index') }}"><span class="pc-micon"><i class="ti ti-circle-check"></i></span>{{ __('All Check-ins') }}</a>
                                     </li>
                                 @endif
                                 @if (Gate::check('create bulk attendance'))
                                     <li class="pc-item {{ in_array($routeName, ['bulk.attendance']) ? 'active' : '' }}">
-                                        <a class="pc-link" href="{{ route('bulk.attendance') }}">{{ __('Bulk Check-in') }}</a>
+                                        <a class="pc-link" href="{{ route('bulk.attendance') }}"><span class="pc-micon"><i class="ti ti-list-check"></i></span>{{ __('Bulk Check-in') }}</a>
                                     </li>
                                 @endif
                                 @if (Gate::check('manage today attendance'))
                                     <li class="pc-item {{ in_array($routeName, ['today.attendance']) ? 'active' : '' }}">
-                                        <a class="pc-link" href="{{ route('today.attendance') }}">{{ __('Today') }}</a>
+                                        <a class="pc-link" href="{{ route('today.attendance') }}"><span class="pc-micon"><i class="ti ti-calendar-check"></i></span>{{ __('Today') }}</a>
                                     </li>
                                 @endif
                             </ul>
@@ -204,12 +204,12 @@
                                 style="display: {{ in_array($routeName, ['workouts.index', 'today.workout']) ? 'block' : 'none' }}">
                                 @if (Gate::check('manage workout'))
                                     <li class="pc-item {{ in_array($routeName, ['workouts.index']) ? 'active' : '' }}">
-                                        <a class="pc-link" href="{{ route('workouts.index') }}">{{ __('All Programs') }}</a>
+                                        <a class="pc-link" href="{{ route('workouts.index') }}"><span class="pc-micon"><i class="ti ti-player-play"></i></span>{{ __('All Programs') }}</a>
                                     </li>
                                 @endif
                                 @if (Gate::check('manage today workout'))
                                     <li class="pc-item {{ in_array($routeName, ['today.workout']) ? 'active' : '' }}">
-                                        <a class="pc-link" href="{{ route('today.workout') }}">{{ __('Today') }}</a>
+                                        <a class="pc-link" href="{{ route('today.workout') }}"><span class="pc-micon"><i class="ti ti-calendar-today"></i></span>{{ __('Today') }}</a>
                                     </li>
                                 @endif
                             </ul>
@@ -275,12 +275,12 @@
                                 style="display: {{ in_array($routeName, ['invoices.index', 'invoices.edit', 'invoices.create', 'invoices.show', 'expense.index']) ? 'block' : 'none' }}">
                                 @if (Gate::check('manage invoice'))
                                     <li class="pc-item {{ in_array($routeName, ['invoices.index', 'invoices.create', 'invoices.show', 'invoices.edit']) ? 'active' : '' }}">
-                                        <a class="pc-link" href="{{ route('invoices.index') }}">{{ __('Invoices') }}</a>
+                                        <a class="pc-link" href="{{ route('invoices.index') }}"><span class="pc-micon"><i class="ti ti-file-invoice"></i></span>{{ __('Invoices') }}</a>
                                     </li>
                                 @endif
                                 @if (Gate::check('manage expense'))
                                     <li class="pc-item {{ in_array($routeName, ['expense.index']) ? 'active' : '' }}">
-                                        <a class="pc-link" href="{{ route('expense.index') }}">{{ __('Expenses') }}</a>
+                                        <a class="pc-link" href="{{ route('expense.index') }}"><span class="pc-micon"><i class="ti ti-receipt"></i></span>{{ __('Expenses') }}</a>
                                     </li>
                                 @endif
                             </ul>
@@ -307,11 +307,11 @@
                                 style="display: {{ in_array($routeName, ['product.index', 'product-booking.index']) ? 'block' : 'none' }}">
                                 @if (Gate::check('manage product'))
                                     <li class="pc-item {{ in_array($routeName, ['product.index']) ? 'active' : '' }}">
-                                        <a class="pc-link" href="{{ route('product.index') }}">{{ __('Products') }}</a>
+                                        <a class="pc-link" href="{{ route('product.index') }}"><span class="pc-micon"><i class="ti ti-package"></i></span>{{ __('Products') }}</a>
                                     </li>
                                 @endif
                                 <li class="pc-item {{ in_array($routeName, ['product-booking.index']) ? 'active' : '' }}">
-                                    <a class="pc-link" href="{{ route('product-booking.index') }}">{{ __('Orders') }}</a>
+                                    <a class="pc-link" href="{{ route('product-booking.index') }}"><span class="pc-micon"><i class="ti ti-shopping-cart"></i></span>{{ __('Orders') }}</a>
                                 </li>
                             </ul>
                         </li>
@@ -387,27 +387,27 @@
                                 style="display: {{ in_array($routeName, ['homepage.index', 'FAQ.index', 'pages.index', 'footerSetting']) ? 'block' : 'none' }}">
                                 @if (Gate::check('manage home page'))
                                     <li class="pc-item {{ in_array($routeName, ['homepage.index']) ? 'active' : '' }}">
-                                        <a href="{{ route('homepage.index') }}" class="pc-link">{{ __('Landing') }}</a>
+                                        <a href="{{ route('homepage.index') }}" class="pc-link"><span class="pc-micon"><i class="ti ti-home"></i></span>{{ __('Landing') }}</a>
                                     </li>
                                 @endif
                                 @if (Gate::check('manage Page'))
                                     <li class="pc-item {{ in_array($routeName, ['pages.index']) ? 'active' : '' }}">
-                                        <a href="{{ route('pages.index') }}" class="pc-link">{{ __('Pages') }}</a>
+                                        <a href="{{ route('pages.index') }}" class="pc-link"><span class="pc-micon"><i class="ti ti-file-text"></i></span>{{ __('Pages') }}</a>
                                     </li>
                                 @endif
                                 @if (Gate::check('manage FAQ'))
                                     <li class="pc-item {{ in_array($routeName, ['FAQ.index']) ? 'active' : '' }}">
-                                        <a href="{{ route('FAQ.index') }}" class="pc-link">{{ __('FAQ') }}</a>
+                                        <a href="{{ route('FAQ.index') }}" class="pc-link"><span class="pc-micon"><i class="ti ti-help-circle"></i></span>{{ __('FAQ') }}</a>
                                     </li>
                                 @endif
                                 @if (Gate::check('manage footer'))
                                     <li class="pc-item {{ in_array($routeName, ['footerSetting']) ? 'active' : '' }}">
-                                        <a href="{{ route('footerSetting') }}" class="pc-link">{{ __('Footer') }}</a>
+                                        <a href="{{ route('footerSetting') }}" class="pc-link"><span class="pc-micon"><i class="ti ti-layout-navbar"></i></span>{{ __('Footer') }}</a>
                                     </li>
                                 @endif
                                 @if (Gate::check('manage auth page'))
                                     <li class="pc-item {{ in_array($routeName, ['authPage.index']) ? 'active' : '' }}">
-                                        <a href="{{ route('authPage.index') }}" class="pc-link">{{ __('Auth Pages') }}</a>
+                                        <a href="{{ route('authPage.index') }}" class="pc-link"><span class="pc-micon"><i class="ti ti-lock"></i></span>{{ __('Auth Pages') }}</a>
                                     </li>
                                 @endif
                             </ul>
