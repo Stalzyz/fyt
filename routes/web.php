@@ -548,3 +548,13 @@ Route::prefix('app')->middleware(['auth', 'XSS'])->group(function () {
         Route::post('/{workflow}/test', [\App\Http\Controllers\Communication\AutomationController::class, 'test'])->name('automation.test');
     });
 });
+
+// ------------------------------- mygym QR Attendance -------------------------------
+Route::prefix('app')->middleware(['auth', 'XSS'])->group(function () {
+    Route::prefix('qr-attendance')->group(function () {
+        Route::get('/', [\App\Http\Controllers\QrAttendanceController::class, 'index'])->name('qr.attendance.index');
+        Route::get('scan', [\App\Http\Controllers\QrAttendanceController::class, 'scan'])->name('qr.attendance.scan');
+        Route::post('scan', [\App\Http\Controllers\QrAttendanceController::class, 'store'])->name('qr.attendance.store');
+        Route::get('{user}/download', [\App\Http\Controllers\QrAttendanceController::class, 'download'])->name('qr.attendance.download');
+    });
+});

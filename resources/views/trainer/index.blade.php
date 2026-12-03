@@ -29,10 +29,16 @@
                         <div class="col">
                             <h5>{{ __('Coach List') }}</h5>
                         </div>
-                        @if (Gate::check('create trainer'))
-                            <div class="col-auto">
-                                <a href="{{ route('trainers.create') }}" class="btn btn-secondary" data-size="lg" data-title="{{ __('Create Trainer') }}"> <i
-                                        class="ti ti-circle-plus align-text-bottom"></i> {{ __('Create Trainer') }}</a>
+                        @if (Gate::check('create trainer') || Gate::check('create attendance'))
+                            <div class="col-auto d-flex flex-wrap gap-2">
+                                @if (Gate::check('create attendance'))
+                                    <a href="{{ route('qr.attendance.scan') }}" class="btn btn-primary" data-size="lg" data-title="{{ __('Scan QR for admission') }}"> <i
+                                            class="ti ti-scan align-text-bottom"></i> {{ __('Scan QR') }}</a>
+                                @endif
+                                @if (Gate::check('create trainer'))
+                                    <a href="{{ route('trainers.create') }}" class="btn btn-secondary" data-size="lg" data-title="{{ __('Create Trainer') }}"> <i
+                                            class="ti ti-circle-plus align-text-bottom"></i> {{ __('Create Trainer') }}</a>
+                                @endif
                             </div>
                         @endif
                     </div>
@@ -48,7 +54,7 @@
                                     <th>{{ __('Phone Number') }}</th>
                                     <th>{{ __('Classes') }}</th>
                                     <th>{{ __('Status') }}</th>
-                                    @if (Gate::check('edit trainer') || Gate::check('delete trainer') || Gate::check('show trainer'))
+                                    @if (Gate::check('edit trainer') || Gate::check('delete trainer') || Gate::check('show trainer') || Gate::check('create attendance') || Gate::check('manage attendance'))
                                         <th>{{ __('Action') }}</th>
                                     @endif
                                 </tr>
@@ -81,10 +87,16 @@
                                             @endif
 
                                         </td>
-                                        @if (Gate::check('edit trainer') || Gate::check('delete trainer') || Gate::check('show trainer'))
+                                        @if (Gate::check('edit trainer') || Gate::check('delete trainer') || Gate::check('show trainer') || Gate::check('create attendance') || Gate::check('manage attendance'))
                                             <td>
                                                 <div class="cart-action">
                                                     {!! Form::open(['method' => 'DELETE', 'route' => ['trainers.destroy', encrypt($trainer->id)]]) !!}
+                                                    @if (Gate::check('create attendance'))
+                                                        <a class="btn btn-icon avtar-xs btn-link-primary" data-bs-toggle="tooltip" data-bs-original-title="{{ __('Scan QR for admission') }}" href="{{ route('qr.attendance.scan') }}"><i data-feather="scan-line"></i></a>
+                                                    @endif
+                                                    @if (Gate::check('manage attendance'))
+                                                        <a class="btn btn-icon avtar-xs btn-link-secondary" data-bs-toggle="tooltip" data-bs-original-title="{{ __('QR admission code') }}" href="{{ route('qr.attendance.download', $trainer->id) }}"><i class="ti ti-qrcode"></i></a>
+                                                    @endif
                                                     @can('show trainer')
                                                         <a class="avtar avtar-xs btn-link-warning text-warning "
                                                             data-bs-toggle="tooltip" data-size="lg"

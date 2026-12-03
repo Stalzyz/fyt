@@ -125,17 +125,27 @@
 
                     @if (Gate::check('manage attendance') || Gate::check('manage today attendance'))
                         <li
-                            class="pc-item pc-hasmenu {{ in_array($routeName, ['attendances.index', 'today.attendance', 'bulk.attendance']) ? 'pc-trigger active' : '' }}">
+                            class="pc-item pc-hasmenu {{ in_array($routeName, ['attendances.index', 'today.attendance', 'bulk.attendance', 'qr.attendance.index', 'qr.attendance.scan']) ? 'pc-trigger active' : '' }}">
                             <a href="#!" class="pc-link">
                                 <span class="pc-micon"><i class="ti ti-door-enter"></i></span>
                                 <span class="pc-mtext">{{ __('Check-ins') }}</span>
                                 <span class="pc-arrow"><i data-feather="chevron-right"></i></span>
                             </a>
                             <ul class="pc-submenu"
-                                style="display: {{ in_array($routeName, ['attendances.index', 'today.attendance', 'bulk.attendance']) ? 'block' : 'none' }}">
+                                style="display: {{ in_array($routeName, ['attendances.index', 'today.attendance', 'bulk.attendance', 'qr.attendance.index', 'qr.attendance.scan']) ? 'block' : 'none' }}">
                                 @if (Gate::check('manage attendance'))
                                     <li class="pc-item {{ in_array($routeName, ['attendances.index']) ? 'active' : '' }}">
                                         <a class="pc-link" href="{{ route('attendances.index') }}"><span class="pc-micon"><i class="ti ti-circle-check"></i></span>{{ __('All Check-ins') }}</a>
+                                    </li>
+                                @endif
+                                @if (Gate::check('create attendance'))
+                                    <li class="pc-item {{ in_array($routeName, ['qr.attendance.scan']) ? 'active' : '' }}">
+                                        <a class="pc-link" href="{{ route('qr.attendance.scan') }}"><span class="pc-micon"><i class="ti ti-scan"></i></span>{{ __('Scan QR') }}</a>
+                                    </li>
+                                @endif
+                                @if (Gate::check('manage attendance'))
+                                    <li class="pc-item {{ in_array($routeName, ['qr.attendance.index']) ? 'active' : '' }}">
+                                        <a class="pc-link" href="{{ route('qr.attendance.index') }}"><span class="pc-micon"><i class="ti ti-qrcode"></i></span>{{ __('QR Generator') }}</a>
                                     </li>
                                 @endif
                                 @if (Gate::check('create bulk attendance'))

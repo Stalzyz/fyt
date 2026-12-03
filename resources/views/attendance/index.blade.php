@@ -16,10 +16,18 @@
 @endsection
 @section('card-action-btn')
     @if (Gate::check('create attendance'))
+        <a class="btn btn-primary btn-sm ml-20" href="{{ route('qr.attendance.scan') }}"> <i class="ti ti-scan mr-5"></i>
+            {{ __('Scan QR') }}
+        </a>
         <a class="btn btn-secondary btn-sm ml-20 customModal" href="#" data-size="md"
             data-url="{{ route('attendances.create') }}" data-title="{{ __('Create Attendance') }}"> <i
                 class="ti-plus mr-5"></i>
             {{ __('Create Attendance') }}
+        </a>
+    @endif
+    @if (Gate::check('manage attendance'))
+        <a class="btn btn-secondary btn-sm ml-20" href="{{ route('qr.attendance.index') }}"> <i class="ti ti-qrcode mr-5"></i>
+            {{ __('QR Generator') }}
         </a>
     @endif
 @endsection
@@ -33,12 +41,24 @@
                         <div class="col">
                             <h5>{{ __('Attendance List') }}</h5>
                         </div>
-                        @if (Gate::check('create attendance'))
-                            <div class="col-auto">
-                                <a href="#" class="btn btn-secondary customModal" data-size="lg"
-                                    data-url="{{ route('attendances.create') }}" data-title="{{ __('Create Attendance') }}">
-                                    <i class="ti ti-circle-plus align-text-bottom"></i>
-                                    {{ __('Create Attendance') }}</a>
+                        @if (Gate::check('create attendance') || Gate::check('manage attendance'))
+                            <div class="col-auto d-flex flex-wrap gap-2">
+                                @if (Gate::check('create attendance'))
+                                    <a href="{{ route('qr.attendance.scan') }}" class="btn btn-primary">
+                                        <i class="ti ti-scan align-text-bottom"></i>
+                                        {{ __('Scan QR') }}</a>
+                                @endif
+                                @if (Gate::check('manage attendance'))
+                                    <a href="{{ route('qr.attendance.index') }}" class="btn btn-secondary">
+                                        <i class="ti ti-qrcode align-text-bottom"></i>
+                                        {{ __('QR Generator') }}</a>
+                                @endif
+                                @if (Gate::check('create attendance'))
+                                    <a href="#" class="btn btn-secondary customModal" data-size="lg"
+                                        data-url="{{ route('attendances.create') }}" data-title="{{ __('Create Attendance') }}">
+                                        <i class="ti ti-circle-plus align-text-bottom"></i>
+                                        {{ __('Create Attendance') }}</a>
+                                @endif
                             </div>
                         @endif
                     </div>
