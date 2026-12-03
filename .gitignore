@@ -1,0 +1,36 @@
+# PHP / Laravel
+/vendor
+/node_modules
+.env
+.env.backup
+.env.production
+.phpunit.result.cache
+Homestead.json
+Homestead.yaml
+npm-debug.log
+yarn-error.log
+yarn.lock
+package-lock.json
+# keep package-lock.json? Laravel apps often commit it; do not ignore if used. (kept tracked)
+!package-lock.json
+
+# Laravel caches / generated
+/bootstrap/cache/*
+!/bootstrap/cache/.gitignore
+/storage/*
+!/storage/.gitignore
+storage/installed
+
+# public generated
+/public/storage
+/public/hot
+/public/css/app.css
+/public/js/app.js
+
+# editors / OS
+/.idea
+/.vscode
+.DS_Store
+
+# local testing
+/tmp
