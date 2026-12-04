@@ -11,9 +11,10 @@
 <!-- [Body] Start -->
 
 <body
+    class="gymit-app"
     data-pc-preset="{{ !empty($settings['color_type']) && $settings['color_type'] == 'custom' ? 'custom' : $settings['accent_color'] }}"
-    data-pc-sidebar-theme="{{ ($settings['theme_mode'] ?? 'light') == 'dark' ? 'dark' : 'light' }}" data-pc-sidebar-caption="{{ $settings['sidebar_caption'] }}"
-    data-pc-direction="{{ $settings['theme_layout'] }}" data-pc-theme="{{ $settings['theme_mode'] }}">
+    data-pc-sidebar-theme="dark" data-pc-sidebar-caption="{{ $settings['sidebar_caption'] }}"
+    data-pc-direction="{{ $settings['theme_layout'] }}" data-pc-theme="dark">
     <!-- [ Pre-loader ] start -->
     <div class="loader-bg">
         <div class="loader-track">

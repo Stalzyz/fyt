@@ -1,1137 +1,966 @@
 @php
-    $profile = asset(Storage::url('upload/profile'));
     $settings = settings();
+    $paymentSettings = subscriptionPaymentSettings();
+    $currencySymbol = $paymentSettings['CURRENCY_SYMBOL'] ?? '$';
     $user = \App\Models\User::find(1);
     \App::setLocale($user->lang ?? 'en');
+
+    $appName = !empty($settings['app_name']) ? $settings['app_name'] : 'GYMIT';
+    $seoTitle = !empty($settings['meta_seo_title'])
+        ? $settings['meta_seo_title']
+        : 'GYMIT — The Operating System for Modern Fitness Businesses';
+    $seoDesc = !empty($settings['meta_seo_description'])
+        ? $settings['meta_seo_description']
+        : 'Manage smarter. Grow faster. Scale your fitness business with GYMIT — the complete Gym Management Operating System.';
+    $seoKeywords = !empty($settings['meta_seo_keyword'])
+        ? $settings['meta_seo_keyword']
+        : 'gym management software, fitness business operating system, gym CRM, membership management, WhatsApp gym automation, multi-outlet gym software';
+
+    $gymitFaqs = [
+        [
+            'q' => 'What is GYMIT?',
+            'a' => 'GYMIT is a gym management platform that helps fitness businesses manage members, memberships, attendance, payments, staff, enquiries and communication from one centralised system.',
+        ],
+        [
+            'q' => 'Can I manage multiple gym branches?',
+            'a' => 'Yes. GYMIT is designed to support multiple outlets under one organisation, with centralised management and outlet-level access controls.',
+        ],
+        [
+            'q' => 'Can I manage membership renewals?',
+            'a' => 'Yes. You can manage membership plans, activation, expiry, renewal, freezes and membership history.',
+        ],
+        [
+            'q' => 'Does GYMIT support WhatsApp automation?',
+            'a' => 'GYMIT is designed to integrate with WhatsApp Cloud API to support approved template messaging and automated member communication. Availability depends on account configuration and Meta requirements.',
+        ],
+        [
+            'q' => 'Can I send automated emails?',
+            'a' => 'Yes. The platform supports email templates and event-driven communication workflows, subject to email provider configuration.',
+        ],
+        [
+            'q' => 'Can my trainers access the platform?',
+            'a' => 'Staff and trainers can receive role-based access according to the permissions assigned by the gym administrator.',
+        ],
+        [
+            'q' => 'Can members access their own information?',
+            'a' => 'The Member Portal is designed to provide members with access to their own membership and fitness information, based on the features enabled by the gym.',
+        ],
+        [
+            'q' => "Can I customise the platform with my gym's logo?",
+            'a' => 'Organisation branding can be customised where supported by the active subscription plan and platform settings.',
+        ],
+        [
+            'q' => "Is my gym's data separate from other gyms?",
+            'a' => "GYMIT uses a multi-tenant architecture designed to isolate each organisation's business data and access.",
+        ],
+    ];
+
+    $tierBlueprints = [
+        [
+            'name' => 'Starter',
+            'audience' => 'For independent gyms',
+            'featured' => false,
+            'highlights' => [
+                'Single-outlet workspace',
+                'Member & membership management',
+                'Attendance & invoice tracking',
+                'Role-based staff access',
+            ],
+        ],
+        [
+            'name' => 'Growth',
+            'audience' => 'For expanding fitness businesses',
+            'featured' => true,
+            'highlights' => [
+                'CRM & enquiry follow-up workflows',
+                'WhatsApp & email automation centre',
+                'Workouts, diet plans & class scheduling',
+                'Member portal experience',
+            ],
+        ],
+        [
+            'name' => 'Business',
+            'audience' => 'For gyms with multiple outlets',
+            'featured' => false,
+            'highlights' => [
+                'Multi-outlet control centre',
+                'Outlet-wise revenue & attendance reporting',
+                'Inventory & retail sales tracking',
+                'Brand identity customisation',
+            ],
+        ],
+        [
+            'name' => 'Enterprise',
+            'audience' => 'For larger fitness operations',
+            'featured' => false,
+            'highlights' => [
+                'Custom capacity & outlet limits',
+                'Advanced access & audit history',
+                'Dedicated onboarding support',
+                'Tailored commercial configuration',
+            ],
+        ],
+    ];
+
+    $legalLinks = [];
+    if (!empty($menus)) {
+        foreach ($menus as $menuPage) {
+            $legalLinks[strtolower($menuPage->title)] = route('page', $menuPage->slug);
+        }
+    }
 @endphp
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ env('APP_NAME') }}</title>
-
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-
-    <meta name="author" content="{{ !empty($settings['app_name']) ? $settings['app_name'] : env('APP_NAME') }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ !empty($settings['app_name']) ? $settings['app_name'] : env('APP_NAME') }} - @yield('page-title') </title>
-
-    <meta name="title" content="{{ $settings['meta_seo_title'] }}">
-    <meta name="keywords" content="{{ $settings['meta_seo_keyword'] }}">
-    <meta name="description" content="{{ $settings['meta_seo_description'] }}">
-
+    <meta name="author" content="GYMIT">
+    <title>{{ $seoTitle }}</title>
+    <meta name="title" content="{{ $seoTitle }}">
+    <meta name="keywords" content="{{ $seoKeywords }}">
+    <meta name="description" content="{{ $seoDesc }}">
 
     <meta property="og:type" content="website">
-    <meta property="og:url" content="{{ env('APP_URL') }}">
-    <meta property="og:title" content="{{ $settings['meta_seo_title'] }}">
-    <meta property="og:description" content="{{ $settings['meta_seo_description'] }}">
-    <meta property="og:image" content="{{ asset(Storage::url('upload/seo')) . '/' . $settings['meta_seo_image'] }}">
+    <meta property="og:url" content="{{ url('/') }}">
+    <meta property="og:title" content="{{ $seoTitle }}">
+    <meta property="og:description" content="{{ $seoDesc }}">
+    @if (!empty($settings['meta_seo_image']))
+        <meta property="og:image" content="{{ asset(Storage::url('upload/seo')) . '/' . $settings['meta_seo_image'] }}">
+    @endif
 
     <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="{{ env('APP_URL') }}">
-    <meta property="twitter:title" content="{{ $settings['meta_seo_title'] }}">
-    <meta property="twitter:description" content="{{ $settings['meta_seo_description'] }}">
-    <meta property="twitter:image"
-        content="{{ asset(Storage::url('upload/seo')) . '/' . $settings['meta_seo_image'] }}">
+    <meta property="twitter:url" content="{{ url('/') }}">
+    <meta property="twitter:title" content="{{ $seoTitle }}">
+    <meta property="twitter:description" content="{{ $seoDesc }}">
 
-
-    <link rel="icon" href="{{ asset(Storage::url('upload/logo')) . '/' . $settings['company_favicon'] }}"
-        type="image/x-icon" />
-    <link href="{{ asset('assets/css/plugins/animate.min.css') }}" rel="stylesheet" type="text/css" />
-    <link href="{{ asset('assets/css/plugins/swiper-bundle.css') }}" rel="stylesheet" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap"
-        id="main-font-link" />
-    <link rel="stylesheet" href="{{ asset('assets/fonts/phosphor/duotone/style.css') }}" />
-    <link rel="stylesheet" href="{{ asset('assets/fonts/tabler-icons.min.css') }}" />
-    <link rel="stylesheet" href="{{ asset('assets/fonts/feather.css') }}" />
-    <link rel="stylesheet" href="{{ asset('assets/fonts/fontawesome.css') }}" />
-    <link rel="stylesheet" href="{{ asset('assets/fonts/material.css') }}" />
-    <link rel="stylesheet" href="{{ asset('assets/css/owl.carousel.min.css') }}" />
-    <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}" id="main-style-link" />
-    @if (!empty($settings['custom_color']) && $settings['color_type'] == 'custom')
-        <link rel="stylesheet" id="Pstylesheet" href="{{ asset('assets/css/custom-color.css') }}" />
-        <script src="{{ asset('js/theme-pre-color.js') }}"></script>
-    @else
-        <link rel="stylesheet" id="Pstylesheet" href="{{ asset('assets/css/style-preset.css') }}" />
+    @if (!empty($settings['company_favicon']))
+        <link rel="icon" href="{{ asset(Storage::url('upload/logo')) . '/' . $settings['company_favicon'] }}" type="image/x-icon" />
     @endif
-    <link rel="stylesheet" href="{{ asset('assets/css/landing.css') }}" />
-    <link href="{{ asset('css/custom.css') }}" rel="stylesheet">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('assets/css/gymit-landing.css') }}">
 </head>
+<body class="gymit-landing">
 
-<body class="landing-page"
-    data-pc-preset="{{ !empty($settings['color_type']) && $settings['color_type'] == 'custom' ? 'custom' : $settings['accent_color'] }}"
-    data-pc-sidebar-theme="light" data-pc-sidebar-caption="{{ $settings['sidebar_caption'] }}"
-    data-pc-direction="{{ $settings['theme_layout'] }}" data-pc-theme="{{ $settings['theme_mode'] }}">
-
-    <nav class="navbar navbar-expand-md navbar-light default">
-        <div class="container">
-            <a class="navbar-brand landing-logo" href="#">
-                <img src="{{ asset(Storage::url('upload/logo/landing_logo.png')) }}" alt="logo"
-                    class="img-fluid " />
+    {{-- =====================================================================
+         01. HEADER / NAVIGATION
+         ===================================================================== --}}
+    <header class="gm-nav" id="gmNav">
+        <div class="gm-container gm-nav__inner">
+            <a href="#home" class="gm-logo" aria-label="GYMIT Home">
+                <span class="gm-logo__mark" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6.5 6.5h11v11h-11z" opacity="0.22" fill="currentColor" stroke="none"/>
+                        <path d="M4 12h4l2.5-6 3 12 2.5-6H20"/>
+                    </svg>
+                </span>
+                <span>GYMIT</span>
+                <span class="gm-logo__tag">OS</span>
             </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
-                data-bs-target="#navbarTogglerDemo01" aria-controls="navbarTogglerDemo01" aria-expanded="false"
-                aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarTogglerDemo01">
-                <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
-                    <li class="nav-item">
-                        <a class="nav-link active" href="#home">{{ __('Home') }}</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#pricing">{{ __('Pricing') }}</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#features">{{ __('Features') }}</a>
-                    </li>
-                    @php
-                        $HomePage = App\Models\HomePage::where('section', 'Section 0')->first();
-                    @endphp
-                    @if (!empty($HomePage->content_value))
-                        @php
-                            $HomePage = json_decode($HomePage->content_value, true);
-                            $active_menus = !empty($HomePage['menu_pages']) ? $HomePage['menu_pages'] : [];
-                        @endphp
-                        @foreach ($menus as $menu)
-                            @if (in_array($menu->id, $active_menus))
-                                <li class="nav-item">
-                                    <a class="nav-link mb-2"
-                                        href="{{ route('page', $menu->slug) }}">{{ $menu->title }}</a>
-                                </li>
-                            @endif
-                        @endforeach
-                    @endif
-                    <li class="nav-item">
-                        <a class="nav-link me-2" href="{{ route('login') }}">{{ __('Login') }}</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="btn btn-secondary" href="{{ route('register') }}">
-                            {{ __('Get Started') }}
-                        </a>
-                    </li>
+
+            <nav aria-label="Primary navigation">
+                <ul class="gm-nav__links">
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#solutions">Solutions</a></li>
+                    <li><a href="#integrations">Integrations</a></li>
+                    <li><a href="#pricing">Pricing</a></li>
+                    <li><a href="#resources">Resources</a></li>
+                    <li><a href="#contact">Contact</a></li>
                 </ul>
+            </nav>
+
+            <div class="gm-nav__actions">
+                <a href="{{ route('login') }}" class="gm-btn gm-btn--ghost gm-btn--sm">Login</a>
+                <a href="{{ route('register') }}" class="gm-btn gm-btn--primary gm-btn--sm">Get Started</a>
             </div>
+
+            <button type="button" class="gm-nav__toggle" id="gmNavToggle" aria-label="Toggle navigation menu" aria-expanded="false">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <line x1="3" y1="7" x2="21" y2="7"/>
+                    <line x1="3" y1="12" x2="21" y2="12"/>
+                    <line x1="3" y1="17" x2="21" y2="17"/>
+                </svg>
+            </button>
         </div>
-    </nav>
-    <!-- [ Nav ] start -->
-    <!-- [ Header ] start -->
-    @php
-        $Section_1 = App\Models\HomePage::where('section', 'Section 1')->first();
-        $Section_1_content_value = !empty($Section_1->content_value)
-            ? json_decode($Section_1->content_value, true)
-            : [];
-    @endphp
-    @if (empty($Section_1_content_value['section_enabled']) || $Section_1_content_value['section_enabled'] == 'active')
-        <header id="home">
-            <div class="container">
-                <div class="row align-items-center justify-content-between">
-                    <div class="col-lg-6 col-xl-6">
-                        <h1 class="mt-sm-3 mb-sm-4 f-w-600 wow fadeInUp" data-wow-delay="0.2s">
-                            @if (!empty($Section_1_content_value['title']))
-                                {{ $Section_1_content_value['title'] }}
-                            @else
-                                {{ __('Law Practice SaaS - Legal Advocate & Counsel Manager') }}
-                            @endif
-                        </h1>
-                        <h4 class="mb-sm-4 text-muted wow fadeInUp" data-wow-delay="0.4s">
-                            @if (!empty($Section_1_content_value['sub_title']))
-                                {{ $Section_1_content_value['sub_title'] }}
-                            @else
-                                {{ __('An Legal Advocate & Counsel Manager is a comprehensive software solution designed to streamline and enhance the operations of legal professionals and law firms. This system provides an integrated platform to manage the entire lifecycle of legal cases, from client intake and case tracking to document management and billing.') }}
-                            @endif
-                        </h4>
-                        @php
-                            $Section_1_btn_link = !empty($Section_1_content_value['btn_link'])
-                                ? $Section_1_content_value['btn_link']
-                                : '#';
-                        @endphp
-                        <div class="my-3 my-xl-5 wow fadeInUp" data-wow-delay="0.6s">
-                            @php
-                                $sec1_url = $Section_1_btn_link;
-                                if (in_array($Section_1_btn_link, ['#', ''])) {
-                                    $sec1_url = route('register');
-                                }
-                            @endphp
-                            <a href="{{ $sec1_url }}" class="btn btn-secondary me-2">
-                                @if (!empty($Section_1_content_value['btn_name']))
-                                    {{ $Section_1_content_value['btn_name'] }}
-                                @else
-                                    {{ __('Get Started') }}
-                                @endif
-                            </a>
+    </header>
 
-                        </div>
-                        <div class="mb-4 mb-lg-0 d-inline-flex align-items-center wow fadeInUp" data-wow-delay="0.8s">
-                            <div class="flex-shrink-0">
-                                <div class="avtar avtar-l bg-light-secondary text-secondary">
-                                    @if (!empty($Section_1_content_value['section_footer_image_path']))
-                                        <img src="{{ asset(Storage::url($Section_1_content_value['section_footer_image_path'])) }}"
-                                            alt="user-image" class="img-fluid wid-80" />
-                                    @else
-                                        <img src="{{ asset(Storage::url('upload/homepage/banner_2.png')) }}"
-                                            alt="user-image" class="img-fluid wid-80" />
-                                    @endif
-                                </div>
-                            </div>
-                            <div class="flex-grow-1 ms-3">
-                                <h5 class="mb-0 text-start">
-                                    @if (!empty($Section_1_content_value['section_footer_text']))
-                                        {{ $Section_1_content_value['section_footer_text'] }}
-                                    @else
-                                        {{ __('Manage your business efficiently with our all-in-one solution designed for
-                                                                                                                                                                                                                                                                                                                                                                                                                                                        performance, security, and scalability.') }}
-                                    @endif
-                                </h5>
-                            </div>
-                        </div>
+    <div class="gm-mobile-menu" id="gmMobileMenu">
+        <div class="gm-mobile-menu__links">
+            <a href="#home">Home</a>
+            <a href="#features">Features</a>
+            <a href="#solutions">Solutions</a>
+            <a href="#integrations">Integrations</a>
+            <a href="#pricing">Pricing</a>
+            <a href="#resources">Resources</a>
+            <a href="#contact">Contact</a>
+        </div>
+        <div class="gm-mobile-menu__actions">
+            <a href="{{ route('login') }}" class="gm-btn gm-btn--secondary">Login</a>
+            <a href="{{ route('register') }}" class="gm-btn gm-btn--primary">Get Started</a>
+        </div>
+    </div>
+
+    <main>
+        {{-- =====================================================================
+             02. HERO SECTION
+             ===================================================================== --}}
+        <section class="gm-section gm-section--hero" id="home">
+            <div class="gm-grid-bg" aria-hidden="true"></div>
+            <div class="gm-container">
+                <div class="gm-hero__top">
+                    <div class="gm-hero__kicker">
+                        <span class="gm-hero__kicker-code">01 / INTRODUCING GYMIT</span>
+                        <span class="gm-hero__kicker-sep"></span>
+                        <span class="gm-hero__kicker-label">THE COMPLETE GYM MANAGEMENT PLATFORM</span>
                     </div>
-                    <div class="col-lg-6">
-                        <div class="hero-image">
-                            @if (!empty($Section_1_content_value['section_main_image_path']))
-                                <img src="{{ asset(Storage::url($Section_1_content_value['section_main_image_path'])) }}"
-                                    alt="user-image" class="img-fluid" />
-                            @else
-                                <img src="{{ Storage::url('upload/homepage/banner_1.png') }}" alt="user-image"
-                                    class="img-fluid" />
-                            @endif
-                        </div>
+
+                    <h1 class="gm-h1">
+                        Your Gym. Your Members.<br>
+                        Your Business. <span class="gm-accent-text">All Under Control.</span>
+                    </h1>
+
+                    <p class="gm-hero__sub">
+                        Running a fitness business shouldn't mean juggling spreadsheets, chasing payments and managing endless paperwork.
+                    </p>
+                    <p class="gm-hero__sub">
+                        GYMIT brings your entire gym operation into one powerful platform &mdash; from member management and attendance to payments, trainers, CRM and automated communication. Everything you need to run a smarter, more organised and more profitable fitness business.
+                    </p>
+
+                    <div class="gm-hero__manifesto">
+                        RUN YOUR GYM. GROW YOUR BUSINESS. <span>ONE PLATFORM. TOTAL CONTROL.</span>
+                    </div>
+
+                    <div class="gm-btn-group gm-hero__ctas">
+                        <a href="{{ route('register') }}" class="gm-btn gm-btn--primary gm-btn--lg">
+                            Get Started Today
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                        </a>
+                        <button type="button" class="gm-btn gm-btn--secondary gm-btn--lg" data-open-demo>
+                            Book a Free Demo
+                        </button>
+                    </div>
+
+                    <p class="gm-hero__trust">
+                        Built for independent gyms, fitness studios, personal training centres and growing gym chains.
+                    </p>
+
+                    <div class="gm-hero__pillars">
+                        <span class="gm-pill gm-pill--accent">Gym Management</span>
+                        <span class="gm-pill">Business Automation</span>
+                        <span class="gm-pill">Multi-Outlet Management</span>
                     </div>
                 </div>
-            </div>
-        </header>
-    @endif
-    <!-- [ Header ] End -->
-    <!-- [ section ] start -->
-    @php
-        $Section_2 = App\Models\HomePage::where('section', 'Section 2')->first();
-        $Section_2_content_value = !empty($Section_2->content_value)
-            ? json_decode($Section_2->content_value, true)
-            : [];
-    @endphp
-    @if (empty($Section_2_content_value['section_enabled']) || $Section_2_content_value['section_enabled'] == 'active')
-        <section>
-            <div class="container">
-                <div class="row g-4">
-                    <div class="col-md-6 col-lg-4">
-                        <div class="card feature-card mb-0 bg-secondary">
-                            <div class="card-body">
-                                <div class="d-flex align-items-center">
-                                    <div class="flex-shrink-0">
-                                        <div class="avtar avtar-l">
-                                            <img src="{{ !empty($Section_2_content_value['box_image_1_path']) ? asset(Storage::url($Section_2_content_value['box_image_1_path'])) : Storage::url('upload/homepage/OverView_1.svg') }}"
-                                                alt="img" class="img-fluid" />
+
+                {{-- Hero Visual Composition: Central Dashboard + Floating Widgets --}}
+                <div class="gm-hero-stage">
+                    <div class="gm-hero-stage__glow" aria-hidden="true"></div>
+
+                    <div class="gm-browser-frame">
+                        <div class="gm-browser-bar">
+                            <div class="gm-browser-dots"><span></span><span></span><span></span></div>
+                            <div class="gm-browser-url">app.gymit.os / command-centre</div>
+                            <div class="gm-browser-badge">Operating System Live</div>
+                        </div>
+
+                        <div class="gm-dash-shell">
+                            <aside class="gm-dash-sidebar" aria-label="Dashboard preview navigation">
+                                <div class="gm-dash-brand">
+                                    <span class="gm-dash-brand-dot">G</span>
+                                    <span>GYMIT OS</span>
+                                </div>
+                                <div class="gm-dash-nav-item is-active"><span>Dashboard</span><span class="gm-dash-nav-count">HQ</span></div>
+                                <div class="gm-dash-nav-item"><span>Members</span><span class="gm-dash-nav-count">1,042</span></div>
+                                <div class="gm-dash-nav-item"><span>Memberships</span><span class="gm-dash-nav-count">4</span></div>
+                                <div class="gm-dash-nav-item"><span>Attendance</span><span class="gm-dash-nav-count">148</span></div>
+                                <div class="gm-dash-nav-item"><span>Payments &amp; Dues</span><span class="gm-dash-nav-count">7</span></div>
+                                <div class="gm-dash-nav-item"><span>Sales CRM</span><span class="gm-dash-nav-count">19</span></div>
+                                <div class="gm-dash-nav-item"><span>Automation</span><span class="gm-dash-nav-count">On</span></div>
+                                <div class="gm-dash-nav-item"><span>Multi-Outlet</span><span class="gm-dash-nav-count">3</span></div>
+                            </aside>
+
+                            <div class="gm-dash-main">
+                                <div class="gm-dash-header">
+                                    <div>
+                                        <div class="gm-dash-title">Organisation Overview &mdash; All Outlets</div>
+                                        <div class="gm-dash-subtitle">Real-time membership, attendance, revenue &amp; renewal telemetry</div>
+                                    </div>
+                                    <span class="gm-badge-pill gm-badge-pill--green">3 Outlets Synced</span>
+                                </div>
+
+                                <div class="gm-dash-kpis">
+                                    <div class="gm-kpi-card">
+                                        <div class="gm-kpi-label">Active Members</div>
+                                        <div class="gm-kpi-val">1,042</div>
+                                        <div class="gm-kpi-delta">+14.2% this month</div>
+                                    </div>
+                                    <div class="gm-kpi-card">
+                                        <div class="gm-kpi-label">Today's Check-Ins</div>
+                                        <div class="gm-kpi-val">148</div>
+                                        <div class="gm-kpi-delta">42 on floor now</div>
+                                    </div>
+                                    <div class="gm-kpi-card">
+                                        <div class="gm-kpi-label">Renewal Rate</div>
+                                        <div class="gm-kpi-val">89.4%</div>
+                                        <div class="gm-kpi-delta">+6.1% automated</div>
+                                    </div>
+                                    <div class="gm-kpi-card">
+                                        <div class="gm-kpi-label">Upcoming Renewals</div>
+                                        <div class="gm-kpi-val">18</div>
+                                        <div class="gm-kpi-delta gm-kpi-delta--warn">Reminders queued</div>
+                                    </div>
+                                </div>
+
+                                <div class="gm-dash-grid">
+                                    <div class="gm-dash-panel">
+                                        <div class="gm-dash-panel__head">
+                                            <span>Revenue Analytics</span>
+                                            <span class="gm-dash-panel__meta">+24.8% YoY</span>
+                                        </div>
+                                        <div class="gm-bar-chart" aria-label="Monthly revenue growth bars">
+                                            <div class="gm-bar-col"><div class="gm-bar-fill" style="height: 44%;"></div><span class="gm-bar-lbl">JUL</span></div>
+                                            <div class="gm-bar-col"><div class="gm-bar-fill" style="height: 56%;"></div><span class="gm-bar-lbl">AUG</span></div>
+                                            <div class="gm-bar-col"><div class="gm-bar-fill" style="height: 62%;"></div><span class="gm-bar-lbl">SEP</span></div>
+                                            <div class="gm-bar-col"><div class="gm-bar-fill" style="height: 74%;"></div><span class="gm-bar-lbl">OCT</span></div>
+                                            <div class="gm-bar-col"><div class="gm-bar-fill" style="height: 83%;"></div><span class="gm-bar-lbl">NOV</span></div>
+                                            <div class="gm-bar-col"><div class="gm-bar-fill is-peak" style="height: 98%;"></div><span class="gm-bar-lbl">DEC</span></div>
                                         </div>
                                     </div>
-                                    <div class="flex-grow-1 ms-3 text-end">
-                                        <span
-                                            class="h1 mb-0 d-block fw-semibold">{{ !empty($Section_2_content_value['Box1_number']) ? $Section_2_content_value['Box1_number'] : '500+' }}</span>
-                                        <span
-                                            class="h5 mb-0 d-block">{{ !empty($Section_2_content_value['Box1_title']) ? $Section_2_content_value['Box1_title'] : 'Customers' }}</span>
+
+                                    <div class="gm-dash-panel">
+                                        <div class="gm-dash-panel__head">
+                                            <span>Upcoming Renewals</span>
+                                            <span class="gm-dash-panel__meta">Next 7 Days</span>
+                                        </div>
+                                        <div class="gm-mini-list">
+                                            <div class="gm-mini-row">
+                                                <div class="gm-mini-row__left">
+                                                    <div class="gm-avatar">NK</div>
+                                                    <div>
+                                                        <div class="gm-mini-name">Neha Kapoor</div>
+                                                        <div class="gm-mini-sub">Quarterly &middot; 2d left</div>
+                                                    </div>
+                                                </div>
+                                                <span class="gm-badge-pill gm-badge-pill--amber">WhatsApp Sent</span>
+                                            </div>
+                                            <div class="gm-mini-row">
+                                                <div class="gm-mini-row__left">
+                                                    <div class="gm-avatar">RK</div>
+                                                    <div>
+                                                        <div class="gm-mini-name">Rohan Kulkarni</div>
+                                                        <div class="gm-mini-sub">Annual Pro &middot; 4d left</div>
+                                                    </div>
+                                                </div>
+                                                <span class="gm-badge-pill gm-badge-pill--green">Ready</span>
+                                            </div>
+                                            <div class="gm-mini-row">
+                                                <div class="gm-mini-row__left">
+                                                    <div class="gm-avatar">AL</div>
+                                                    <div>
+                                                        <div class="gm-mini-name">Ananya Lin</div>
+                                                        <div class="gm-mini-sub">PT Bundle &middot; 6d left</div>
+                                                    </div>
+                                                </div>
+                                                <span class="gm-badge-pill gm-badge-pill--blue">Email Sent</span>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-6 col-lg-4">
-                        <div class="card feature-card mb-0 bg-blue-200">
-                            <div class="card-body">
-                                <div class="d-flex align-items-center">
-                                    <div class="flex-shrink-0">
-                                        <div class="avtar avtar-l">
-                                            <img src="{{ !empty($Section_2_content_value['box_image_2_path']) ? asset(Storage::url($Section_2_content_value['box_image_2_path'])) : Storage::url('upload/homepage/OverView_2.svg') }}"
-                                                alt="img" class="img-fluid" />
-                                        </div>
-                                    </div>
-                                    <div class="flex-grow-1 ms-3 text-end">
-                                        <span
-                                            class="h1 mb-0 d-block fw-semibold">{{ !empty($Section_2_content_value['Box2_number']) ? $Section_2_content_value['Box2_number'] : '4+' }}</span>
-                                        <span
-                                            class="h5 mb-0 d-block">{{ !empty($Section_2_content_value['Box2_title']) ? $Section_2_content_value['Box2_title'] : 'Subscription Plan' }}</span>
-                                    </div>
+
+                    {{-- Floating Widgets --}}
+                    <div class="gm-float-stack">
+                        <div class="gm-float-widget gm-float-widget--attendance">
+                            <div class="gm-float-title">
+                                <span>Live Attendance</span>
+                                <span class="gm-pulse-dot"></span>
+                            </div>
+                            <div class="gm-mini-row" style="margin-bottom: 7px;">
+                                <span class="gm-mini-name">Aarav R.</span>
+                                <span class="gm-badge-pill gm-badge-pill--green">06:42 AM</span>
+                            </div>
+                            <div class="gm-mini-row">
+                                <span class="gm-mini-name">Maya S.</span>
+                                <span class="gm-badge-pill gm-badge-pill--green">06:45 AM</span>
+                            </div>
+                        </div>
+
+                        <div class="gm-float-widget gm-float-widget--member">
+                            <div class="gm-float-title">
+                                <span>Member Profile Card</span>
+                                <span style="color:var(--accent);">Active</span>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <div class="gm-avatar" style="width:36px; height:36px;">AR</div>
+                                <div>
+                                    <div class="gm-mini-name">Aarav Rao</div>
+                                    <div class="gm-mini-sub">Annual Strength &middot; 14d Streak</div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="col-md-12 col-lg-4">
-                        <div class="card feature-card mb-0 bg-purple-200">
-                            <div class="card-body">
-                                <div class="d-flex align-items-center">
-                                    <div class="flex-shrink-0">
-                                        <div class="avtar avtar-l">
-                                            <img src="{{ !empty($Section_2_content_value['box_image_3_path']) ? asset(Storage::url($Section_2_content_value['box_image_3_path'])) : Storage::url('upload/homepage/OverView_3.svg') }}"
-                                                alt="img" class="img-fluid" />
-                                        </div>
-                                    </div>
-                                    <div class="flex-grow-1 ms-3 text-end">
-                                        <span
-                                            class="h1 mb-0 d-block fw-semibold">{{ !empty($Section_2_content_value['Box3_number']) ? $Section_2_content_value['Box3_number'] : '11+' }}</span>
-                                        <span
-                                            class="h5 mb-0 d-block">{{ !empty($Section_2_content_value['Box3_title']) ? $Section_2_content_value['Box3_title'] : 'Language' }}</span>
-                                    </div>
-                                </div>
+
+                        <div class="gm-float-widget gm-float-widget--revenue">
+                            <div class="gm-float-title">
+                                <span>Collection Velocity</span>
+                                <span style="color:var(--accent);">94.2%</span>
                             </div>
+                            <div style="font-family:var(--font-display); font-weight:700; font-size:1.1rem;">Automated Billing</div>
+                            <div class="gm-ui-progress"><span style="width: 94%;"></span></div>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
-    @endif
-    <!-- [ section ] End -->
-    <!-- [ section ] start -->
-    @php
-        $Section_3 = App\Models\HomePage::where('section', 'Section 3')->first();
-        $Section_3_content_value = !empty($Section_3->content_value)
-            ? json_decode($Section_3->content_value, true)
-            : [];
-    @endphp
-    @if (empty($Section_3_content_value['section_enabled']) || $Section_3_content_value['section_enabled'] == 'active')
-        <section class="bg-body">
-            <div class="container">
-                @for ($is3 = 1; $is3 <= 2; $is3++)
-                    <div class="row align-items-center g-4">
-                        @if ($is3 % 2 != 0)
-                            <div class="col-md-6 text-center mb-md-5">
-                                @if (!empty($Section_3_content_value['Box' . $is3 . '_image_path']))
-                                    <img src="{{ asset(Storage::url($Section_3_content_value['Box' . $is3 . '_image_path'])) }}"
-                                        alt="img" class="img-fluid w-75" />
-                                @else
-                                    <img src="{{ Storage::url('upload/homepage/img-customize-1.svg') }}"
-                                        alt="img" class="img-fluid w-75" />
-                                @endif
-                            </div>
-                        @endif
-                        <div class="col-md-6">
-                            <h2 class="h1">
-                                {{ !empty($Section_3_content_value['Box' . $is3 . '_title']) ? $Section_3_content_value['Box' . $is3 . '_title'] : 'Empower Your Business to Thrive with Us' }}
-                            </h2>
-                            <p class="text-lg w-75 my-3 my-md-4">
-                                {{ !empty($Section_3_content_value['Box' . $is3 . '_title']) ? $Section_3_content_value['Box' . $is3 . '_info'] : 'Unlock growth, streamline operations, and achieve success with our innovative solutions.' }}
-                            </p>
-                            <ul class="list-unstyled customize-list">
-                                @if (!empty($Section_3_content_value['Box' . $is3 . '_list']))
-                                    @foreach ($Section_3_content_value['Box' . $is3 . '_list'] as $box_item)
-                                        <li><i class="ti ti-circle-check f-20 text-secondary"></i> {{ $box_item }}
-                                        </li>
-                                    @endforeach
-                                @else
-                                    <li>
-                                        <i class="ti ti-circle-check f-20 text-secondary"></i>
-                                        {{ __('Simplify and automate your business processes for maximum efficiency.') }}
-                                    </li>
-                                    <li>
-                                        <i class="ti ti-circle-check f-20 text-secondary"></i>
-                                        {{ __('Receive tailored strategies to meet business needs and unlock potential.') }}
-                                    </li>
-                                    <li>
-                                        <i class="ti ti-circle-check f-20 text-secondary"></i>
-                                        {{ __('Grow confidently with flexible solutions that adapt to your business needs.') }}
-                                    </li>
-                                    <li>
-                                        <i class="ti ti-circle-check f-20 text-secondary"></i>
-                                        {{ __('Make smarter decisions with real-time analytics and performance tracking.') }}
-                                    </li>
-                                    <li>
-                                        <i class="ti ti-circle-check f-20 text-secondary"></i>
-                                        {{ __('Rely on 24/7 expert assistance to keep your business running smoothly.') }}
-                                    </li>
-                                @endif
-                            </ul>
-                        </div>
-                        @if ($is3 % 2 == 0)
-                            <div class="col-md-6 text-center mb-md-5">
 
-                                @if (!empty($Section_3_content_value['Box' . $is3 . '_image_path']))
-                                    <img src="{{ asset(Storage::url($Section_3_content_value['Box' . $is3 . '_image_path'])) }}"
-                                        alt="img" class="img-fluid w-75" />
-                                @else
-                                    <img src="{{ Storage::url('upload/homepage/img-customize-2.svg') }}"
-                                        alt="img" class="img-fluid w-75" />
-                                @endif
-                            </div>
-                        @endif
+        {{-- =====================================================================
+             03. TRUST / VALUE PROPOSITION
+             ===================================================================== --}}
+        <section class="gm-section gm-section--alt" id="why-gymit">
+            <div class="gm-container">
+                <div class="gm-section-header gm-section-header--center gm-reveal">
+                    <div class="gm-eyebrow">02 / WHY GYMIT</div>
+                    <h2 class="gm-h2">More Than Gym Software.<br>Your Entire Business, Connected.</h2>
+                    <p class="gm-lead">
+                        Your gym runs on multiple moving parts. GYMIT brings them together so your team can work efficiently and your business can operate with greater visibility.
+                    </p>
+                </div>
+
+                {{-- Three Core Outcomes --}}
+                <div class="gm-outcomes-grid gm-reveal">
+                    <div class="gm-outcome-card">
+                        <div class="gm-outcome-tag">Outcome 01 &middot; Operate</div>
+                        <h3>Manage your gym</h3>
+                        <p>Members, memberships, attendance, payments and staff &mdash; organised in one command centre.</p>
                     </div>
-                @endfor
+                    <div class="gm-outcome-card">
+                        <div class="gm-outcome-tag">Outcome 02 &middot; Convert</div>
+                        <h3>Grow your gym</h3>
+                        <p>Enquiries, CRM, WhatsApp, email and workflow automation working around the clock.</p>
+                    </div>
+                    <div class="gm-outcome-card">
+                        <div class="gm-outcome-tag">Outcome 03 &middot; Expand</div>
+                        <h3>Scale your business</h3>
+                        <p>Multiple outlets, centralised management, business analytics and a branded member experience.</p>
+                    </div>
+                </div>
+
+                {{-- 4 Numbered Value Pillars --}}
+                <div class="gm-value-grid gm-reveal">
+                    <div class="gm-value-card">
+                        <span class="gm-value-num">01</span>
+                        <h3 class="gm-h3">One Central Dashboard</h3>
+                        <p>See what's happening across your gym without switching between multiple tools.</p>
+                    </div>
+                    <div class="gm-value-card">
+                        <span class="gm-value-num">02</span>
+                        <h3 class="gm-h3">Less Manual Work</h3>
+                        <p>Automate reminders, follow-ups, notifications and repetitive administrative tasks.</p>
+                    </div>
+                    <div class="gm-value-card">
+                        <span class="gm-value-num">03</span>
+                        <h3 class="gm-h3">Better Member Experience</h3>
+                        <p>Keep members informed, engaged and connected with your gym.</p>
+                    </div>
+                    <div class="gm-value-card">
+                        <span class="gm-value-num">04</span>
+                        <h3 class="gm-h3">Built to Scale</h3>
+                        <p>Manage multiple outlets and teams from one organisation workspace.</p>
+                    </div>
+                </div>
             </div>
         </section>
-    @endif
-    <!-- [ section ] End -->
-    <!-- [ section ] start -->
-    @php
-        $Section_4 = App\Models\HomePage::where('section', 'Section 4')->first();
-        $Section_4_content_value = !empty($Section_4->content_value)
-            ? json_decode($Section_4->content_value, true)
-            : [];
-    @endphp
-    @if (empty($Section_4_content_value['section_enabled']) || $Section_4_content_value['section_enabled'] == 'active')
-        <section>
-            <div class="container">
-                <div class="row justify-content-center title">
-                    <div class="col-md-9 col-lg-6 text-center">
-                        <h2 class="h1">
-                            {{ !empty($Section_4_content_value['Sec4_title']) ? $Section_4_content_value['Sec4_title'] : 'What does mygym offer?' }}
-                        </h2>
-                        <p class="text-lg">
-                            {{ !empty($Section_4_content_value['Sec4_info']) ? $Section_4_content_value['Sec4_info'] : 'mygym is a reliable choice for your admin panel needs, offering a wide range of features to easily manage your backend panel' }}
+
+        {{-- =====================================================================
+             04. MAIN PLATFORM OVERVIEW
+             ===================================================================== --}}
+        <section class="gm-section" id="features">
+            <div class="gm-container">
+                <div class="gm-section-header gm-section-header--center gm-reveal">
+                    <div class="gm-eyebrow">03 / THE PLATFORM</div>
+                    <h2 class="gm-h2">Every Part of Your Gym. Working Together.</h2>
+                    <p class="gm-lead">
+                        From the first enquiry to membership renewal, GYMIT connects your entire member journey and daily operations. <strong>One platform. Six essential business areas.</strong>
+                    </p>
+                </div>
+
+                <div class="gm-platform-grid gm-reveal">
+                    <a href="#member-management" class="gm-platform-card">
+                        <div class="gm-icon-box">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        </div>
+                        <h3 class="gm-h3">Member Management</h3>
+                        <p>Organise member profiles, membership details, history and activities.</p>
+                        <span class="gm-card-link">Explore module &rarr;</span>
+                    </a>
+
+                    <a href="#memberships" class="gm-platform-card">
+                        <div class="gm-icon-box">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        </div>
+                        <h3 class="gm-h3">Membership Management</h3>
+                        <p>Create plans, manage renewals, freezes and expiry dates.</p>
+                        <span class="gm-card-link">Explore module &rarr;</span>
+                    </a>
+
+                    <a href="#attendance" class="gm-platform-card">
+                        <div class="gm-icon-box">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                        </div>
+                        <h3 class="gm-h3">Attendance Management</h3>
+                        <p>Track daily check-ins and monitor member visits.</p>
+                        <span class="gm-card-link">Explore module &rarr;</span>
+                    </a>
+
+                    <a href="#finance" class="gm-platform-card">
+                        <div class="gm-icon-box">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                        </div>
+                        <h3 class="gm-h3">Payments &amp; Finance</h3>
+                        <p>Track payments, invoices, expenses and outstanding balances.</p>
+                        <span class="gm-card-link">Explore module &rarr;</span>
+                    </a>
+
+                    <a href="#crm" class="gm-platform-card">
+                        <div class="gm-icon-box">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                        </div>
+                        <h3 class="gm-h3">CRM &amp; Lead Management</h3>
+                        <p>Capture enquiries, assign leads and manage follow-ups.</p>
+                        <span class="gm-card-link">Explore module &rarr;</span>
+                    </a>
+
+                    <a href="#team" class="gm-platform-card">
+                        <div class="gm-icon-box">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        </div>
+                        <h3 class="gm-h3">Staff &amp; Trainer Management</h3>
+                        <p>Organise staff, trainer assignments and team responsibilities.</p>
+                        <span class="gm-card-link">Explore module &rarr;</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        {{-- =====================================================================
+             05–12. CORE OPERATIONAL & FITNESS MODULES
+             ===================================================================== --}}
+        @include('landing.sections-core')
+
+        {{-- =====================================================================
+             13–21. AUTOMATION, MEMBER PORTAL, SCALE, BI, BRANDING & SECURITY
+             ===================================================================== --}}
+        @include('landing.sections-growth-scale')
+
+        {{-- =====================================================================
+             22. WHO IS GYMIT FOR? (BUILT FOR FITNESS BUSINESSES)
+             ===================================================================== --}}
+        <section class="gm-section gm-section--alt" id="solutions">
+            <div class="gm-container">
+                <div class="gm-section-header gm-section-header--center gm-reveal">
+                    <div class="gm-eyebrow">21 / BUILT FOR FITNESS BUSINESSES</div>
+                    <h2 class="gm-h2">Whatever Your Fitness Business Looks Like, GYMIT Fits In.</h2>
+                    <p class="gm-lead">Designed to adapt to how you run your floor, schedule your coaches and grow your community.</p>
+                </div>
+
+                <div class="gm-audience-grid gm-reveal">
+                    {{-- 1. Independent Gyms (Cinematic Photo) --}}
+                    <div class="gm-audience-card">
+                        <img src="{{ asset('assets/images/landing/gym-independent.jpg') }}" alt="Modern independent strength gym interior" loading="lazy">
+                        <div class="gm-audience-card__overlay">
+                            <span class="gm-pill gm-pill--accent" style="margin-bottom: 12px;">Single-Location Strength &amp; Fitness</span>
+                            <h3>Independent Gyms</h3>
+                            <p>Manage members, payments, attendance and daily activities in one place.</p>
+                        </div>
+                    </div>
+
+                    {{-- 2. Fitness Studios (Dark Architectural Studio Visual) --}}
+                    <div class="gm-audience-card" style="background: radial-gradient(circle at 80% 20%, rgba(57,230,0,0.16), transparent 55%), linear-gradient(145deg, #191F2B 0%, #10131B 100%);">
+                        <div style="position:absolute; top:24px; left:24px; right:24px; z-index:1; display:grid; grid-template-columns:repeat(3,1fr); gap:10px; opacity:0.9;">
+                            <div class="gm-ui-tile" style="background:rgba(16,19,27,0.82);">
+                                <div class="gm-ui-tile__label">HIIT 07:00</div>
+                                <div class="gm-ui-tile__val gm-accent-text">18/20</div>
+                            </div>
+                            <div class="gm-ui-tile" style="background:rgba(16,19,27,0.82);">
+                                <div class="gm-ui-tile__label">Pilates 09:30</div>
+                                <div class="gm-ui-tile__val">14/14</div>
+                            </div>
+                            <div class="gm-ui-tile" style="background:rgba(16,19,27,0.82);">
+                                <div class="gm-ui-tile__label">Boxing 18:00</div>
+                                <div class="gm-ui-tile__val gm-accent-text">22/24</div>
+                            </div>
+                        </div>
+                        <div class="gm-audience-card__overlay">
+                            <span class="gm-pill" style="margin-bottom: 12px;">Class-Driven &amp; Boutique</span>
+                            <h3>Fitness Studios</h3>
+                            <p>Organise class schedules, bookings, trainers and memberships.</p>
+                        </div>
+                    </div>
+
+                    {{-- 3. Gym Chains (Multi-Outlet Telemetry Visual) --}}
+                    <div class="gm-audience-card" style="background: radial-gradient(circle at 20% 20%, rgba(56,189,248,0.14), transparent 55%), radial-gradient(circle at 85% 30%, rgba(57,230,0,0.14), transparent 55%), linear-gradient(145deg, #191F2B 0%, #10131B 100%);">
+                        <div style="position:absolute; top:24px; left:24px; right:24px; z-index:1; display:flex; flex-direction:column; gap:9px;">
+                            <div class="gm-mini-row" style="background:rgba(16,19,27,0.86);">
+                                <span class="gm-mini-name">Outlet 01 &middot; Flagship</span>
+                                <span class="gm-badge-pill gm-badge-pill--green">482 Members</span>
+                            </div>
+                            <div class="gm-mini-row" style="background:rgba(16,19,27,0.86);">
+                                <span class="gm-mini-name">Outlet 02 &middot; Westside</span>
+                                <span class="gm-badge-pill gm-badge-pill--blue">346 Members</span>
+                            </div>
+                            <div class="gm-mini-row" style="background:rgba(16,19,27,0.86);">
+                                <span class="gm-mini-name">Outlet 03 &middot; Northpark</span>
+                                <span class="gm-badge-pill gm-badge-pill--green">214 Members</span>
+                            </div>
+                        </div>
+                        <div class="gm-audience-card__overlay">
+                            <span class="gm-pill" style="margin-bottom: 12px;">Multi-Branch Operations</span>
+                            <h3>Gym Chains</h3>
+                            <p>Oversee multiple locations with centralised business control.</p>
+                        </div>
+                    </div>
+
+                    {{-- 4. Personal Training Centres (Cinematic Photo) --}}
+                    <div class="gm-audience-card">
+                        <img src="{{ asset('assets/images/landing/gym-cta-bg.jpg') }}" alt="Personal training performance space" loading="lazy" style="object-position: right center;">
+                        <div class="gm-audience-card__overlay">
+                            <span class="gm-pill gm-pill--accent" style="margin-bottom: 12px;">1-on-1 Coaching &amp; Performance</span>
+                            <h3>Personal Training Centres</h3>
+                            <p>Manage clients, training sessions, plans and progress.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        {{-- =====================================================================
+             23. HOW GYMIT WORKS (4 STEPS)
+             ===================================================================== --}}
+        <section class="gm-section" id="how-it-works">
+            <div class="gm-container">
+                <div class="gm-section-header gm-section-header--center gm-reveal">
+                    <div class="gm-eyebrow">22 / GET STARTED</div>
+                    <h2 class="gm-h2">Get Your Gym Organised in Four Simple Steps.</h2>
+                </div>
+
+                <div class="gm-steps-grid gm-reveal">
+                    <div class="gm-step-card">
+                        <div class="gm-step-num">01</div>
+                        <h3 class="gm-h3">Create Your Organisation</h3>
+                        <p>Register your gym and set up your business workspace.</p>
+                    </div>
+                    <div class="gm-step-card">
+                        <div class="gm-step-num">02</div>
+                        <h3 class="gm-h3">Configure Your Gym</h3>
+                        <p>Add your outlets, membership plans, staff and business details.</p>
+                    </div>
+                    <div class="gm-step-card">
+                        <div class="gm-step-num">03</div>
+                        <h3 class="gm-h3">Bring Your Members In</h3>
+                        <p>Add existing members, capture new enquiries and organise your records.</p>
+                    </div>
+                    <div class="gm-step-card">
+                        <div class="gm-step-num">04</div>
+                        <h3 class="gm-h3">Manage and Grow</h3>
+                        <p>Track your operations, automate communication and monitor business performance.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        {{-- =====================================================================
+             24. PRICING SECTION (DYNAMIC FROM GYMIT SUBSCRIPTION SYSTEM)
+             ===================================================================== --}}
+        @if (($settings['pricing_feature'] ?? 'on') === 'on')
+            <section class="gm-section gm-section--alt" id="pricing">
+                <div class="gm-container">
+                    <div class="gm-section-header gm-section-header--center gm-reveal">
+                        <div class="gm-eyebrow">23 / SIMPLE PRICING</div>
+                        <h2 class="gm-h2">Choose the Plan That Grows With Your Gym.</h2>
+                        <p class="gm-lead">
+                            Everything you need to manage your fitness business, with plans designed around your operational requirements.
                         </p>
                     </div>
-                </div>
-                <div class="row g-4 text-center">
-                    @php
-                        $is4_check = 0;
-                    @endphp
-                    @for ($is4 = 1; $is4 <= 6; $is4++)
-                        @if (
-                            !empty($Section_4_content_value['Sec4_box' . $is4 . '_enabled']) &&
-                                $Section_4_content_value['Sec4_box' . $is4 . '_enabled'] == 'active')
-                            @php
-                                $is4_check++;
-                            @endphp
-                            <div class="col-md-6 col-xl-4">
-                                @if (!empty($Section_4_content_value['Sec4_box' . $is4 . '_image_path']))
-                                    <img src="{{ asset(Storage::url($Section_4_content_value['Sec4_box' . $is4 . '_image_path'])) }}"
-                                        alt="img" class="img-fluid" />
-                                @else
-                                    <img src="{{ Storage::url('upload/homepage/offers_1.svg') }}" alt="img"
-                                        class="img-fluid" />
-                                @endif
-                                <h3 class="my-4 fw-semibold">
-                                    {{ !empty($Section_4_content_value['Sec4_box' . $is4 . '_title']) ? $Section_4_content_value['Sec4_box' . $is4 . '_title'] : 'What Our Software Offers' }}
-                                </h3>
-                                <p>
-                                    {{ !empty($Section_4_content_value['Sec4_box' . $is4 . '_info']) ? $Section_4_content_value['Sec4_box' . $is4 . '_info'] : 'Our software provides powerful, scalable solutions designed to streamline your business operations.' }}
-                                </p>
-                            </div>
-                        @endif
-                    @endfor
 
-                    @if ($is4_check == 0)
-                        <div class="col-md-6 col-xl-4">
-                            <img src="{{ Storage::url('upload/homepage/offers_1.svg') }}" alt="img"
-                                class="img-fluid" />
-                            <h3 class="my-4 fw-semibold">{{ __('User-Friendly Interface') }}</h3>
-                            <p>
-                                {{ __('Simplify operations with an intuitive and easy-to-use platform.') }}
-                            </p>
+                    @if (!empty($subscriptions) && $subscriptions->count() > 0)
+                        <div class="gm-pricing-grid gm-reveal">
+                            @foreach ($subscriptions as $subIndex => $subscription)
+                                @php
+                                    $isFeatured = $subscriptions->count() >= 3 ? ($subIndex === 1) : ($subIndex === 0);
+                                    $userLimitLabel = (int) $subscription->user_limit === 0 ? 'Unlimited' : number_format((int) $subscription->user_limit);
+                                    $trainerLimitLabel = (int) $subscription->trainer_limit === 0 ? 'Unlimited' : number_format((int) $subscription->trainer_limit);
+                                    $traineeLimitLabel = (int) $subscription->trainee_limit === 0 ? 'Unlimited' : number_format((int) $subscription->trainee_limit);
+                                    $hasCoupons = method_exists($subscription, 'couponCheck') ? $subscription->couponCheck() > 0 : false;
+                                @endphp
+                                <div class="gm-price-card {{ $isFeatured ? 'gm-price-card--featured' : '' }}">
+                                    @if ($isFeatured)
+                                        <span class="gm-price-tag">Recommended</span>
+                                    @endif
+                                    <h3 class="gm-price-name">{{ $subscription->title }}</h3>
+                                    <p class="gm-price-desc">Configured GYMIT subscription tier &middot; {{ $subscription->interval }} billing</p>
+
+                                    <div class="gm-price-amount">
+                                        <span class="gm-price-currency">{{ $currencySymbol }}</span>
+                                        <span class="gm-price-value">{{ rtrim(rtrim(number_format((float) $subscription->package_amount, 2), '0'), '.') }}</span>
+                                        <span class="gm-price-interval">/ {{ $subscription->interval }}</span>
+                                    </div>
+
+                                    <ul class="gm-price-features">
+                                        <li>
+                                            <span class="gm-check-icon"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+                                            <span><strong>{{ $userLimitLabel }}</strong> Staff / User Limit</span>
+                                        </li>
+                                        <li>
+                                            <span class="gm-check-icon"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+                                            <span><strong>{{ $trainerLimitLabel }}</strong> Coach / Trainer Limit</span>
+                                        </li>
+                                        <li>
+                                            <span class="gm-check-icon"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+                                            <span><strong>{{ $traineeLimitLabel }}</strong> Member Limit</span>
+                                        </li>
+                                        <li class="{{ $subscription->enabled_logged_history ? '' : 'is-disabled' }}">
+                                            <span class="gm-check-icon"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+                                            <span>{{ $subscription->enabled_logged_history ? 'Activity & Login History Included' : 'Login History Not Included' }}</span>
+                                        </li>
+                                        <li class="{{ $hasCoupons ? '' : 'is-disabled' }}">
+                                            <span class="gm-check-icon"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+                                            <span>{{ $hasCoupons ? 'Promotional Coupons Eligible' : 'Standard Rate Plan' }}</span>
+                                        </li>
+                                    </ul>
+
+                                    <a href="{{ route('register') }}" class="gm-btn {{ $isFeatured ? 'gm-btn--primary' : 'gm-btn--secondary' }}" style="width: 100%;">
+                                        Get Started
+                                    </a>
+                                </div>
+                            @endforeach
                         </div>
-                        <div class="col-md-6 col-xl-4">
-                            <img src="{{ Storage::url('upload/homepage/offers_2.svg') }}" alt="img"
-                                class="img-fluid" />
-                            <h3 class="my-4 fw-semibold">{{ __('End-to-End Automation') }}</h3>
-                            <p>
-                                {{ __('Automate repetitive tasks to save time and increase efficiency.') }}
-                            </p>
-                        </div>
-                        <div class="col-md-6 col-xl-4">
-                            <img src="{{ Storage::url('upload/homepage/offers_3.svg') }}" alt="img"
-                                class="img-fluid" />
-                            <h3 class="my-4 fw-semibold">{{ __('Customizable Solutions') }}</h3>
-                            <p>
-                                {{ __('Tailor features to fit your unique business needs and workflows.') }}
-                            </p>
-                        </div>
-                        <div class="col-md-6 col-xl-4">
-                            <img src="{{ Storage::url('upload/homepage/offers_4.svg') }}" alt="img"
-                                class="img-fluid" />
-                            <h3 class="my-4 fw-semibold">{{ __('Scalable Features') }}</h3>
-                            <p>
-                                {{ __('Grow your business with flexible solutions that scale with you.') }}
-                            </p>
-                        </div>
-                        <div class="col-md-6 col-xl-4">
-                            <img src="{{ Storage::url('upload/homepage/offers_5.svg') }}" alt="img"
-                                class="img-fluid" />
-                            <h3 class="my-4 fw-semibold">{{ __('Enhanced Security') }}</h3>
-                            <p>
-                                {{ __('Protect your data with advanced encryption and security protocols.') }}
-                            </p>
-                        </div>
-                        <div class="col-md-6 col-xl-4">
-                            <img src="{{ Storage::url('upload/homepage/offers_6.svg') }}" alt="img"
-                                class="img-fluid" />
-                            <h3 class="my-4 fw-semibold">{{ __('Real-Time Analytics') }}</h3>
-                            <p>
-                                {{ __('Gain actionable insights with live data tracking and reporting.') }}
-                            </p>
+                    @else
+                        {{-- No hardcoded placeholder prices: render tier structure synced to subscription system --}}
+                        <div class="gm-pricing-grid gm-reveal">
+                            @foreach ($tierBlueprints as $tier)
+                                <div class="gm-price-card {{ $tier['featured'] ? 'gm-price-card--featured' : '' }}">
+                                    @if ($tier['featured'])
+                                        <span class="gm-price-tag">Most Popular</span>
+                                    @endif
+                                    <h3 class="gm-price-name">{{ $tier['name'] }}</h3>
+                                    <p class="gm-price-desc">{{ $tier['audience'] }}</p>
+
+                                    <div class="gm-price-amount">
+                                        <span class="gm-price-interval" style="font-size: 0.92rem; color: var(--text-secondary);">Plan limits &amp; billing configured in GYMIT</span>
+                                    </div>
+
+                                    <ul class="gm-price-features">
+                                        @foreach ($tier['highlights'] as $item)
+                                            <li>
+                                                <span class="gm-check-icon"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+                                                <span>{{ $item }}</span>
+                                            </li>
+                                        @endforeach
+                                    </ul>
+
+                                    <button type="button" class="gm-btn {{ $tier['featured'] ? 'gm-btn--primary' : 'gm-btn--secondary' }}" style="width: 100%;" data-open-demo>
+                                        Explore Pricing
+                                    </button>
+                                </div>
+                            @endforeach
                         </div>
                     @endif
-                </div>
-            </div>
-        </section>
-    @endif
 
-    <!-- [ section ] End -->
-    @php
-        $Section_5 = App\Models\HomePage::where('section', 'Section 5')->first();
-        $Section_5_content_value = !empty($Section_5->content_value)
-            ? json_decode($Section_5->content_value, true)
-            : [];
-    @endphp
-    @if ($settings['pricing_feature'] == 'on')
-        @if (empty($Section_5_content_value['section_enabled']) || $Section_5_content_value['section_enabled'] == 'active')
-            <section class="bg-body pricingpricing" id="pricing">
-                <div class="container">
-                    <div class="row justify-content-center title">
-                        <div class="col-md-9 col-lg-6 text-center">
-                            <h2 class="h1">
-                                {{ !empty($Section_5_content_value['Sec5_title']) ? $Section_5_content_value['Sec5_title'] : 'Flexible Pricing' }}
-                            </h2>
-                            <p class="text-lg">
-                                {{ !empty($Section_5_content_value['Sec5_info']) ? $Section_5_content_value['Sec5_info'] : 'Get started for free, upgrade later in our application.' }}
-                            </p>
-                        </div>
-                    </div>
-                    <div class="row text-center justify-content-center">
-                        <!-- [ sample-page ] start -->
-                        @foreach ($subscriptions as $subscription)
-                            <div class="col-md-6 col-lg-4">
-                                <div class="card price-card ">
-                                    <div class="card-body">
-                                        <h2 class="">{{ $subscription->title }}</h2>
-                                        <div class="price-price mt-4">
-                                            <sup>{{ subscriptionPaymentSettings()['CURRENCY_SYMBOL'] }}</sup>
-                                            {{ $subscription->package_amount }}
-                                            <span>/{{ $subscription->interval }}</span>
-                                        </div>
-                                        <ul class="list-group list-group-flush product-list">
-                                            <li class="list-group-item enable">{{ __('User Limit') }}
-                                                {{ $subscription->user_limit }}</li>
-                                            <li class="list-group-item enable">{{ __('Client Limit') }}
-                                                {{ $subscription->client_limit }}</li>
-                                            <li class="list-group-item enable">{{ __('Advocate Limit') }}
-                                                {{ $subscription->advocate_limit }}</li>
-                                            @if ($subscription->enabled_logged_history)
-                                                <li class="list-group-item enable">{{ __('Enabled Logged History') }}
-                                                </li>
-                                            @else
-                                                <li class="list-group-item">{{ __('Disable Logged History') }}</li>
-                                            @endif
-                                            @if ($subscription->couponCheck() > 0)
-                                                <li class="list-group-item enable">
-                                                    {{ __('Enabled Coupon Applicable') }}
-                                                </li>
-                                            @else
-                                                <li class="list-group-item">{{ __('Disable Coupon Applicable') }}
-                                                </li>
-                                            @endif
-                                        </ul>
-                                        <a class="btn btn-outline-primary bg-light text-primary mt-4"
-                                            href="{{ route('register') }}"
-                                            role="button">{{ __('Order Now') }}</a>
-                                    </div>
-                                </div>
-                            </div>
-                        @endforeach
-                        <!-- [ sample-page ] end -->
-                    </div>
-
+                    <p class="gm-pricing-note">
+                        Plan limits, billing cycles and optional add-ons are pulled live from your GYMIT subscription configuration.
+                        <a href="{{ route('register') }}" style="color: var(--accent); font-weight: 600; margin-left: 6px;">Create your workspace &rarr;</a>
+                    </p>
                 </div>
             </section>
         @endif
-    @endif
-    <!-- [ section ] start -->
 
-    @php
-        $Section_6 = App\Models\HomePage::where('section', 'Section 6')->first();
-        $Section_6_content_value = !empty($Section_6->content_value)
-            ? json_decode($Section_6->content_value, true)
-            : [];
-    @endphp
-    @if (empty($Section_6_content_value['section_enabled']) || $Section_6_content_value['section_enabled'] == 'active')
-        <section class="application-slider" id="features">
-            <div class="container">
-                <div class="row justify-content-center title">
-                    <div class="col-md-9 col-lg-6 text-center">
-                        <h2 class="h1">
-                            {{ !empty($Section_6_content_value['Sec6_title']) ? $Section_6_content_value['Sec6_title'] : 'Explore Concenputal Apps' }}
-                        </h2>
-                        <p class="text-lg">
-                            {{ !empty($Section_6_content_value['Sec6_info']) ? $Section_6_content_value['Sec6_info'] : 'mygym has conceptul working apps like Chat, Inbox, E-commerce, Invoice, Kanban, and Calendar' }}
-                        </p>
-                    </div>
+        {{-- =====================================================================
+             25. FAQ SECTION
+             ===================================================================== --}}
+        <section class="gm-section" id="resources">
+            <div class="gm-container">
+                <div class="gm-section-header gm-section-header--center gm-reveal">
+                    <div class="gm-eyebrow">24 / FREQUENTLY ASKED QUESTIONS</div>
+                    <h2 class="gm-h2">Answers Before You Launch.</h2>
+                    <p class="gm-lead">Everything fitness owners ask before moving their operations to GYMIT.</p>
                 </div>
-                <div class="row text-center justify-content-center">
-                    <div class="col-11 col-md-9 col-lg-7 position-relative">
-                        <div class="swiper app-slider">
-                            <div class="swiper-wrapper">
-                                @if (!empty($Section_6_content_value['Sec6_Box_title']))
-                                    @foreach ($Section_6_content_value['Sec6_Box_title'] as $s6_key => $s6_item)
-                                        <div class="swiper-slide">
-                                            @if (!empty($Section_6_content_value['Sec6_box' . $s6_key . '_image_path']))
-                                                <img src="{{ asset(Storage::url($Section_6_content_value['Sec6_box' . $s6_key . '_image_path'])) }}"
-                                                    alt="img" class="img-fluid" />
-                                            @else
-                                                <img src="{{ Storage::url('upload/homepage/1.png') }}"
-                                                    alt="images" class="img-fluid" />
-                                            @endif
-                                            <h3> {{ $s6_item }} <i class="ti ti-link"></i> </h3>
-                                            <p>{{ $Section_6_content_value['Sec6_Box_subtitle'][$s6_key] }}</p>
-                                        </div>
-                                    @endforeach
-                                @else
-                                    <div class="swiper-slide">
-                                        <img src="{{ Storage::url('upload/homepage/1.png') }}" alt="images"
-                                            class="img-fluid" />
-                                        <h3>
-                                            {{ __('Dashboard') }}
-                                            <i class="ti ti-link"></i>
-                                        </h3>
-                                        <p>{{ __('An Legal Advocate & Counsel Manager is a comprehensive software solution designed to streamline and enhance the operations of legal professionals and law firms.') }}
-                                        </p>
-                                    </div>
-                                    <div class="swiper-slide">
-                                        <img src="{{ Storage::url('upload/homepage/2.png') }}" alt="images"
-                                            class="img-fluid" />
-                                        <h3>
-                                            {{ __('Advice') }}
-                                            <i class="ti ti-link"></i>
-                                        </h3>
-                                        <p>{{ __('An Legal Advocate & Counsel Manager is a comprehensive software solution designed to streamline and enhance the operations of legal professionals and law firms.') }}
-                                        </p>
-                                    </div>
-                                    <div class="swiper-slide">
-                                        <img src="{{ Storage::url('upload/homepage/3.png') }}" alt="images"
-                                            class="img-fluid" />
-                                        <h3>
-                                            {{ __('Cases') }}
-                                            <i class="ti ti-link"></i>
-                                        </h3>
-                                        <p>{{ __('An Legal Advocate & Counsel Manager is a comprehensive software solution designed to streamline and enhance the operations of legal professionals and law firms.') }}
-                                        </p>
-                                    </div>
-                                    <div class="swiper-slide">
-                                        <img src="{{ Storage::url('upload/homepage/4.png') }}" alt="images"
-                                            class="img-fluid" />
-                                        <h3>
-                                            {{ __('Hearing') }}
-                                            <i class="ti ti-link"></i>
-                                        </h3>
-                                        <p>{{ __('An Legal Advocate & Counsel Manager is a comprehensive software solution designed to streamline and enhance the operations of legal professionals and law firms.') }}
-                                        </p>
-                                    </div>
-                                    <div class="swiper-slide">
-                                        <img src="{{ Storage::url('upload/homepage/5.png') }}" alt="images"
-                                            class="img-fluid" />
-                                        <h3>
-                                            {{ __('Evidence') }}
-                                            <i class="ti ti-link"></i>
-                                        </h3>
-                                        <p>{{ __('An Legal Advocate & Counsel Manager is a comprehensive software solution designed to streamline and enhance the operations of legal professionals and law firms.') }}
-                                        </p>
-                                    </div>
-                                @endif
-                            </div>
-                            <div class="swiper-button-next avtar">
-                                <i class="ti ti-chevron-right"></i>
-                            </div>
-                            <div class="swiper-button-prev avtar">
-                                <i class="ti ti-chevron-left"></i>
-                            </div>
+
+                <div class="gm-faq-list gm-reveal" id="faqs">
+                    @foreach ($gymitFaqs as $faqIndex => $faqItem)
+                        <div class="gm-faq-item {{ $faqIndex === 0 ? 'is-open' : '' }}">
+                            <button type="button" class="gm-faq-trigger" aria-expanded="{{ $faqIndex === 0 ? 'true' : 'false' }}">
+                                <span>{{ $faqItem['q'] }}</span>
+                                <span class="gm-faq-icon" aria-hidden="true">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                                </span>
+                            </button>
+                            <div class="gm-faq-panel">{{ $faqItem['a'] }}</div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+
+        {{-- =====================================================================
+             26. FINAL CTA
+             ===================================================================== --}}
+        <section class="gm-section gm-section--compact" id="contact">
+            <div class="gm-container">
+                <div class="gm-cta-banner gm-reveal">
+                    <img src="{{ asset('assets/images/landing/gym-cta-bg.jpg') }}" alt="" class="gm-cta-banner__bg" aria-hidden="true">
+                    <div class="gm-cta-banner__scrim" aria-hidden="true"></div>
+                    <div class="gm-cta-banner__inner">
+                        <div class="gm-eyebrow" style="justify-content: center;">25 / START YOUR JOURNEY</div>
+                        <h2 class="gm-h2">Stop Managing Everything Separately.<br>Start Running Your Gym Smarter.</h2>
+                        <p class="gm-lead" style="color: var(--text-secondary);">
+                            Bring your members, memberships, payments, staff and communication together with GYMIT. Your gym deserves a smarter way to operate.
+                        </p>
+                        <div class="gm-btn-group" style="justify-content: center; margin-top: 28px;">
+                            <a href="{{ route('register') }}" class="gm-btn gm-btn--primary gm-btn--lg">Get Started</a>
+                            <button type="button" class="gm-btn gm-btn--secondary gm-btn--lg" data-open-demo>Book a Demo</button>
+                        </div>
+                        <div class="gm-cta-banner__tagline">
+                            GYMIT &mdash; The operating system for modern fitness businesses.
                         </div>
                     </div>
                 </div>
             </div>
         </section>
-    @endif
-    <!-- [ section ] End -->
-    <!-- [ section ] start -->
-    @php
-        $Section_7 = App\Models\HomePage::where('section', 'Section 7')->first();
-        $Section_7_content_value = !empty($Section_7->content_value)
-            ? json_decode($Section_7->content_value, true)
-            : [];
-    @endphp
+    </main>
 
-    @if (empty($Section_7_content_value['section_enabled']) || $Section_7_content_value['section_enabled'] == 'active')
-        <section class="bg-body">
-            <div class="container">
-                <div class="row justify-content-center title">
-                    <div class="col-md-9 col-lg-6 text-center">
-                        <h2 class="h1">
-                            {{ !empty($Section_7_content_value['Sec7_title']) ? $Section_7_content_value['Sec7_title'] : 'Testaments' }}
-                        </h2>
-                        <p class="text-lg">
-                            {{ !empty($Section_7_content_value['Sec7_info']) ? $Section_7_content_value['Sec7_info'] : 'We are so grateful for your positive review and appreciate your support of our product' }}
-                        </p>
-                    </div>
-                </div>
-                <div class="testaments-cards">
-                    @php
-                        $is7_check = 0;
-                    @endphp
-                    @for ($is7 = 1; $is7 <= 8; $is7++)
-                        <div class="card">
-                            <div class="card-body">
-                                <div class="d-flex align-items-center mb-3">
-                                    <div class="flex-shrink-0">
-                                        <div class="avtar avtar-l">
-                                            @if (!empty($Section_7_content_value['Sec7_box' . $is7 . '_image_path']))
-                                                <img src="{{ asset(Storage::url($Section_7_content_value['Sec7_box' . $is7 . '_image_path'])) }}"
-                                                    alt="img" class="img-fluid rounded-circle wid-40" />
-                                            @else
-                                                <img src="{{ Storage::url('upload/homepage/review_1.png') }}"
-                                                    alt="img" class="img-fluid rounded-circle wid-40" />
-                                            @endif
-                                        </div>
-                                    </div>
-                                    <div class="flex-grow-1 ms-2">
-                                        <h4 class="mb-0">
-                                            {{ !empty($Section_7_content_value['Sec7_box' . $is7 . '_name']) ? $Section_7_content_value['Sec7_box' . $is7 . '_name'] : 'Lenore Becker' }}
-                                        </h4>
-                                        <h6 class="mb-0 text-primary">
-                                            {{ !empty($Section_7_content_value['Sec7_box' . $is7 . '_tag']) ? $Section_7_content_value['Sec7_box' . $is7 . '_tag'] : '' }}
-                                        </h6>
-                                    </div>
-                                </div>
-                                <p class="mb-0">
-                                    {{ !empty($Section_7_content_value['Sec7_box' . $is7 . '_review'])
-                                        ? $Section_7_content_value['Sec7_box' . $is7 . '_review']
-                                        : 'Aenean leo ligula, porttitor eu, consequat vitae, eleifend ac, enim. Vestibulum rutrum, mi nec elementum vehicula, eros quam gravida nisl, id fringilla neque ante vel mi. Quisque ut nisi. Nulla porta dolor. Aenean tellus metus, bibendum sed, posuere ac, mattis non, nunc.' }}
-                                </p>
-                            </div>
-                        </div>
-                    @endfor
+    {{-- =====================================================================
+         27. FOOTER
+         ===================================================================== --}}
+    <footer class="gm-footer">
+        <div class="gm-container">
+            <div class="gm-footer__grid">
+                <div>
+                    <a href="#home" class="gm-logo">
+                        <span class="gm-logo__mark" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 12h4l2.5-6 3 12 2.5-6H20"/>
+                            </svg>
+                        </span>
+                        <span>GYMIT</span>
+                    </a>
+                    <p class="gm-footer__desc">
+                        The complete gym management platform built to simplify operations, connect members and help fitness businesses grow.
+                    </p>
+                    <div class="gm-footer__tagline">Run smarter. Grow stronger. Go further.</div>
                 </div>
 
-            </div>
-        </section>
-    @endif
-    <!-- [ section ] End -->
-    <!-- [ section ] start -->
-    @php
-        $Section_8 = App\Models\HomePage::where('section', 'Section 8')->first();
-        $Section_8_content_value = !empty($Section_8->content_value)
-            ? json_decode($Section_8->content_value, true)
-            : [];
-    @endphp
-    @if (empty($Section_8_content_value['section_enabled']) || $Section_8_content_value['section_enabled'] == 'active')
-        <section class="bg-dark choose-section">
-            <div class="container">
-                <div class="row align-items-center">
-                    <div class="col-md-9">
-                        <div class="d-flex align-items-center">
-                            <div class="flex-shrink-0">
-                                <h2 class="mb-0 text-white">
-                                    {{ !empty($Section_8_content_value['Sec8_title']) ? $Section_8_content_value['Sec8_title'] : 'Choose mygym for' }}
-                                </h2>
-                            </div>
-                            <div class="flex-grow-1 ms-3">
-                                <div class="swiper choose-slider">
-                                    <div class="swiper-wrapper">
-                                        @for ($is8 = 1; $is8 <= 8; $is8++)
-                                            <div class="swiper-slide">
-                                                <h2>{{ !empty($Section_8_content_value['Sec8_box' . $is8 . '_info']) ? $Section_8_content_value['Sec8_box' . $is8 . '_info'] : 'Highly Responsive' }}
-                                                </h2>
-                                            </div>
-                                        @endfor
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-3 d-none d-md-block">
-                        <img src="{{ Storage::url('upload/homepage/img-bg-hand.png') }}" alt="img" class="img-fluid hand-img" />
-                    </div>
+                <div class="gm-footer__col">
+                    <h5>Platform</h5>
+                    <ul>
+                        <li><a href="#home">Dashboard</a></li>
+                        <li><a href="#member-management">Member Management</a></li>
+                        <li><a href="#memberships">Membership Management</a></li>
+                        <li><a href="#attendance">Attendance</a></li>
+                        <li><a href="#finance">Payments</a></li>
+                        <li><a href="#crm">CRM</a></li>
+                        <li><a href="#workflows">Automation</a></li>
+                        <li><a href="#member-portal">Member Portal</a></li>
+                    </ul>
                 </div>
-            </div>
-        </section>
-    @endif
 
-    <!-- [ section ] End -->
-    <!-- [ section ] start -->
-    @php
-        $Section_9 = App\Models\HomePage::where('section', 'Section 9')->first();
-        $Section_9_content_value = !empty($Section_9->content_value)
-            ? json_decode($Section_9->content_value, true)
-            : [];
-    @endphp
-    @if (empty($Section_9_content_value['section_enabled']) || $Section_9_content_value['section_enabled'] == 'active')
-        <section class="frameworks-section" id="faqs">
-            <div class="container">
-                <div class="row justify-content-center title">
-                    <div class="col-md-9 col-lg-6 text-center">
-                        <h2 class="h1">
-                            {{ !empty($Section_9_content_value['Sec9_title']) ? $Section_9_content_value['Sec9_title'] : 'Frequently Asked Questions (FAQ)' }}
-                        </h2>
-                        <p class="text-lg">
-                            {{ !empty($Section_9_content_value['Sec9_info']) ? $Section_9_content_value['Sec9_info'] : 'Please refer the Frequently ask question for your quick help' }}
-                        </p>
-                    </div>
+                <div class="gm-footer__col">
+                    <h5>Solutions</h5>
+                    <ul>
+                        <li><a href="#solutions">Fitness Gyms</a></li>
+                        <li><a href="#solutions">Fitness Studios</a></li>
+                        <li><a href="#solutions">Personal Training Centres</a></li>
+                        <li><a href="#multi-outlet">Multi-Outlet Gyms</a></li>
+                    </ul>
                 </div>
-                <div class="row">
-                    <div class="col-12">
-                        <div class="accordion accordion-flush" id="accordionFlushExample">
-                            @if (!empty($FAQs->toArray()))
-                                @foreach ($FAQs as $FAQ_key => $FAQ)
-                                    <div class="accordion-item">
-                                        <h2 class="accordion-header" id="flush-{{ $FAQ->id }}">
-                                            <button
-                                                class="accordion-button {{ $FAQ_key == 0 ? '' : 'collapsed' }} text-muted"
-                                                type="button" data-bs-toggle="collapse"
-                                                data-bs-target="#flush-collapse-{{ $FAQ->id }}"
-                                                aria-expanded="false" aria-controls="flush-collapseThree">
-                                                <b>{{ $FAQ->question }}</b>
-                                            </button>
-                                        </h2>
-                                        <div id="flush-collapse-{{ $FAQ->id }}"
-                                            class="accordion-collapse collapse {{ $FAQ_key == 0 ? 'collapse show' : '' }}"
-                                            aria-labelledby="flush-{{ $FAQ->id }}"
-                                            data-bs-parent="#accordionFlushExample">
-                                            <div class="accordion-body text-muted">{!! $FAQ->description !!}</div>
-                                        </div>
-                                    </div>
-                                @endforeach
-                            @else
-                                <div class="accordion-item">
-                                    <h2 class="accordion-header" id="flush-headingOne">
-                                        <button class="accordion-button text-muted" type="button"
-                                            data-bs-toggle="collapse" data-bs-target="#flush-collapseOne"
-                                            aria-expanded="false">
-                                            <b>{{ __('What features does your software offer?') }}</b>
-                                        </button>
-                                    </h2>
-                                    <div id="flush-collapseOne" class="accordion-collapse collapse show"
-                                        aria-labelledby="flush-headingOne" data-bs-parent="#accordionFlushExample">
-                                        <div class="accordion-body text-muted">
-                                            {{ __('Our software provides a range of features including automation tools,
-                                                                                                                                                                                                                                                                                                                    real-time analytics, cloud-based access, secure data storage, seamless
-                                                                                                                                                                                                                                                                                                                    integrations, and customizable solutions tailored to your business needs.') }}
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="accordion-item">
-                                    <h2 class="accordion-header" id="flush-headingTwo">
-                                        <button class="accordion-button collapsed text-muted" type="button"
-                                            data-bs-toggle="collapse" data-bs-target="#flush-collapseTwo"
-                                            aria-expanded="false" aria-controls="flush-collapseTwo">
-                                            <b>{{ __('Is your software easy to use?') }}</b>
-                                        </button>
-                                    </h2>
-                                    <div id="flush-collapseTwo" class="accordion-collapse collapse"
-                                        aria-labelledby="flush-headingTwo" data-bs-parent="#accordionFlushExample">
-                                        <div class="accordion-body text-muted">
-                                            {{ __('Yes! Our platform is designed to be user-friendly and intuitive, so your
-                                                                                                                                                                                                                            team can get started quickly without a steep learning curve.') }}
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="accordion-item">
-                                    <h2 class="accordion-header" id="flush-headingThree">
-                                        <button class="accordion-button collapsed text-muted" type="button"
-                                            data-bs-toggle="collapse" data-bs-target="#flush-collapseThree"
-                                            aria-expanded="false" aria-controls="flush-collapseThree">
-                                            <b>{{ __('Can I integrate your software with my existing systems?') }}</b>
-                                        </button>
-                                    </h2>
-                                    <div id="flush-collapseThree" class="accordion-collapse collapse"
-                                        aria-labelledby="flush-headingThree" data-bs-parent="#accordionFlushExample">
-                                        <div class="accordion-body text-muted">
-                                            {{ __('Absolutely! Our software is built to easily integrate with your current
-                                                                                                                                                                                                                            tools and systems, making the transition seamless and efficient.') }}
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="accordion-item">
-                                    <h2 class="accordion-header" id="flush-headingfour">
-                                        <button class="accordion-button collapsed text-muted" type="button"
-                                            data-bs-toggle="collapse" data-bs-target="#flush-collapse-four"
-                                            aria-expanded="false" aria-controls="flush-collapseThree">
-                                            <b>{{ __('Is customer support available?') }}</b>
-                                        </button>
-                                    </h2>
-                                    <div id="flush-collapse-four" class="accordion-collapse collapse"
-                                        aria-labelledby="flush-headingfour" data-bs-parent="#accordionFlushExample">
-                                        <div class="accordion-body text-muted">
-                                            {{ __('Yes! We offer 24/7 customer support. Our dedicated team is ready to assist
-                                                                                                                                                                                                                            you with any questions or issues you may have.') }}
-                                        </div>
-                                    </div>
-                                </div>
-                            @endif
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-    @endif
-    <!-- [ section ] End -->
-    <!-- [ footer ] start -->
-    <footer class="bg-dark footer">
-        @php
-            $Section_10 = App\Models\HomePage::where('section', 'Section 10')->first();
-            $Section_10_content_value = !empty($Section_10->content_value)
-                ? json_decode($Section_10->content_value, true)
-                : [];
-        @endphp
-        @if (empty($Section_10_content_value['section_enabled']) || $Section_10_content_value['section_enabled'] == 'active')
-            <div class="container">
-                <div class="row">
-                    <div class="col-md-4 wow fadeInUp" data-wow-delay="0.2s">
-                        <div class="landing-logo">
-                            <img src="{{ asset(Storage::url('upload/logo/light_logo.png')) }}" alt="image"
-                                class="img-fluid" />
-                        </div>
-                        <h4 class="my-3 text-white">
-                            {{ !empty($Section_10_content_value['Sec10_title']) ? $Section_10_content_value['Sec10_title'] : 'About Law Practice SaaS' }}
-                        </h4>
-                        <p class="mb-4 text-white text-opacity-75">
-                            {!! !empty($Section_10_content_value['Sec10_info'])
-                                ? $Section_10_content_value['Sec10_info']
-                                : 'An Legal Advocate & Counsel Manager is a comprehensive software solution designed to streamline and enhance the operations of legal professionals and law firms. This system provides an integrated platform to manage the entire lifecycle of legal cases, from client intake and case tracking to document management and billing.' !!}
-                        </p>
-                    </div>
-                    <div class="col-md-8">
-                        <div class="row g-4">
-                            @php
-                                $footer_col = 0;
-                                if ($settings['footer_column_1_enabled'] == 'active') {
-                                    $footer_col = 12;
-                                }
-                                if ($settings['footer_column_2_enabled'] == 'active') {
-                                    $footer_col = 6;
-                                }
-                                if ($settings['footer_column_3_enabled'] == 'active') {
-                                    $footer_col = 4;
-                                }
-                                if ($settings['footer_column_4_enabled'] == 'active') {
-                                    $footer_col = 3;
-                                }
-                            @endphp
-                            @if ($footer_col > 0)
-                                @if ($settings['footer_column_1_enabled'] == 'active')
-                                    <div class="col-6 col-md-{{ $footer_col }} wow fadeInUp"
-                                        data-wow-delay="0.6s">
-                                        <h5 class="mb-3 mb-sm-4 text-white">{{ $settings['footer_column_1'] }}</h5>
-                                        @php
-                                            $active_footer_menu1 = !empty($settings['footer_column_1_pages'])
-                                                ? json_decode($settings['footer_column_1_pages'], true)
-                                                : [];
-                                        @endphp
-                                        <ul class="list-unstyled footer-link">
-                                            @if (!empty($active_footer_menu1))
-                                                @foreach ($menus as $menu)
-                                                    @if (in_array($menu->id, $active_footer_menu1))
-                                                        <li>
-                                                            <a target="_blank"
-                                                                href="{{ route('page', $menu->slug) }}">{{ $menu->title }}</a>
-                                                        </li>
-                                                    @endif
-                                                @endforeach
-                                            @else
-                                                <li><a href="#" target="_blank">{{ __('Blog') }}</a></li>
-                                                <li><a href="#" target="_blank">{{ __('Documentation') }}</a>
-                                                </li>
-                                                <li><a href="#" target="_blank">{{ __('ChangeLog') }}</a></li>
-                                                <li><a href="#" target="_blank">{{ __('Support') }}</a></li>
-                                            @endif
-                                        </ul>
-                                    </div>
-                                @endif
-                                @if ($settings['footer_column_2_enabled'] == 'active')
-                                    <div class="col-6 col-md-{{ $footer_col }} wow fadeInUp"
-                                        data-wow-delay="0.6s">
-                                        <h5 class="mb-3 mb-sm-4 text-white">{{ $settings['footer_column_2'] }}</h5>
-                                        @php
-                                            $active_footer_menu2 = !empty($settings['footer_column_2_pages'])
-                                                ? json_decode($settings['footer_column_2_pages'], true)
-                                                : [];
-                                        @endphp
-                                        <ul class="list-unstyled footer-link">
-                                            @if (!empty($active_footer_menu2))
-                                                @foreach ($menus as $menu)
-                                                    @if (in_array($menu->id, $active_footer_menu2))
-                                                        <li>
-                                                            <a target="_blank"
-                                                                href="{{ route('page', $menu->slug) }}">{{ $menu->title }}</a>
-                                                        </li>
-                                                    @endif
-                                                @endforeach
-                                            @else
-                                                <li><a href="#" target="_blank">{{ __('Blog') }}</a></li>
-                                                <li><a href="#" target="_blank">{{ __('Documentation') }}</a>
-                                                </li>
-                                                <li><a href="#" target="_blank">{{ __('ChangeLog') }}</a></li>
-                                                <li><a href="#" target="_blank">{{ __('Support') }}</a></li>
-                                            @endif
-                                        </ul>
-                                    </div>
-                                @endif
-                                @if ($settings['footer_column_3_enabled'] == 'active')
-                                    <div class="col-6 col-md-{{ $footer_col }} wow fadeInUp"
-                                        data-wow-delay="0.6s">
-                                        <h5 class="mb-3 mb-sm-4 text-white">{{ $settings['footer_column_3'] }}</h5>
-                                        @php
-                                            $active_footer_menu3 = !empty($settings['footer_column_3_pages'])
-                                                ? json_decode($settings['footer_column_3_pages'], true)
-                                                : [];
-                                        @endphp
-                                        <ul class="list-unstyled footer-link">
-                                            @if (!empty($active_footer_menu3))
-                                                @foreach ($menus as $menu)
-                                                    @if (in_array($menu->id, $active_footer_menu3))
-                                                        <li>
-                                                            <a target="_blank"
-                                                                href="{{ route('page', $menu->slug) }}">{{ $menu->title }}</a>
-                                                        </li>
-                                                    @endif
-                                                @endforeach
-                                            @else
-                                                <li><a href="#" target="_blank">{{ __('Blog') }}</a></li>
-                                                <li><a href="#" target="_blank">{{ __('Documentation') }}</a>
-                                                </li>
-                                                <li><a href="#" target="_blank">{{ __('ChangeLog') }}</a></li>
-                                                <li><a href="#" target="_blank">{{ __('Support') }}</a></li>
-                                            @endif
-                                        </ul>
-                                    </div>
-                                @endif
-                                @if ($settings['footer_column_4_enabled'] == 'active')
-                                    <div class="col-6 col-md-{{ $footer_col }} wow fadeInUp"
-                                        data-wow-delay="0.6s">
-                                        <h5 class="mb-3 mb-sm-4 text-white">{{ $settings['footer_column_4'] }}</h5>
-                                        @php
-                                            $active_footer_menu4 = !empty($settings['footer_column_4_pages'])
-                                                ? json_decode($settings['footer_column_4_pages'], true)
-                                                : [];
-                                        @endphp
-                                        <ul class="list-unstyled footer-link">
-                                            @if (!empty($active_footer_menu4))
-                                                @foreach ($menus as $menu)
-                                                    @if (in_array($menu->id, $active_footer_menu4))
-                                                        <li>
-                                                            <a target="_blank"
-                                                                href="{{ route('page', $menu->slug) }}">{{ $menu->title }}</a>
-                                                        </li>
-                                                    @endif
-                                                @endforeach
-                                            @else
-                                                <li><a href="#" target="_blank">{{ __('Blog') }}</a></li>
-                                                <li><a href="#" target="_blank">{{ __('Documentation') }}</a>
-                                                </li>
-                                                <li><a href="#" target="_blank">{{ __('ChangeLog') }}</a></li>
-                                                <li><a href="#" target="_blank">{{ __('Support') }}</a></li>
-                                            @endif
-                                        </ul>
-                                    </div>
-                                @endif
-                            @endif
-                        </div>
-                    </div>
-                </div>
-            </div>
-        @endif
 
-        <div class="sub-footer">
-            <div class="container">
-                <div class="row align-items-center">
-                    <div class="col my-1 wow fadeInUp" data-wow-delay="0.4s">
-                        <p class="mb-0 text-white text-opacity-75">
-                             @if (!empty($settings['copyright']))
-                                {{ $settings['copyright'] }}
-                            @else
-                                {{ __('Copyright') }} {{ date('Y') }} {{ env('APP_NAME') }}
-                            @endif
-                        </p>
-                    </div>
-                    <div class="col-auto my-1">
-                        <ul class="list-inline footer-sos-link mb-0">
-                            <li class="list-inline-item wow fadeInUp" data-wow-delay="0.4s">
-                                <a href="#" class="link-primary">
-                                    <svg class="pc-icon">
-                                        <use xlink:href="#custom-facebook"></use>
-                                    </svg>
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
+                <div class="gm-footer__col">
+                    <h5>Company</h5>
+                    <ul>
+                        <li><a href="#why-gymit">About GYMIT</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                        <li><a href="#" data-open-demo>Book a Demo</a></li>
+                        <li><a href="#pricing">Pricing</a></li>
+                    </ul>
+                </div>
+
+                <div class="gm-footer__col">
+                    <h5>Legal</h5>
+                    <ul>
+                        <li><a href="{{ $legalLinks['privacy policy'] ?? '#security' }}">Privacy Policy</a></li>
+                        <li><a href="{{ $legalLinks['terms & conditions'] ?? ($legalLinks['terms and conditions'] ?? '#security') }}">Terms &amp; Conditions</a></li>
+                        <li><a href="{{ $legalLinks['cookie policy'] ?? '#security' }}">Cookie Policy</a></li>
+                        <li><a href="{{ $legalLinks['data protection'] ?? '#security' }}">Data Protection</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="gm-footer__bottom">
+                <div>
+                    &copy; {{ date('Y') }} GYMIT. All rights reserved.
+                </div>
+                <div>
+                    Feature and integration availability (including WhatsApp Cloud API, payment gateways, custom domains and optional device check-in) depends on active subscription tier and workspace configuration.
                 </div>
             </div>
         </div>
     </footer>
-    <!-- [ footer ] End -->
-    <!-- Required Js -->
-    <script src="{{ asset('js/jquery.js') }}"></script>
-    <script src="{{ asset('assets/js/plugins/popper.min.js') }}"></script>
-    <script src="{{ asset('assets/js/plugins/simplebar.min.js') }}"></script>
-    <script src="{{ asset('assets/js/plugins/bootstrap.min.js') }}"></script>
-    <script src="{{ asset('assets/js/fonts/custom-font.js') }}"></script>
-    <script src="{{ asset('assets/js/pcoded.js') }}"></script>
-    <script src="{{ asset('assets/js/plugins/feather.min.js') }}"></script>
 
-    <script>
-        font_change('Roboto');
-    </script>
+    {{-- =====================================================================
+         INTERACTIVE BOOK A FREE DEMO MODAL
+         ===================================================================== --}}
+    <div class="gm-modal-backdrop" id="gmDemoModal" role="dialog" aria-modal="true" aria-labelledby="gmDemoModalTitle">
+        <div class="gm-modal">
+            <button type="button" class="gm-modal__close" data-close-demo aria-label="Close modal">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
 
-    <!-- [Page Specific JS] start -->
-    <script src="{{ asset('assets/js/plugins/wow.min.js') }}"></script>
-    <script src="{{ asset('assets/js/plugins/swiper-bundle.js') }}"></script>
-    <script>
-        // Start [ Menu hide/show on scroll ]
-        let ost = 0;
-        document.addEventListener('scroll', function() {
-            let cOst = document.documentElement.scrollTop;
-            if (cOst == 0) {
-                document.querySelector('.navbar').classList.add('top-nav-collapse');
-            } else if (cOst > ost) {
-                document.querySelector('.navbar').classList.add('top-nav-collapse');
-                document.querySelector('.navbar').classList.remove('default');
-            } else {
-                document.querySelector('.navbar').classList.add('default');
-                document.querySelector('.navbar').classList.remove('top-nav-collapse');
-            }
-            ost = cOst;
-        });
-        // End [ Menu hide/show on scroll ]
-        var wow = new WOW({
-            animateClass: 'animated'
-        });
-        wow.init();
-        const app_Swiper = new Swiper('.app-slider', {
-            loop: true,
-            slidesPerView: '1.2',
-            centeredSlides: true,
-            spaceBetween: 20,
-            navigation: {
-                nextEl: '.swiper-button-next',
-                prevEl: '.swiper-button-prev'
-            }
-        });
-        const choose_Swiper = new Swiper('.choose-slider', {
-            direction: 'vertical',
-            loop: true,
-            centeredSlides: true,
-            slidesPerView: '4',
-            autoplay: {
-                delay: 2500,
-                disableOnInteraction: false
-            }
-        });
-        const frameworks_Swiper = new Swiper('.frameworks-slider', {
-            loop: true,
-            centeredSlides: true,
-            spaceBetween: 24,
-            slidesPerView: 2,
-            pagination: {
-                el: '.swiper-pagination',
-                dynamicBullets: true,
-                clickable: true
-            },
-            breakpoints: {
-                640: {
-                    slidesPerView: 2
-                },
-                768: {
-                    slidesPerView: 4
-                },
-                1024: {
-                    slidesPerView: 5
-                }
-            }
-        });
-    </script>
-    <!-- [Page Specific JS] end -->
+            <div class="gm-eyebrow" style="margin-bottom: 10px;">BOOK A FREE DEMO</div>
+            <h3 class="gm-h3" id="gmDemoModalTitle" style="font-size: 1.5rem; margin-bottom: 8px;">See GYMIT Run Your Gym</h3>
+            <p class="gm-lead" style="font-size: 0.92rem; margin-bottom: 20px;">Walk through members, memberships, billing, WhatsApp automation and multi-outlet control tailored to your fitness business.</p>
+
+            <form id="gmDemoForm">
+                <div class="gm-form-group">
+                    <label for="gmDemoName">Your Name</label>
+                    <input type="text" id="gmDemoName" class="gm-input" placeholder="e.g. Arjun Mehta" required>
+                </div>
+                <div class="gm-form-group">
+                    <label for="gmDemoGym">Gym / Studio Name</label>
+                    <input type="text" id="gmDemoGym" class="gm-input" placeholder="e.g. Ironhouse Fitness" required>
+                </div>
+                <div class="gm-form-group">
+                    <label for="gmDemoEmail">Work Email</label>
+                    <input type="email" id="gmDemoEmail" class="gm-input" placeholder="you@yourgym.com" required>
+                </div>
+                <div class="gm-form-group">
+                    <label for="gmDemoOutlets">Number of Outlets</label>
+                    <select id="gmDemoOutlets" class="gm-input">
+                        <option value="1">1 Outlet (Independent Gym / Studio)</option>
+                        <option value="2-5">2 &ndash; 5 Outlets</option>
+                        <option value="6+">6+ Outlets (Gym Chain / Enterprise)</option>
+                    </select>
+                </div>
+                <button type="submit" class="gm-btn gm-btn--primary" style="width: 100%; margin-top: 6px;">Request Free Demo</button>
+            </form>
+
+            <div class="gm-modal-success" id="gmDemoSuccess">
+                <div class="gm-icon-box" style="margin: 0 auto 14px; width: 52px; height: 52px;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <h4 class="gm-h3">Demo Request Received</h4>
+                <p class="gm-lead" style="font-size: 0.92rem;">Thanks for your interest in GYMIT. You can also create your workspace immediately to explore the platform right away.</p>
+                <div class="gm-btn-group" style="justify-content: center; margin-top: 18px;">
+                    <a href="{{ route('register') }}" class="gm-btn gm-btn--primary gm-btn--sm">Create Workspace Now</a>
+                    <button type="button" class="gm-btn gm-btn--secondary gm-btn--sm" data-close-demo>Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ asset('assets/js/gymit-landing.js') }}"></script>
 </body>
-
 </html>

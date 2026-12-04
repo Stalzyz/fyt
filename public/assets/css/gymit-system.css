@@ -1,0 +1,939 @@
+/* ==========================================================================
+   GYMIT — Unified Premium Dark SaaS UI Design System
+   Applies across Dashboard, Members, Attendance, Billing, CRM, Communication,
+   Settings, Auth & Super Admin while preserving existing layout markup.
+   ========================================================================== */
+
+body.gymit-app,
+body.gymit-auth {
+    font-family: var(--gm-font-sans) !important;
+    background-color: var(--gm-bg) !important;
+    color: var(--gm-text-primary) !important;
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body.gymit-app a,
+body.gymit-auth a {
+    color: var(--gm-info);
+    transition: color var(--gm-dur-fast) var(--gm-ease);
+}
+
+body.gymit-app a:hover,
+body.gymit-auth a:hover {
+    color: var(--gm-primary);
+}
+
+body.gymit-app :focus-visible,
+body.gymit-auth :focus-visible {
+    outline: 2px solid var(--gm-primary) !important;
+    outline-offset: 2px;
+}
+
+/* Typography Hierarchy */
+body.gymit-app h1, body.gymit-app .h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; color: var(--gm-text-primary); }
+body.gymit-app h2, body.gymit-app .h2 { font-size: 20px; font-weight: 600; letter-spacing: -0.015em; color: var(--gm-text-primary); }
+body.gymit-app h3, body.gymit-app .h3 { font-size: 18px; font-weight: 600; color: var(--gm-text-primary); }
+body.gymit-app h4, body.gymit-app .h4 { font-size: 16px; font-weight: 600; color: var(--gm-text-primary); }
+body.gymit-app h5, body.gymit-app .h5 { font-size: 15px; font-weight: 600; color: var(--gm-text-primary); }
+body.gymit-app h6, body.gymit-app .h6 { font-size: 13px; font-weight: 600; color: var(--gm-text-secondary); }
+body.gymit-app .text-muted { color: var(--gm-text-muted) !important; }
+body.gymit-app .text-body { color: var(--gm-text-primary) !important; }
+body.gymit-app .text-dark { color: var(--gm-text-primary) !important; }
+body.gymit-app hr { border-color: var(--gm-border) !important; opacity: 1; }
+body.gymit-app code {
+    font-family: var(--gm-font-mono);
+    font-size: 12px;
+    color: var(--gm-primary);
+    background: var(--gm-surface-elevated);
+    border: 1px solid var(--gm-border);
+    padding: 2px 6px;
+    border-radius: var(--gm-radius-xs);
+}
+
+/* Preloader */
+body.gymit-app .loader-bg,
+body.gymit-auth .loader-bg {
+    background: var(--gm-bg) !important;
+}
+body.gymit-app .loader-fill,
+body.gymit-auth .loader-fill {
+    background: var(--gm-primary) !important;
+}
+
+/* ==========================================================================
+   Primary Navigation Sidebar Rail
+   ========================================================================== */
+body.gymit-app .pc-sidebar {
+    background: var(--gm-surface) !important;
+    border-right: 1px solid var(--gm-border) !important;
+    box-shadow: none !important;
+}
+
+body.gymit-app .pc-sidebar .m-header {
+    height: 64px;
+    padding: 0 var(--gm-space-4);
+    border-bottom: 1px solid var(--gm-border) !important;
+    background: var(--gm-surface) !important;
+    display: flex;
+    align-items: center;
+}
+
+body.gymit-app .gm-brand-lockup {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--gm-text-primary) !important;
+}
+
+body.gymit-app .gm-brand-lockup__mark {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--gm-radius-sm) !important;
+    background: var(--gm-primary);
+    color: var(--gm-primary-ink);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+
+body.gymit-app .gm-brand-lockup__name {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--gm-text-primary);
+}
+
+body.gymit-app .gm-brand-lockup__badge {
+    font-family: var(--gm-font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--gm-primary);
+    background: var(--gm-primary-soft);
+    border: 1px solid var(--gm-primary-border);
+    padding: 1px 6px;
+    border-radius: var(--gm-radius-xs) !important;
+}
+
+body.gymit-app .pc-sidebar .navbar-content {
+    background: var(--gm-surface) !important;
+    padding: var(--gm-space-2) 0 var(--gm-space-6);
+}
+
+body.gymit-app .pc-sidebar .pc-navbar {
+    padding: var(--gm-space-2) var(--gm-space-3) !important;
+}
+
+body.gymit-app .pc-sidebar .pc-caption {
+    padding: var(--gm-space-4) var(--gm-space-3) var(--gm-space-2) !important;
+    opacity: 1 !important;
+}
+
+body.gymit-app .pc-sidebar .pc-caption label {
+    color: var(--gm-text-muted) !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+body.gymit-app .pc-sidebar .pc-caption i {
+    color: var(--gm-text-muted) !important;
+}
+
+body.gymit-app .pc-sidebar .pc-item {
+    margin-bottom: 2px;
+}
+
+body.gymit-app .pc-sidebar .pc-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px !important;
+    border-radius: var(--gm-radius-sm) !important;
+    color: var(--gm-text-secondary) !important;
+    font-size: 13.5px;
+    font-weight: 500;
+    position: relative;
+    transition: background-color var(--gm-dur-fast) var(--gm-ease), color var(--gm-dur-fast) var(--gm-ease);
+}
+
+body.gymit-app .pc-sidebar .pc-link .pc-micon {
+    color: var(--gm-text-muted) !important;
+    width: 20px;
+    height: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 2px;
+}
+
+body.gymit-app .pc-sidebar .pc-link .pc-micon i {
+    font-size: 18px;
+    color: inherit !important;
+}
+
+body.gymit-app .pc-sidebar .pc-link:hover {
+    background: var(--gm-surface-hover) !important;
+    color: var(--gm-text-primary) !important;
+}
+
+body.gymit-app .pc-sidebar .pc-link:hover .pc-micon {
+    color: var(--gm-text-primary) !important;
+}
+
+/* Active navigation item — restrained neon green indicator */
+body.gymit-app .pc-sidebar .pc-item.active > .pc-link,
+body.gymit-app .pc-sidebar .pc-item.pc-trigger.active > .pc-link,
+body.gymit-app .pc-sidebar .pc-item .pc-submenu .pc-item.active > .pc-link {
+    background: var(--gm-primary-soft) !important;
+    color: var(--gm-text-primary) !important;
+    font-weight: 600 !important;
+}
+
+body.gymit-app .pc-sidebar .pc-item.active > .pc-link::before,
+body.gymit-app .pc-sidebar .pc-item.pc-trigger.active > .pc-link::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 7px;
+    bottom: 7px;
+    width: 3px;
+    border-radius: var(--gm-radius-pill);
+    background: var(--gm-primary);
+}
+
+body.gymit-app .pc-sidebar .pc-item.active > .pc-link .pc-micon,
+body.gymit-app .pc-sidebar .pc-item.pc-trigger.active > .pc-link .pc-micon,
+body.gymit-app .pc-sidebar .pc-item .pc-submenu .pc-item.active > .pc-link .pc-micon {
+    color: var(--gm-primary) !important;
+}
+
+body.gymit-app .pc-sidebar .pc-submenu {
+    border-left: 1px solid var(--gm-border) !important;
+    margin-left: 20px !important;
+    padding-left: 8px !important;
+    margin-top: 2px;
+    margin-bottom: 4px;
+}
+
+body.gymit-app .pc-sidebar .pc-submenu .pc-link {
+    padding: 7px 10px !important;
+    font-size: 13px;
+}
+
+/* ==========================================================================
+   Topbar Header
+   ========================================================================== */
+body.gymit-app .pc-header {
+    background: rgba(16, 19, 27, 0.88) !important;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--gm-border) !important;
+    box-shadow: none !important;
+    min-height: 64px;
+}
+
+body.gymit-app .pc-header .pc-head-link {
+    color: var(--gm-text-secondary) !important;
+    background: transparent !important;
+    border-radius: var(--gm-radius-sm) !important;
+    transition: background-color var(--gm-dur-fast) var(--gm-ease), color var(--gm-dur-fast) var(--gm-ease);
+}
+
+body.gymit-app .pc-header .pc-head-link:hover {
+    background: var(--gm-surface-hover) !important;
+    color: var(--gm-text-primary) !important;
+}
+
+body.gymit-app .gm-topbar-env {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 11px;
+    border-radius: var(--gm-radius-sm);
+    background: var(--gm-surface);
+    border: 1px solid var(--gm-border);
+    color: var(--gm-text-secondary);
+    font-size: 12.5px;
+    font-weight: 500;
+}
+
+body.gymit-app .gm-topbar-env__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: var(--gm-radius-pill);
+    background: var(--gm-success);
+}
+
+/* ==========================================================================
+   Main Content Workspace & Page Header
+   ========================================================================== */
+body.gymit-app .pc-container {
+    background: var(--gm-bg) !important;
+    min-height: calc(100vh - 64px);
+}
+
+body.gymit-app .pc-content {
+    padding: var(--gm-space-6) var(--gm-space-6) var(--gm-space-8) !important;
+}
+
+body.gymit-app .page-header {
+    background: transparent !important;
+    border-bottom: 1px solid var(--gm-border-subtle) !important;
+    padding: 0 0 var(--gm-space-4) !important;
+    margin-bottom: var(--gm-space-6) !important;
+}
+
+body.gymit-app .page-header .page-block {
+    background: transparent !important;
+    padding: 0 !important;
+}
+
+body.gymit-app .page-header-title h5 {
+    font-size: 24px !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.02em;
+    color: var(--gm-text-primary) !important;
+    margin-bottom: 0 !important;
+}
+
+body.gymit-app .breadcrumb {
+    margin-bottom: 0;
+    font-size: 12.5px;
+    color: var(--gm-text-muted);
+}
+
+body.gymit-app .breadcrumb .breadcrumb-item a {
+    color: var(--gm-text-secondary) !important;
+}
+
+body.gymit-app .breadcrumb .breadcrumb-item a:hover {
+    color: var(--gm-primary) !important;
+}
+
+body.gymit-app .breadcrumb .breadcrumb-item.active,
+body.gymit-app .breadcrumb .breadcrumb-item + .breadcrumb-item::before {
+    color: var(--gm-text-muted) !important;
+}
+
+/* ==========================================================================
+   Cards, Panels & Surfaces
+   ========================================================================== */
+body.gymit-app .card,
+body.gymit-app .custom-card,
+body.gymit-auth .card {
+    background: var(--gm-surface) !important;
+    border: 1px solid var(--gm-border) !important;
+    border-radius: var(--gm-radius-md) !important;
+    box-shadow: var(--gm-shadow-sm) !important;
+    color: var(--gm-text-primary);
+    margin-bottom: var(--gm-space-5);
+}
+
+body.gymit-app .card-header {
+    background: transparent !important;
+    border-bottom: 1px solid var(--gm-border) !important;
+    padding: var(--gm-space-4) var(--gm-space-5) !important;
+    border-radius: var(--gm-radius-md) var(--gm-radius-md) 0 0 !important;
+    color: var(--gm-text-primary);
+    font-weight: 600;
+}
+
+body.gymit-app .card-body {
+    background: transparent !important;
+    padding: var(--gm-space-5) !important;
+}
+
+body.gymit-app .card-footer {
+    background: var(--gm-surface-subtle) !important;
+    border-top: 1px solid var(--gm-border) !important;
+    padding: var(--gm-space-3) var(--gm-space-5) !important;
+    border-radius: 0 0 var(--gm-radius-md) var(--gm-radius-md) !important;
+}
+
+/* Stat Cards */
+.gm-stat-card {
+    background: var(--gm-surface);
+    border: 1px solid var(--gm-border);
+    border-radius: var(--gm-radius-md);
+    padding: var(--gm-space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--gm-space-3);
+    height: 100%;
+    transition: border-color var(--gm-dur-fast) var(--gm-ease), background-color var(--gm-dur-fast) var(--gm-ease);
+}
+
+.gm-stat-card:hover {
+    border-color: var(--gm-border-strong);
+    background: var(--gm-surface-elevated);
+}
+
+.gm-stat-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.gm-stat-card__label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--gm-text-muted);
+}
+
+.gm-stat-card__icon {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--gm-radius-sm);
+    background: var(--gm-surface-elevated);
+    border: 1px solid var(--gm-border);
+    color: var(--gm-text-secondary);
+    display: grid;
+    place-items: center;
+}
+
+.gm-stat-card__icon--primary { background: var(--gm-primary-soft); border-color: var(--gm-primary-border); color: var(--gm-primary); }
+.gm-stat-card__icon--success { background: var(--gm-success-soft); border-color: var(--gm-success-border); color: var(--gm-success); }
+.gm-stat-card__icon--warning { background: var(--gm-warning-soft); border-color: var(--gm-warning-border); color: var(--gm-warning); }
+.gm-stat-card__icon--info    { background: var(--gm-info-soft); border-color: var(--gm-info-border); color: var(--gm-info); }
+.gm-stat-card__icon--error   { background: var(--gm-error-soft); border-color: var(--gm-error-border); color: var(--gm-error); }
+
+.gm-stat-card__value {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    color: var(--gm-text-primary);
+}
+
+.gm-stat-card__meta {
+    font-size: 12px;
+    color: var(--gm-text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Contextual Secondary Module Navigation */
+.gm-module-shell {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    gap: var(--gm-space-5);
+    align-items: start;
+}
+
+.gm-subnav {
+    background: var(--gm-surface);
+    border: 1px solid var(--gm-border);
+    border-radius: var(--gm-radius-md);
+    padding: var(--gm-space-3);
+    position: sticky;
+    top: 84px;
+}
+
+.gm-subnav__title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gm-text-muted);
+    padding: var(--gm-space-2) var(--gm-space-3);
+}
+
+.gm-subnav__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.gm-subnav__link {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 12px;
+    border-radius: var(--gm-radius-sm);
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--gm-text-secondary) !important;
+    text-decoration: none;
+    transition: background-color var(--gm-dur-fast) var(--gm-ease), color var(--gm-dur-fast) var(--gm-ease);
+}
+
+.gm-subnav__link:hover {
+    background: var(--gm-surface-hover);
+    color: var(--gm-text-primary) !important;
+}
+
+.gm-subnav__link.is-active {
+    background: var(--gm-primary-soft);
+    color: var(--gm-primary) !important;
+    font-weight: 600;
+}
+
+/* ==========================================================================
+   Buttons
+   ========================================================================== */
+body.gymit-app .btn,
+body.gymit-auth .btn {
+    border-radius: var(--gm-radius-sm) !important;
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 8px 15px;
+    transition: background-color var(--gm-dur-fast) var(--gm-ease), border-color var(--gm-dur-fast) var(--gm-ease), color var(--gm-dur-fast) var(--gm-ease), transform var(--gm-dur-fast) var(--gm-ease);
+}
+
+body.gymit-app .btn-sm,
+body.gymit-auth .btn-sm {
+    padding: 6px 11px;
+    font-size: 12.5px;
+    border-radius: var(--gm-radius-xs) !important;
+}
+
+body.gymit-app .btn-primary,
+body.gymit-auth .btn-primary {
+    background: var(--gm-primary) !important;
+    border-color: var(--gm-primary) !important;
+    color: var(--gm-primary-ink) !important;
+}
+
+body.gymit-app .btn-primary:hover,
+body.gymit-app .btn-primary:focus,
+body.gymit-auth .btn-primary:hover,
+body.gymit-auth .btn-primary:focus {
+    background: var(--gm-primary-hover) !important;
+    border-color: var(--gm-primary-hover) !important;
+    color: var(--gm-primary-ink) !important;
+}
+
+body.gymit-app .btn-secondary,
+body.gymit-auth .btn-secondary {
+    background: var(--gm-surface-elevated) !important;
+    border-color: var(--gm-border) !important;
+    color: var(--gm-text-primary) !important;
+}
+
+body.gymit-app .btn-secondary:hover,
+body.gymit-app .btn-secondary:focus,
+body.gymit-auth .btn-secondary:hover {
+    background: var(--gm-surface-hover) !important;
+    border-color: var(--gm-border-strong) !important;
+    color: var(--gm-text-primary) !important;
+}
+
+body.gymit-app .btn-outline-primary {
+    background: transparent !important;
+    border-color: var(--gm-primary-border) !important;
+    color: var(--gm-primary) !important;
+}
+
+body.gymit-app .btn-outline-primary:hover {
+    background: var(--gm-primary-soft) !important;
+    border-color: var(--gm-primary) !important;
+    color: var(--gm-primary) !important;
+}
+
+body.gymit-app .btn-outline-secondary {
+    background: transparent !important;
+    border-color: var(--gm-border) !important;
+    color: var(--gm-text-secondary) !important;
+}
+
+body.gymit-app .btn-outline-secondary:hover {
+    background: var(--gm-surface-hover) !important;
+    color: var(--gm-text-primary) !important;
+}
+
+body.gymit-app .btn-danger {
+    background: var(--gm-error) !important;
+    border-color: var(--gm-error) !important;
+    color: #FFFFFF !important;
+}
+
+body.gymit-app .btn-warning {
+    background: var(--gm-warning) !important;
+    border-color: var(--gm-warning) !important;
+    color: #10131B !important;
+}
+
+body.gymit-app .btn-success {
+    background: var(--gm-success) !important;
+    border-color: var(--gm-success) !important;
+    color: #071911 !important;
+}
+
+body.gymit-app .btn-icon {
+    width: 32px;
+    height: 32px;
+    padding: 0 !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--gm-radius-xs) !important;
+}
+
+/* ==========================================================================
+   Data Tables & DataTables
+   ========================================================================== */
+body.gymit-app .table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--gm-text-primary);
+    --bs-table-striped-bg: rgba(255, 255, 255, 0.02);
+    --bs-table-striped-color: var(--gm-text-primary);
+    --bs-table-hover-bg: var(--gm-surface-hover);
+    --bs-table-hover-color: var(--gm-text-primary);
+    --bs-table-border-color: var(--gm-border-subtle);
+    color: var(--gm-text-primary);
+    margin-bottom: 0;
+}
+
+body.gymit-app .table thead th {
+    background: var(--gm-surface-elevated) !important;
+    color: var(--gm-text-muted) !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--gm-border) !important;
+    padding: 11px 14px !important;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    white-space: nowrap;
+}
+
+body.gymit-app .table tbody td {
+    padding: 12px 14px !important;
+    border-bottom: 1px solid var(--gm-border-subtle) !important;
+    vertical-align: middle;
+    color: var(--gm-text-secondary);
+}
+
+body.gymit-app .table tbody tr:hover td {
+    background: var(--gm-surface-hover) !important;
+    color: var(--gm-text-primary);
+}
+
+body.gymit-app .dataTables_wrapper .dataTables_length select,
+body.gymit-app .dataTables_wrapper .dataTables_filter input,
+body.gymit-app .dt-container input,
+body.gymit-app .dt-container select {
+    background: var(--gm-surface-elevated) !important;
+    border: 1px solid var(--gm-border) !important;
+    color: var(--gm-text-primary) !important;
+    border-radius: var(--gm-radius-sm) !important;
+    padding: 6px 10px !important;
+}
+
+body.gymit-app .pagination .page-link {
+    background: var(--gm-surface-elevated) !important;
+    border-color: var(--gm-border) !important;
+    color: var(--gm-text-secondary) !important;
+    border-radius: var(--gm-radius-xs) !important;
+    margin: 0 2px;
+}
+
+body.gymit-app .pagination .page-item.active .page-link {
+    background: var(--gm-primary) !important;
+    border-color: var(--gm-primary) !important;
+    color: var(--gm-primary-ink) !important;
+    font-weight: 600;
+}
+
+/* ==========================================================================
+   Forms, Inputs, Select2 & Controls
+   ========================================================================== */
+body.gymit-app .form-label,
+body.gymit-app label,
+body.gymit-auth .form-label,
+body.gymit-auth label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--gm-text-secondary);
+    margin-bottom: 6px;
+}
+
+body.gymit-app .form-control,
+body.gymit-app .form-select,
+body.gymit-auth .form-control,
+body.gymit-auth .form-select {
+    background-color: var(--gm-surface-elevated) !important;
+    border: 1px solid var(--gm-border) !important;
+    border-radius: var(--gm-radius-sm) !important;
+    color: var(--gm-text-primary) !important;
+    font-size: 13.5px;
+    padding: 9px 12px;
+    min-height: 40px;
+}
+
+body.gymit-app .form-control::placeholder,
+body.gymit-auth .form-control::placeholder {
+    color: var(--gm-text-muted) !important;
+}
+
+body.gymit-app .form-control:focus,
+body.gymit-app .form-select:focus,
+body.gymit-auth .form-control:focus,
+body.gymit-auth .form-select:focus {
+    background-color: var(--gm-surface-elevated) !important;
+    border-color: var(--gm-primary) !important;
+    box-shadow: var(--gm-shadow-focus) !important;
+    color: var(--gm-text-primary) !important;
+}
+
+body.gymit-app .input-group-text {
+    background: var(--gm-surface-subtle) !important;
+    border: 1px solid var(--gm-border) !important;
+    color: var(--gm-text-muted) !important;
+    border-radius: var(--gm-radius-sm) !important;
+}
+
+body.gymit-app .form-check-input {
+    background-color: var(--gm-surface-elevated);
+    border-color: var(--gm-border-strong);
+}
+
+body.gymit-app .form-check-input:checked {
+    background-color: var(--gm-primary);
+    border-color: var(--gm-primary);
+}
+
+/* Select2 Dark Theme */
+body.gymit-app .select2-container--default .select2-selection--single,
+body.gymit-app .select2-container--default .select2-selection--multiple {
+    background-color: var(--gm-surface-elevated) !important;
+    border: 1px solid var(--gm-border) !important;
+    border-radius: var(--gm-radius-sm) !important;
+    color: var(--gm-text-primary) !important;
+}
+
+body.gymit-app .select2-container--default .select2-selection--single .select2-selection__rendered {
+    color: var(--gm-text-primary) !important;
+}
+
+body.gymit-app .select2-dropdown {
+    background-color: var(--gm-surface-elevated) !important;
+    border: 1px solid var(--gm-border) !important;
+    border-radius: var(--gm-radius-sm) !important;
+}
+
+body.gymit-app .select2-results__option {
+    color: var(--gm-text-secondary);
+}
+
+body.gymit-app .select2-results__option--highlighted[aria-selected] {
+    background-color: var(--gm-primary-soft) !important;
+    color: var(--gm-primary) !important;
+}
+
+/* ==========================================================================
+   Semantic Status Badges (Text + Colour — never colour alone)
+   ========================================================================== */
+body.gymit-app .badge,
+.gm-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: var(--gm-radius-pill) !important;
+    letter-spacing: 0.01em;
+    border: 1px solid var(--gm-border);
+    background: var(--gm-surface-elevated);
+    color: var(--gm-text-secondary);
+}
+
+.gm-badge::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: var(--gm-radius-pill);
+    background: currentColor;
+}
+
+.gm-badge--success,
+body.gymit-app .badge.text-bg-success,
+body.gymit-app .badge.bg-success {
+    background: var(--gm-success-soft) !important;
+    border-color: var(--gm-success-border) !important;
+    color: var(--gm-success) !important;
+}
+
+.gm-badge--warning,
+body.gymit-app .badge.text-bg-warning,
+body.gymit-app .badge.bg-warning {
+    background: var(--gm-warning-soft) !important;
+    border-color: var(--gm-warning-border) !important;
+    color: var(--gm-warning) !important;
+}
+
+.gm-badge--error,
+body.gymit-app .badge.text-bg-danger,
+body.gymit-app .badge.bg-danger {
+    background: var(--gm-error-soft) !important;
+    border-color: var(--gm-error-border) !important;
+    color: var(--gm-error) !important;
+}
+
+.gm-badge--info,
+body.gymit-app .badge.text-bg-info,
+body.gymit-app .badge.text-bg-primary,
+body.gymit-app .badge.bg-primary {
+    background: var(--gm-info-soft) !important;
+    border-color: var(--gm-info-border) !important;
+    color: var(--gm-info) !important;
+}
+
+.gm-badge--primary {
+    background: var(--gm-primary-soft) !important;
+    border-color: var(--gm-primary-border) !important;
+    color: var(--gm-primary) !important;
+}
+
+/* ==========================================================================
+   Modals, Dropdowns, Offcanvas Drawers, Alerts & SweetAlert2
+   ========================================================================== */
+body.gymit-app .modal-content,
+body.gymit-app .dropdown-menu,
+body.gymit-app .offcanvas {
+    background: var(--gm-surface-elevated) !important;
+    border: 1px solid var(--gm-border) !important;
+    border-radius: var(--gm-radius-lg) !important;
+    color: var(--gm-text-primary) !important;
+    box-shadow: var(--gm-shadow-lg) !important;
+}
+
+body.gymit-app .modal-header,
+body.gymit-app .offcanvas-header {
+    border-bottom: 1px solid var(--gm-border) !important;
+    padding: var(--gm-space-4) var(--gm-space-5) !important;
+}
+
+body.gymit-app .modal-footer {
+    border-top: 1px solid var(--gm-border) !important;
+    padding: var(--gm-space-3) var(--gm-space-5) !important;
+}
+
+body.gymit-app .btn-close {
+    filter: invert(1) grayscale(100%) brightness(180%);
+}
+
+body.gymit-app .dropdown-item {
+    color: var(--gm-text-secondary) !important;
+    border-radius: var(--gm-radius-xs) !important;
+    padding: 8px 12px;
+}
+
+body.gymit-app .dropdown-item:hover,
+body.gymit-app .dropdown-item.active {
+    background: var(--gm-surface-hover) !important;
+    color: var(--gm-text-primary) !important;
+}
+
+body.gymit-app .list-group-item {
+    background: transparent !important;
+    border-color: var(--gm-border) !important;
+    color: var(--gm-text-secondary) !important;
+}
+
+body.gymit-app .avtar {
+    border-radius: var(--gm-radius-sm) !important;
+}
+
+body.gymit-app .bg-light-primary { background: var(--gm-primary-soft) !important; color: var(--gm-primary) !important; }
+body.gymit-app .bg-light-secondary { background: var(--gm-info-soft) !important; color: var(--gm-info) !important; }
+body.gymit-app .bg-light-warning { background: var(--gm-warning-soft) !important; color: var(--gm-warning) !important; }
+body.gymit-app .bg-light-danger { background: var(--gm-error-soft) !important; color: var(--gm-error) !important; }
+body.gymit-app .bg-light-success { background: var(--gm-success-soft) !important; color: var(--gm-success) !important; }
+
+/* SweetAlert2 Dark Surface */
+body.gymit-app .swal2-popup {
+    background: var(--gm-surface-elevated) !important;
+    border: 1px solid var(--gm-border) !important;
+    color: var(--gm-text-primary) !important;
+    border-radius: var(--gm-radius-lg) !important;
+}
+
+/* Auth Layout Overrides */
+body.gymit-auth .auth-main,
+body.gymit-auth .auth-wrapper {
+    background: radial-gradient(ellipse 65% 50% at 50% 0%, rgba(57, 230, 0, 0.1), transparent 65%), var(--gm-bg) !important;
+}
+
+body.gymit-auth .auth-form {
+    background: transparent !important;
+}
+
+body.gymit-auth .auth-sidecontent {
+    background: var(--gm-surface) !important;
+    border-left: 1px solid var(--gm-border);
+}
+
+/* Empty State Component */
+.gm-empty-state {
+    padding: var(--gm-space-10) var(--gm-space-6);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.gm-empty-state__icon {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--gm-radius-md);
+    background: var(--gm-surface-elevated);
+    border: 1px solid var(--gm-border);
+    color: var(--gm-text-muted);
+    display: grid;
+    place-items: center;
+}
+
+.gm-empty-state__title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--gm-text-primary);
+}
+
+.gm-empty-state__desc {
+    font-size: 13px;
+    color: var(--gm-text-muted);
+    max-width: 420px;
+}
+
+/* Footer */
+body.gymit-app .pc-footer {
+    background: transparent !important;
+    border-top: 1px solid var(--gm-border-subtle);
+    color: var(--gm-text-muted) !important;
+    font-size: 12.5px;
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+    .gm-module-shell {
+        grid-template-columns: 1fr;
+    }
+    .gm-subnav {
+        position: static;
+    }
+    .gm-subnav__list {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 768px) {
+    body.gymit-app .pc-content {
+        padding: var(--gm-space-4) !important;
+    }
+}

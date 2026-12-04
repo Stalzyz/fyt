@@ -1,40 +1,37 @@
 @extends('layouts.app')
 @section('page-title')
-    {{ __('Dashboard') }}
+    {{ __('Platform Overview') }}
 @endsection
 @section('breadcrumb')
-    <li class="breadcrumb-item" aria-current="page">{{ __('Dashboard') }}</li>
+    <li class="breadcrumb-item" aria-current="page">{{ __('Platform Overview') }}</li>
 @endsection
 @push('script-page')
     <script>
         var options = {
             chart: {
                 type: 'area',
-                height: 250,
-                toolbar: {
-                    show: false
-                }
+                height: 290,
+                background: 'transparent',
+                toolbar: { show: false },
+                fontFamily: 'Inter, sans-serif'
             },
-            colors: ['#2ca58d', '#0a2342'],
-            dataLabels: {
-                enabled: false
-            },
+            theme: { mode: 'dark' },
+            colors: ['#39E600', '#559BFF'],
+            dataLabels: { enabled: false },
             legend: {
                 show: true,
-                position: 'top'
+                position: 'top',
+                horizontalAlign: 'right',
+                labels: { colors: '#B6BECA' }
             },
             markers: {
-                size: 1,
-                colors: ['#fff', '#fff', '#fff'],
-                strokeColors: ['#2ca58d', '#0a2342'],
-                strokeWidth: 1,
-                shape: 'circle',
-                hover: {
-                    size: 4
-                }
+                size: 0,
+                strokeColors: ['#39E600', '#559BFF'],
+                strokeWidth: 2,
+                hover: { size: 5 }
             },
             stroke: {
-                width: 2,
+                width: 2.5,
                 curve: 'smooth'
             },
             fill: {
@@ -42,140 +39,117 @@
                 gradient: {
                     shadeIntensity: 1,
                     type: 'vertical',
-                    inverseColors: false,
-                    opacityFrom: 0.5,
-                    opacityTo: 0
+                    opacityFrom: 0.32,
+                    opacityTo: 0.02
                 }
             },
             grid: {
-                show: false
+                borderColor: '#303847',
+                strokeDashArray: 4,
+                xaxis: { lines: { show: false } }
             },
-            series: [{
-                    name: "{{ __('Total Users') }}",
+            tooltip: { theme: 'dark' },
+            series: [
+                {
+                    name: "{{ __('Total Organisations') }}",
                     data: {!! json_encode($result['organizationByMonth']['data']) !!}
                 },
                 {
-                    name: "{{ __('Total Payment') }}",
+                    name: "{{ __('Total Payments') }}",
                     data: {!! json_encode($result['paymentByMonth']['data']) !!}
                 }
             ],
             xaxis: {
                 categories: {!! json_encode($result['organizationByMonth']['label']) !!},
-                tooltip: {
-                    enabled: false
-                },
-                labels: {
-                    hideOverlappingLabels: true
-                },
-                axisBorder: {
-                    show: false
-                },
-                axisTicks: {
-                    show: false
-                }
+                tooltip: { enabled: false },
+                labels: { style: { colors: '#8993A3', fontSize: '12px' }, hideOverlappingLabels: true },
+                axisBorder: { show: false },
+                axisTicks: { show: false }
+            },
+            yaxis: {
+                labels: { style: { colors: '#8993A3', fontSize: '12px' } }
             }
         };
         var chart = new ApexCharts(document.querySelector('#users_and_payments_overview'), options);
         chart.render();
-
-
     </script>
 @endpush
 @section('content')
-    <div class="row">
-        <div class="col-lg-3 col-md-6">
-            <div class="card">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div class="flex-shrink-0">
-                            <div class="avtar bg-light-secondary">
-                                <i class="ti ti-users f-24"></i>
-                            </div>
-                        </div>
-                        <div class="flex-grow-1 ms-3">
-                            <p class="mb-1">{{ __('Total Users') }}</p>
-                            <div class="d-flex align-items-center justify-content-between">
-                                <h4 class="mb-0">{{ $result['totalOrganization'] }}</h4>
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <h2 class="mb-0">{{ __('Super Admin Control') }}</h2>
+                <span class="gm-badge gm-badge--primary">{{ __('Platform Level') }}</span>
+            </div>
+            <p class="text-muted mb-0">{{ now()->format('l, F j, Y') }} &middot; {{ __('Multi-tenant organisations, subscriptions and billing overview') }}</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            @if (Gate::check('manage user'))
+                <a href="{{ route('users.index') }}" class="btn btn-primary d-inline-flex align-items-center gap-1">
+                    <i class="ti ti-building"></i> {{ __('Manage Tenants') }}
+                </a>
+            @endif
+            @if (Gate::check('manage pricing packages'))
+                <a href="{{ route('subscriptions.index') }}" class="btn btn-secondary d-inline-flex align-items-center gap-1">
+                    <i class="ti ti-package"></i> {{ __('Subscription Plans') }}
+                </a>
+            @endif
+        </div>
+    </div>
 
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+    <div class="row g-3 mb-4">
+        <div class="col-lg-3 col-md-6">
+            <x-gymit.stat-card
+                :label="__('Total Tenants')"
+                :value="$result['totalOrganization']"
+                :meta="__('Registered gym organisations')"
+                icon="ti-building"
+                tone="primary"
+            />
         </div>
         <div class="col-lg-3 col-md-6">
-            <div class="card">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div class="flex-shrink-0">
-                            <div class="avtar bg-light-warning">
-                                <i class="ti ti-package f-24"></i>
-                            </div>
-                        </div>
-                        <div class="flex-grow-1 ms-3">
-                            <p class="mb-1">{{ __('Total Packages') }}</p>
-                            <div class="d-flex align-items-center justify-content-between">
-                                <h4 class="mb-0">{{ $result['totalSubscription'] }}</h4>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <x-gymit.stat-card
+                :label="__('Subscription Plans')"
+                :value="$result['totalSubscription']"
+                :meta="__('Active commercial tiers')"
+                icon="ti-package"
+                tone="info"
+            />
         </div>
         <div class="col-lg-3 col-md-6">
-            <div class="card">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div class="flex-shrink-0">
-                            <div class="avtar bg-light-primary">
-                                <i class="ti ti-history f-24"></i>
-                            </div>
-                        </div>
-                        <div class="flex-grow-1 ms-3">
-                            <p class="mb-1">{{ __('Total Transaction') }}</p>
-                            <div class="d-flex align-items-center justify-content-between">
-                                <h4 class="mb-0">{{ $result['totalTransaction'] }}</h4>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <x-gymit.stat-card
+                :label="__('Transactions')"
+                :value="$result['totalTransaction']"
+                :meta="__('Completed subscription orders')"
+                icon="ti-history"
+                tone="warning"
+            />
         </div>
         <div class="col-lg-3 col-md-6">
-            <div class="card">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div class="flex-shrink-0">
-                            <div class="avtar bg-light-danger">
-                                <i class="ti ti-credit-card f-24"></i>
-                            </div>
-                        </div>
-                        <div class="flex-grow-1 ms-3">
-                            <p class="mb-1">{{ __('Total Income') }}</p>
-                            <div class="d-flex align-items-center justify-content-between">
-                                <h4 class="mb-0">{{ getSettingsValByName('CURRENCY_SYMBOL') . $result['totalIncome'] }}
-                                </h4>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <x-gymit.stat-card
+                :label="__('Total Income')"
+                :value="getSettingsValByName('CURRENCY_SYMBOL') . $result['totalIncome']"
+                :meta="__('Cumulative platform revenue')"
+                icon="ti-credit-card"
+                tone="success"
+            />
         </div>
+    </div>
 
-        <div class="col-lg-12 col-md-12">
-            <div class="card">
-                <div class="card-body">
-                    <div class="d-flex align-items-start justify-content-between">
-                        <div>
-                            <h5 class="mb-1">{{ __('Analysis Report') }}</h5>
-                            <p class="text-muted mb-2">{{ __('Users and Payments Overview') }}</p>
-                        </div>
-
+    <div class="row g-3">
+        <div class="col-12">
+            <div class="card mb-0">
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div>
+                        <h5 class="mb-0">{{ __('Tenants & Payments Overview') }}</h5>
+                        <p class="text-muted small mb-0">{{ __('Monthly tenant signups and subscription revenue trend') }}</p>
                     </div>
+                    <x-gymit.status-badge status="active" :label="__('Platform Telemetry')" />
+                </div>
+                <div class="card-body">
                     <div id="users_and_payments_overview"></div>
                 </div>
             </div>
         </div>
-
     </div>
 @endsection

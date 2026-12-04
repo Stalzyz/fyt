@@ -36,7 +36,37 @@ class AutomationController extends Controller
             'sent' => AutomationExecution::forOrganization($organizationId)->whereIn('status',['sent','delivered','read'])->count(),
             'failed' => AutomationExecution::forOrganization($organizationId)->where('status','failed')->count(),
         ];
-        return view('automation.index', compact('workflows','stats'));
+
+        $workflowIds = $workflows->pluck('id')->all();
+        $workflowDefinitions = [];
+        if (! empty($workflowIds)) {
+            $versions = AutomationWorkflowVersion::forOrganization($organizationId)
+                ->whereIn('automation_workflow_id', $workflowIds)
+                ->orderByDesc('version')
+                ->get()
+                ->unique('automation_workflow_id');
+            foreach ($versions as $v) {
+                $workflowDefinitions[$v->automation_workflow_id] = $v->definition ?? [];
+            }
+        }
+
+        $events = AutomationEngine::EVENTS;
+        $whatsappAccounts = WhatsAppAccount::forOrganization($organizationId)
+            ->get(['id', 'business_display_name', 'business_phone_number', 'connection_status']);
+        $whatsappTemplates = WhatsAppTemplate::forOrganization($organizationId)
+            ->get(['id', 'name', 'language', 'status', 'category']);
+        $emailTemplates = EmailTemplate::forOrganization($organizationId)
+            ->get(['id', 'name', 'subject', 'status', 'category']);
+
+        return view('automation.index', compact(
+            'workflows',
+            'stats',
+            'workflowDefinitions',
+            'events',
+            'whatsappAccounts',
+            'whatsappTemplates',
+            'emailTemplates'
+        ));
     }
 
     public function events(): \Illuminate\Http\JsonResponse

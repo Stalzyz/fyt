@@ -1,0 +1,105 @@
+/* ==========================================================================
+   GYMIT — Design System Tokens (Phase 1 Foundation)
+   Premium Dark SaaS Interface & Visual Automation Experience
+   ========================================================================== */
+
+:root {
+    /* Core Brand Palette */
+    --gm-primary: #39E600;
+    --gm-primary-hover: #49FF0D;
+    --gm-primary-active: #2EC200;
+    --gm-primary-soft: rgba(57, 230, 0, 0.12);
+    --gm-primary-border: rgba(57, 230, 0, 0.34);
+    --gm-primary-ring: rgba(57, 230, 0, 0.22);
+    --gm-primary-ink: #081205;
+
+    --gm-bg: #10131B;
+    --gm-surface: #191F2B;
+    --gm-surface-elevated: #202735;
+    --gm-surface-hover: #252E3D;
+    --gm-surface-subtle: #141925;
+    --gm-border: #303847;
+    --gm-border-subtle: rgba(48, 56, 71, 0.65);
+    --gm-border-strong: #414C60;
+
+    /* Text Hierarchy */
+    --gm-text-primary: #FFFFFF;
+    --gm-text-secondary: #B6BECA;
+    --gm-text-muted: #8993A3;
+
+    /* Functional / Semantic Colours */
+    --gm-success: #22C985;
+    --gm-success-soft: rgba(34, 201, 133, 0.14);
+    --gm-success-border: rgba(34, 201, 133, 0.3);
+
+    --gm-warning: #F5B942;
+    --gm-warning-soft: rgba(245, 185, 66, 0.14);
+    --gm-warning-border: rgba(245, 185, 66, 0.3);
+
+    --gm-error: #F06464;
+    --gm-error-soft: rgba(240, 100, 100, 0.14);
+    --gm-error-border: rgba(240, 100, 100, 0.32);
+
+    --gm-info: #559BFF;
+    --gm-info-soft: rgba(85, 155, 255, 0.14);
+    --gm-info-border: rgba(85, 155, 255, 0.3);
+
+    --gm-disabled: #596273;
+
+    /* Typography */
+    --gm-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --gm-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    /* 4px Spacing Scale */
+    --gm-space-1: 4px;
+    --gm-space-2: 8px;
+    --gm-space-3: 12px;
+    --gm-space-4: 16px;
+    --gm-space-5: 20px;
+    --gm-space-6: 24px;
+    --gm-space-8: 32px;
+    --gm-space-10: 40px;
+    --gm-space-12: 48px;
+
+    /* Border Radius */
+    --gm-radius-xs: 6px;
+    --gm-radius-sm: 8px;
+    --gm-radius-md: 12px;
+    --gm-radius-lg: 14px;
+    --gm-radius-pill: 999px;
+
+    /* Elevation */
+    --gm-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+    --gm-shadow-md: 0 12px 28px rgba(0, 0, 0, 0.38);
+    --gm-shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.56);
+    --gm-shadow-focus: 0 0 0 3px var(--gm-primary-ring);
+
+    /* Motion */
+    --gm-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --gm-dur-fast: 140ms;
+    --gm-dur-base: 180ms;
+    --gm-dur-slow: 230ms;
+
+    /* Bootstrap 5 Variable Bridges */
+    --bs-body-bg: var(--gm-bg);
+    --bs-body-color: var(--gm-text-primary);
+    --bs-body-font-family: var(--gm-font-sans);
+    --bs-border-color: var(--gm-border);
+    --bs-card-bg: var(--gm-surface);
+    --bs-secondary-color: var(--gm-text-secondary);
+    --bs-tertiary-bg: var(--gm-surface-elevated);
+    --bs-primary: var(--gm-primary);
+    --bs-success: var(--gm-success);
+    --bs-warning: var(--gm-warning);
+    --bs-danger: var(--gm-error);
+    --bs-info: var(--gm-info);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

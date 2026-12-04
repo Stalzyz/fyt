@@ -19,12 +19,26 @@
                         <i class="ti ti-menu-2"></i>
                     </a>
                 </li>
+                <li class="pc-h-item d-none d-md-inline-flex align-items-center ms-2">
+                    <span class="gm-topbar-env">
+                        <span class="gm-topbar-env__dot" aria-hidden="true"></span>
+                        <span>{{ ucfirst(\Auth::user()->type) }} Workspace</span>
+                    </span>
+                </li>
 
             </ul>
         </div>
         <!-- [Mobile Media Block end] -->
         <div class="ms-auto">
             <ul class="list-unstyled">
+                @if (Gate::check('manage automation'))
+                    <li class="pc-h-item d-none d-lg-inline-flex align-items-center me-2">
+                        <a href="{{ route('automation.index') }}" class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1">
+                            <i class="ti ti-bolt"></i>
+                            <span>{{ __('Automation Studio') }}</span>
+                        </a>
+                    </li>
+                @endif
 
                 <li class="dropdown pc-h-item" data-bs-toggle="tooltip" data-bs-original-title="{{__('Language')}}" data-bs-placement="bottom">
                     <a class="pc-head-link head-link-primary dropdown-toggle arrow-none me-0" data-bs-toggle="dropdown"

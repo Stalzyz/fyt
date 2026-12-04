@@ -12,14 +12,14 @@
 <nav class="pc-sidebar">
     <div class="navbar-wrapper">
         <div class="m-header">
-            <a href="#" class="b-brand text-primary">
-                @if ($theme_mode == 'dark')
-                    <img src="{{ asset(Storage::url('upload/logo/')) . '/' . (isset($light_logo) && !empty($light_logo) ? $light_logo : 'logo.png') }}"
-                        alt="" class="logo logo-lg" />
-                @else
-                    <img src="{{ asset(Storage::url('upload/logo/')) . '/' . (isset($admin_logo) && !empty($admin_logo) ? $admin_logo : 'logo.png') }}"
-                        alt="" class="logo logo-lg" />
-                @endif
+            <a href="{{ route('dashboard') }}" class="b-brand gm-brand-lockup" aria-label="GYMIT Dashboard">
+                <span class="gm-brand-lockup__mark" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 12h4l2.5-6 3 12 2.5-6H20"/>
+                    </svg>
+                </span>
+                <span class="gm-brand-lockup__name">{{ !empty(getSettingsValByName('app_name')) ? strtoupper(getSettingsValByName('app_name')) : 'GYMIT' }}</span>
+                <span class="gm-brand-lockup__badge">OS</span>
             </a>
         </div>
         <div class="navbar-content">
