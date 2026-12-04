@@ -27,8 +27,11 @@ class XSS
             \App::setLocale('english');
 
             $timezone = getSettingsValByName('timezone');
-            \Config::set('app.timezone', $timezone);
-            if (!empty($timezone)) {
+            if ($timezone === 'Asia/Calcutta') {
+                $timezone = 'Asia/Kolkata';
+            }
+            if (!empty($timezone) && in_array($timezone, \DateTimeZone::listIdentifiers(), true)) {
+                \Config::set('app.timezone', $timezone);
                 date_default_timezone_set($timezone);
             }
 
