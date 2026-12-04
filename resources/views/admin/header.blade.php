@@ -74,7 +74,7 @@
                         </div>
                     </li>
                 @endif
-                @if (Gate::check('manage automation'))
+                @if (\Auth::user()->type !== 'super admin' && Gate::check('manage automation'))
                     <li class="pc-h-item d-none d-lg-inline-flex align-items-center me-2">
                         <a href="{{ route('automation.index') }}" class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1">
                             <i class="ti ti-bolt"></i>

@@ -79,6 +79,12 @@ class GymitDesignSystemQaTest extends TestCase
         $this->get(route('dashboard'))
             ->assertStatus(200)
             ->assertSee('Super Admin Control')
+            ->assertSee('Tenants')
+            ->assertSee('Subscription Plans')
+            ->assertSee('Platform Settings')
+            ->assertDontSee('Front Desk')
+            ->assertDontSee('Training Studio')
+            ->assertDontSee('Automation Studio')
             ->assertSee('gm-stat-card')
             ->assertSee('gm-sidebar-footer');
 
