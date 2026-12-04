@@ -29,7 +29,28 @@ class TraineeDetail extends Model
         'category',
         'status',
         'parent_id',
+        'outlet_id',
+        'emergency_contact',
     ];
+
+    public function outlet()
+    {
+        return $this->belongsTo(Outlet::class, 'outlet_id');
+    }
+
+    public function lifecycleState(): array
+    {
+        if ((int) $this->status === 0) {
+            return ['key' => 'inactive', 'label' => 'Inactive Member', 'badge' => 'secondary'];
+        }
+        if (empty($this->membership_plan) || (int) $this->membership_plan === 0) {
+            return ['key' => 'registered', 'label' => 'Registered (No Plan)', 'badge' => 'info'];
+        }
+        if (! empty($this->membership_expiry_date) && $this->membership_expiry_date < date('Y-m-d')) {
+            return ['key' => 'expired', 'label' => 'Membership Expired', 'badge' => 'danger'];
+        }
+        return ['key' => 'active', 'label' => 'Active Member', 'badge' => 'success'];
+    }
 
     public static $status = [
         1=>'Active',

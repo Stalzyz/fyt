@@ -104,12 +104,16 @@
                             <h5>{{ __('Types') }}</h5>
                         </div>
 
-                        <div class="col-auto">
+                        <div class="col-auto d-flex gap-2">
+                            <button type="button" class="btn btn-outline-primary"
+                                data-gm-quick-create="finance_type"
+                                data-target-select=".gm-invoice-type-select">
+                                <i class="ti ti-plus align-text-bottom"></i> {{ __('New Billing Category') }}
+                            </button>
                             <a href="#" class="btn btn-secondary" data-title="{{ __('Create Invoice') }}"
                                 data-repeater-create="">
                                 <i class="ti ti-circle-plus align-text-bottom"></i>
-                                {{ __('Add Type') }}</a>
-
+                                {{ __('Add Line Item') }}</a>
                         </div>
 
                     </div>
@@ -128,7 +132,7 @@
                         <tbody data-repeater-item>
                             <tr>
                                 <td width="30%">
-                                    {{ Form::select('type_id', $types, null, ['class' => 'form-control select2']) }}
+                                    {{ Form::select('type_id', $types, null, ['class' => 'form-control select2 gm-invoice-type-select']) }}
                                 </td>
                                 <td>
                                     {{ Form::text('title', null, ['class' => 'form-control']) }}

@@ -19,26 +19,32 @@ class WorkoutController extends Controller
     {
         if (\Auth::user()->can('manage workout')) {
             if (\Auth::user()->type == 'trainer') {
-                $assignTrainee = TraineeDetail::where('trainer_assign', \Auth::user()->id)->get()->pluck('user_id')->toArray();
-                $assignClass = ClassAssign::where('assign_id', \Auth::user()->id)->get()->pluck('classes_id')->toArray();
+                $assignTrainee = TraineeDetail::where('parent_id', parentId())->where('trainer_assign', \Auth::user()->id)->pluck('user_id')->toArray();
+                $assignClass = ClassAssign::where('assign_type', 'trainer')->where('assign_id', \Auth::user()->id)->pluck('classes_id')->toArray();
 
-                $workouts = Workout::where(function ($query) use ($assignTrainee) {
-                        $query->where('assign_to', 'trainee')->whereIn('assign_id', $assignTrainee);
+                $workouts = Workout::where('parent_id', parentId())
+                    ->where(function ($outer) use ($assignTrainee, $assignClass) {
+                        $outer->where(function ($query) use ($assignTrainee) {
+                            $query->where('assign_to', 'trainee')->whereIn('assign_id', $assignTrainee);
+                        })->orWhere(function ($query) use ($assignClass) {
+                            $query->where('assign_to', 'class')->whereIn('assign_id', $assignClass);
+                        });
                     })
-                    ->orWhere(function ($query) use ($assignClass) {
-                        $query->where('assign_to', 'class')->whereIn('assign_id', $assignClass);
-                    });
-                $workouts = $workouts->orderBy('id', 'desc')->get();
+                    ->orderBy('id', 'desc')
+                    ->get();
             } elseif (\Auth::user()->type == 'trainee') {
-                $assignClass = ClassAssign::where('assign_type', 'trainee')->where('assign_id', \Auth::user()->id)->get()->pluck('classes_id')->toArray();
+                $assignClass = ClassAssign::where('assign_type', 'trainee')->where('assign_id', \Auth::user()->id)->pluck('classes_id')->toArray();
 
-                $workouts = Workout::where(function ($query) {
-                        $query->where('assign_to', 'trainee')->where('assign_id', \Auth::user()->id);
+                $workouts = Workout::where('parent_id', parentId())
+                    ->where(function ($outer) use ($assignClass) {
+                        $outer->where(function ($query) {
+                            $query->where('assign_to', 'trainee')->where('assign_id', \Auth::user()->id);
+                        })->orWhere(function ($query) use ($assignClass) {
+                            $query->where('assign_to', 'class')->whereIn('assign_id', $assignClass);
+                        });
                     })
-                    ->orWhere(function ($query) use ($assignClass) {
-                        $query->where('assign_to', 'class')->whereIn('assign_id', $assignClass);
-                    });
-                $workouts = $workouts->orderBy('id', 'desc')->get();
+                    ->orderBy('id', 'desc')
+                    ->get();
             } else {
                 $workouts = Workout::where('parent_id', parentId())->orderBy('id', 'desc')->get();
             }

@@ -2074,14 +2074,9 @@ if (!function_exists('DefaultBankTransferPayment')) {
         ];
 
         foreach ($bankArray as $key => $val) {
-            \DB::insert(
-                'insert into settings (`value`, `name`, `type`,`parent_id`) values (?, ?, ?,?) ON DUPLICATE KEY UPDATE `value` = VALUES(`value`) ',
-                [
-                    $val,
-                    $key,
-                    'payment',
-                    1,
-                ]
+            \DB::table('settings')->updateOrInsert(
+                ['name' => $key, 'parent_id' => 1],
+                ['value' => $val, 'type' => 'payment']
             );
         }
 

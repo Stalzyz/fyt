@@ -15,7 +15,21 @@ class Classes extends Model
         'address',
         'notes',
         'parent_id',
+        'outlet_id',
+        'category_id',
+        'capacity',
+        'status',
     ];
+
+    public function category()
+    {
+        return $this->belongsTo(Category::class, 'category_id');
+    }
+
+    public function outlet()
+    {
+        return $this->belongsTo(Outlet::class, 'outlet_id');
+    }
 
     public static $days = [
         'Sunday' => 'Sunday',

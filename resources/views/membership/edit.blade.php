@@ -24,8 +24,8 @@
     </div>
 </div>
 <div class="modal-footer">
-
-    {{Form::submit(__('Update'),array('class'=>'btn btn-secondary ml-10'))}}
+    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+    {{ Form::submit(__('Update Plan'), ['class' => 'btn btn-primary ml-10']) }}
 </div>
 {{Form::close()}}
 

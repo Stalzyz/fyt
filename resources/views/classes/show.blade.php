@@ -1,6 +1,10 @@
 @extends('layouts.app')
+@php
+    $encClassId = \Illuminate\Support\Facades\Crypt::encrypt($classes->id);
+    $bookedCount = $classes->classAssignTrainee->count();
+@endphp
 @section('page-title')
-    {{ $classes->title }} {{ __('Details') }}
+    {{ $classes->title }} — {{ __('Class Workspace') }}
 @endsection
 @section('breadcrumb')
     <ul class="breadcrumb mb-0">
@@ -11,221 +15,264 @@
             <a href="{{ route('classes.index') }}">{{ __('Classes') }}</a>
         </li>
         <li class="breadcrumb-item active">
-            <a href="#">
-                {{ $classes->title }} {{ __('Details') }}
-            </a>
+            <a href="#">{{ $classes->title }}</a>
         </li>
     </ul>
 @endsection
-@section('card-action-btn')
-@endsection
+
 @section('content')
     <div class="row">
         <div class="col-md-6 col-lg-6">
             <div class="card">
-                <div class="card-header row">
-                    <h4 class="col-md-11">{{ __('Class Details') }}</h4>
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center gap-2">
+                        <h5 class="mb-0">{{ __('Class Configuration') }}</h5>
+                        <span class="badge {{ ($classes->status ?? 'active') === 'draft' ? 'text-bg-warning' : 'text-bg-success' }}">
+                            {{ ucfirst($classes->status ?? 'active') }}
+                        </span>
+                    </div>
                     @can('edit class')
-                        <div class="setting-card action-menu col-1">
-                            <a class="btn btn-icon btn-link-secondary customModal" data-bs-toggle="tooltip" data-size="lg"
-                                data-bs-original-title="{{ __('Edit') }}" href="#"
-                                data-url="{{ route('classes.edit', $classes->id) }}" data-title="{{ __('Edit Class') }}"> <i
-                                    data-feather="edit"></i></a>
-                        </div>
+                        <a class="btn btn-sm btn-outline-secondary customModal"
+                            data-size="lg"
+                            href="#"
+                            data-url="{{ route('classes.edit', $encClassId) }}"
+                            data-title="{{ __('Edit Class') }}">
+                            <i class="ti ti-edit me-1"></i> {{ __('Edit') }}
+                        </a>
                     @endcan
                 </div>
                 <div class="card-body">
-                    <div class="row">
-                        <div class="col-md-6 col-lg-6">
-                            <div class="detail-group">
-                                <b>{{ __('Title') }}</b>
-                                <p class="mb-20">{{ $classes->title }}</p>
-                            </div>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <small class="text-muted d-block">{{ __('Class Name') }}</small>
+                            <strong>{{ $classes->title }}</strong>
                         </div>
-                        <div class="col-md-6 col-lg-6">
-                            <div class="detail-group">
-                                <b>{{ __('Fees') }}</b>
-                                <p class="mb-20">{{ priceFormat($classes->fees) }} </p>
-                            </div>
+                        <div class="col-6">
+                            <small class="text-muted d-block">{{ __('Extra Class Fee') }}</small>
+                            <strong>{{ ($classes->fees ?? 0) > 0 ? priceFormat($classes->fees) : __('Included in Membership') }}</strong>
                         </div>
-
-                        <div class="col-md-6 col-lg-6">
-                            <div class="detail-group">
-                                <b>{{ __('Address') }}</b>
-                                <p class="mb-20"> {{ $classes->address }}</p>
-                            </div>
+                        <div class="col-6">
+                            <small class="text-muted d-block">{{ __('Capacity & Occupancy') }}</small>
+                            <strong>
+                                {{ $bookedCount }}
+                                @if ($classes->capacity)
+                                    / {{ $classes->capacity }} {{ __('booked') }}
+                                @else
+                                    {{ __('booked (Unlimited)') }}
+                                @endif
+                            </strong>
                         </div>
-                        <div class="col-md-6 col-lg-6">
-                            <div class="detail-group">
-                                <b>{{ __('Notes') }}</b>
-                                <p class="mb-20"> {{ !empty($classes->notes) ? $classes->notes : '-' }}</p>
-                            </div>
+                        <div class="col-6">
+                            <small class="text-muted d-block">{{ __('Outlet / Category') }}</small>
+                            <strong>
+                                {{ $classes->outlet?->name ?? __('Primary Location') }}
+                                @if ($classes->category)
+                                    • {{ $classes->category->title }}
+                                @endif
+                            </strong>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted d-block">{{ __('Studio / Room') }}</small>
+                            <span>{{ $classes->address ?: '-' }}</span>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted d-block">{{ __('Notes') }}</small>
+                            <span>{{ $classes->notes ?: '-' }}</span>
                         </div>
                     </div>
                 </div>
             </div>
-
         </div>
+
         <div class="col-md-6 col-lg-6">
             <div class="card">
-                <div class="card-header row">
-                    <h4 class="col-md-11">{{ __('Schedule') }}</h4>
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">{{ __('Weekly Schedule') }}</h5>
                     @can('edit class')
-                        <div class="setting-card action-menu col-md-1">
-                            <a class="btn btn-icon btn-link-secondary customModal" data-bs-toggle="tooltip" data-size="lg"
-                                data-bs-original-title="{{ __('Edit') }}" href="#"
-                                data-url="{{ route('classes.edit', $classes->id) }}" data-title="{{ __('Edit Class') }}"> <i
-                                    data-feather="edit"></i></a>
-                        </div>
+                        <a class="btn btn-sm btn-outline-secondary customModal"
+                            data-size="lg"
+                            href="#"
+                            data-url="{{ route('classes.edit', $encClassId) }}"
+                            data-title="{{ __('Manage Schedule') }}">
+                            <i class="ti ti-clock me-1"></i> {{ __('Edit Schedule') }}
+                        </a>
                     @endcan
                 </div>
-
                 <div class="card-body pt-0">
-                    <div class="dt-responsive table-responsive">
-                        <table class="table table-hover ">
-                            <thead>
-                                <tr>
-                                    <th>{{ __('Day') }}</th>
-                                    <th>{{ __('Start Date') }}</th>
-                                    <th>{{ __('End Date') }}</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($classes->classSchedule as $schedule)
+                    @if ($classes->classSchedule->isEmpty())
+                        <div class="py-4 text-center">
+                            <p class="text-muted mb-2">{{ __('No schedule slots configured yet.') }}</p>
+                            @can('edit class')
+                                <a href="#" class="btn btn-sm btn-outline-primary customModal"
+                                    data-size="lg"
+                                    data-url="{{ route('classes.edit', $encClassId) }}"
+                                    data-title="{{ __('Add Class Schedule') }}">
+                                    + {{ __('Add Schedule Slot') }}
+                                </a>
+                            @endcan
+                        </div>
+                    @else
+                        <div class="dt-responsive table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
                                     <tr>
-                                        <td>{{ $schedule->days }} </td>
-                                        <td>{{ timeFormat($schedule->start_date) }} </td>
-                                        <td>{{ timeFormat($schedule->end_date) }} </td>
+                                        <th>{{ __('Day') }}</th>
+                                        <th>{{ __('Start Time') }}</th>
+                                        <th>{{ __('End Time') }}</th>
                                     </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
+                                </thead>
+                                <tbody>
+                                    @foreach ($classes->classSchedule as $schedule)
+                                        <tr>
+                                            <td>{{ $schedule->days }}</td>
+                                            <td>{{ !empty($schedule->start_time) ? timeFormat($schedule->start_time) : '-' }}</td>
+                                            <td>{{ !empty($schedule->end_time) ? timeFormat($schedule->end_time) : '-' }}</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>
     </div>
+
     <div class="row">
         <div class="col-xxl-6 cdx-xxl-50">
             <div class="card">
-
-                <div class="card-header">
-                    <div class="row align-items-center g-2">
-                        <div class="col">
-                            <h4 class="col-md-11">{{ __('Member') }}</h4>
-                        </div>
-                        @if (Gate::check('user assign class'))
-                            <div class="col-auto">
-                                <a href="#" class="btn btn-secondary customModal" data-size="lg"
-                                    data-url="{{ route('classes.user.assign', [$classes->id, 'trainee']) }}"
-                                    data-title="{{ __('Assign Trainee') }}">
-                                    <i class="ti ti-circle-plus align-text-bottom"></i>
-                                    {{ __('Assign Trainee') }}</a>
-                            </div>
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-0">{{ __('Enrolled Members') }}</h5>
+                        @if ($classes->capacity)
+                            <small class="text-muted">{{ max(0, $classes->capacity - $bookedCount) }} {{ __('spot(s) remaining') }}</small>
                         @endif
                     </div>
+                    @if (Gate::check('user assign class') || Gate::check('assign user class') || Gate::check('edit class'))
+                        <a href="#" class="btn btn-sm btn-primary customModal"
+                            data-size="md"
+                            data-url="{{ route('classes.user.assign', [$classes->id, 'trainee']) }}"
+                            data-title="{{ __('Book Members into Class') }}">
+                            <i class="ti ti-user-plus me-1"></i> {{ __('Book Member') }}
+                        </a>
+                    @endif
                 </div>
                 <div class="card-body pt-0">
                     <div class="dt-responsive table-responsive">
-                        <table class="table table-hover ">
+                        <table class="table table-hover mb-0">
                             <thead>
                                 <tr>
                                     <th>{{ __('ID') }}</th>
-                                    <th>{{ __('Name') }}</th>
-                                    <th>{{ __('Phone Number') }}</th>
-                                    @if (Gate::check('user delete class'))
+                                    <th>{{ __('Member') }}</th>
+                                    <th>{{ __('Phone') }}</th>
+                                    @if (Gate::check('user delete class') || Gate::check('delete user class') || Gate::check('edit class'))
                                         <th>{{ __('Action') }}</th>
                                     @endif
                                 </tr>
                             </thead>
                             <tbody>
-
-                                @foreach ($classes->classAssignTrainee as $trainee)
+                                @forelse ($classes->classAssignTrainee as $trainee)
                                     <tr>
-                                        <td>{{ traineePrefix() . !empty($trainee->userDetail) ? (!empty($trainee->userDetail->traineeDetail) ? $trainee->userDetail->traineeDetail->trainee_id : '-') : '-' }}
+                                        <td>
+                                            {{ (!empty($trainee->userDetail) && !empty($trainee->userDetail->traineeDetail)) ? traineePrefix() . $trainee->userDetail->traineeDetail->trainee_id : '-' }}
                                         </td>
                                         <td class="table-user">
-                                            <img src="{{ isset($trainee->userDetail->avatar) && !empty($trainee->userDetail->avatar) ? asset(Storage::url('upload/profile')) . '/' . $trainee->userDetail->avatar : asset(Storage::url('upload/profile')) . '/avatar.png' }}"
+                                            <img src="{{ (!empty($trainee->userDetail) && !empty($trainee->userDetail->profile)) ? asset(Storage::url('upload/profile/' . $trainee->userDetail->profile)) : asset(Storage::url('upload/profile/avatar.png')) }}"
                                                 alt="" class="mr-2 avatar-sm rounded-circle user-avatar">
-                                            <a href="#"
-                                                class="text-body font-weight-semibold">{{ !empty($trainee->userDetail) ? $trainee->userDetail->name : '-' }}</a>
+                                            @if (!empty($trainee->userDetail))
+                                                <a href="{{ route('trainees.show', \Illuminate\Support\Facades\Crypt::encrypt($trainee->userDetail->id)) }}"
+                                                    class="text-body font-weight-semibold">
+                                                    {{ $trainee->userDetail->name }}
+                                                </a>
+                                            @else
+                                                <span>-</span>
+                                            @endif
                                         </td>
-                                        <td>{{ isset($trainee->userDetail->phone_number) && !empty($trainee->userDetail->phone_number) ? $trainee->userDetail->phone_number : '-' }}
-                                        </td>
-                                        @if (Gate::check('user delete class'))
+                                        <td>{{ !empty($trainee->userDetail->phone_number) ? $trainee->userDetail->phone_number : '-' }}</td>
+                                        @if (Gate::check('user delete class') || Gate::check('delete user class') || Gate::check('edit class'))
                                             <td>
                                                 {!! Form::open(['method' => 'DELETE', 'route' => ['classes.user.remove', $trainee->id]]) !!}
-
-                                                <a class=" text-danger confirm_dialog" data-bs-toggle="tooltip"
-                                                    data-bs-original-title="{{ __('Detete') }}" href="#"> <i
-                                                        data-feather="trash-2"></i></a>
-
+                                                <a class="text-danger confirm_dialog" data-bs-toggle="tooltip"
+                                                    data-bs-original-title="{{ __('Remove from class') }}" href="#">
+                                                    <i data-feather="trash-2"></i>
+                                                </a>
                                                 {!! Form::close() !!}
                                             </td>
                                         @endif
                                     </tr>
-                                @endforeach
+                                @empty
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted py-4">{{ __('No members booked into this class yet.') }}</td>
+                                    </tr>
+                                @endforelse
                             </tbody>
                         </table>
                     </div>
                 </div>
             </div>
         </div>
+
         <div class="col-xxl-6 cdx-xxl-50">
             <div class="card">
-                <div class="card-header">
-                    <div class="row align-items-center g-2">
-                        <div class="col">
-                            <h4 class="col-md-11">{{ __('Coach') }}</h4>
-                        </div>
-                        @if (Gate::check('user assign class'))
-                            <div class="col-auto">
-                                <a href="#" class="btn btn-secondary customModal" data-size="lg"
-                                    data-url="{{ route('classes.user.assign', [$classes->id, 'trainer']) }}"
-                                    data-title="{{ __('Assign Trainer') }}">
-                                    <i class="ti ti-circle-plus align-text-bottom"></i>
-                                    {{ __('Assign Trainer') }}</a>
-                            </div>
-                        @endif
-                    </div>
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">{{ __('Assigned Coaches') }}</h5>
+                    @if (Gate::check('user assign class') || Gate::check('assign user class') || Gate::check('edit class'))
+                        <a href="#" class="btn btn-sm btn-outline-primary customModal"
+                            data-size="md"
+                            data-url="{{ route('classes.user.assign', [$classes->id, 'trainer']) }}"
+                            data-title="{{ __('Assign Coach to Class') }}">
+                            <i class="ti ti-plus me-1"></i> {{ __('Assign Coach') }}
+                        </a>
+                    @endif
                 </div>
                 <div class="card-body pt-0">
                     <div class="dt-responsive table-responsive">
-                        <table class="table table-hover ">
+                        <table class="table table-hover mb-0">
                             <thead>
                                 <tr>
                                     <th>{{ __('ID') }}</th>
-                                    <th>{{ __('Name') }}</th>
-                                    <th>{{ __('Phone Number') }}</th>
-                                    @if (Gate::check('user delete class'))
+                                    <th>{{ __('Coach') }}</th>
+                                    <th>{{ __('Phone') }}</th>
+                                    @if (Gate::check('user delete class') || Gate::check('delete user class') || Gate::check('edit class'))
                                         <th>{{ __('Action') }}</th>
                                     @endif
                                 </tr>
                             </thead>
                             <tbody>
-
-                                @foreach ($classes->classAssignTrainer as $trainer)
+                                @forelse ($classes->classAssignTrainer as $trainer)
                                     <tr>
-                                        <td>{{ trainerPrefix() . $trainer->userDetail->trainerDetail->trainer_id }} </td>
+                                        <td>
+                                            {{ (!empty($trainer->userDetail) && !empty($trainer->userDetail->trainerDetail)) ? trainerPrefix() . $trainer->userDetail->trainerDetail->trainer_id : '-' }}
+                                        </td>
                                         <td class="table-user">
-                                            <img src="{{ !empty($trainer->userDetail->avatar) ? asset(Storage::url('upload/profile')) . '/' . $trainer->userDetail->avatar : asset(Storage::url('upload/profile')) . '/avatar.png' }}"
+                                            <img src="{{ (!empty($trainer->userDetail) && !empty($trainer->userDetail->profile)) ? asset(Storage::url('upload/profile/' . $trainer->userDetail->profile)) : asset(Storage::url('upload/profile/avatar.png')) }}"
                                                 alt="" class="mr-2 avatar-sm rounded-circle user-avatar">
-                                            <a href="#"
-                                                class="text-body font-weight-semibold">{{ $trainer->userDetail->name }}</a>
+                                            @if (!empty($trainer->userDetail))
+                                                <a href="{{ route('trainers.show', \Illuminate\Support\Facades\Crypt::encrypt($trainer->userDetail->id)) }}"
+                                                    class="text-body font-weight-semibold">
+                                                    {{ $trainer->userDetail->name }}
+                                                </a>
+                                            @else
+                                                <span>-</span>
+                                            @endif
                                         </td>
-                                        <td>{{ !empty($trainer->userDetail->phone_number) ? $trainer->userDetail->phone_number : '-' }}
-                                        </td>
-                                        @if (Gate::check('user delete class'))
+                                        <td>{{ !empty($trainer->userDetail->phone_number) ? $trainer->userDetail->phone_number : '-' }}</td>
+                                        @if (Gate::check('user delete class') || Gate::check('delete user class') || Gate::check('edit class'))
                                             <td>
                                                 {!! Form::open(['method' => 'DELETE', 'route' => ['classes.user.remove', $trainer->id]]) !!}
-                                                <a class=" text-danger confirm_dialog" data-bs-toggle="tooltip"
-                                                    data-bs-original-title="{{ __('Detete') }}" href="#"> <i
-                                                        data-feather="trash-2"></i></a>
+                                                <a class="text-danger confirm_dialog" data-bs-toggle="tooltip"
+                                                    data-bs-original-title="{{ __('Remove coach') }}" href="#">
+                                                    <i data-feather="trash-2"></i>
+                                                </a>
                                                 {!! Form::close() !!}
                                             </td>
                                         @endif
                                     </tr>
-                                @endforeach
+                                @empty
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted py-4">{{ __('No coach assigned yet. Assign or create a coach above.') }}</td>
+                                    </tr>
+                                @endforelse
                             </tbody>
                         </table>
                     </div>

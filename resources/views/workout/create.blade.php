@@ -34,9 +34,14 @@
         </div>
     </div>
 
-        <div class="row">
-            <div class="col-sm-12">
-                <a href="#" class="btn btn-secondary btn-xs schedule_clone float-end"><i class="ti ti-plus"></i></a>
+        <div class="row mb-2">
+            <div class="col-sm-12 d-flex justify-content-between align-items-center">
+                <a href="#" class="btn btn-outline-primary btn-xs"
+                    data-gm-quick-create="exercise"
+                    data-target-select=".gm-workout-exercise-select">
+                    <i class="ti ti-plus"></i> {{ __('Create New Exercise Inline') }}
+                </a>
+                <a href="#" class="btn btn-secondary btn-xs schedule_clone"><i class="ti ti-plus"></i> {{ __('Add Row') }}</a>
             </div>
         </div>
         <div class="row schedule">
@@ -46,7 +51,7 @@
             </div>
             <div class="form-group col-md-3 col-lg-3">
                 {{Form::label('activity',__('Activity'),array('class'=>'form-label')) }}
-                {!! Form::select('activity[]', $activity, null,array('class' => 'form-control')) !!}
+                {!! Form::select('activity[]', $activity, null,array('class' => 'form-control gm-workout-exercise-select')) !!}
             </div>
             <div class="form-group col">
                 {{Form::label('weight',__('Weight (Kg)'),array('class'=>'form-label')) }}

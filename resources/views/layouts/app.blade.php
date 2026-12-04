@@ -73,6 +73,8 @@
             </div>
         </div>
     </div>
+
+    <x-gymit.quick-create-modal />
 </body>
 <!-- [Body] end -->
 

@@ -2274,3 +2274,307 @@ button {
         padding: 52px 24px;
     }
 }
+
+
+/* ==========================================================================
+   Mobile-First Hardening, WhatsApp Contact & Grekam Brand Link
+   ========================================================================== */
+html,
+body.gymit-landing {
+    overflow-x: hidden;
+    max-width: 100%;
+}
+
+.gm-btn--whatsapp {
+    background: rgba(37, 211, 102, 0.14);
+    border: 1px solid rgba(37, 211, 102, 0.45);
+    color: #5FF597;
+}
+
+.gm-btn--whatsapp:hover {
+    background: #25D366;
+    border-color: #25D366;
+    color: #061A0D;
+}
+
+.gm-contact-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.gm-contact-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: rgba(16, 19, 27, 0.78);
+    border: 1px solid var(--border-strong);
+    color: var(--text-primary);
+    font-size: 0.88rem;
+    font-weight: 500;
+    transition: border-color 0.18s ease, color 0.18s ease;
+}
+
+.gm-contact-chip:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.gm-contact-chip--wa {
+    border-color: rgba(37, 211, 102, 0.4);
+    color: #5FF597;
+}
+
+.gm-contact-chip--wa:hover {
+    border-color: #25D366;
+    color: #86F8B1;
+}
+
+.gm-footer__contact {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 14px;
+}
+
+.gm-footer__contact a {
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.gm-footer__contact a:hover {
+    color: var(--accent);
+}
+
+.gm-grekam-link {
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.gm-grekam-link:hover {
+    text-decoration: underline;
+}
+
+/* Floating WhatsApp Button */
+.gm-wa-fab {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 1500;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 18px;
+    border-radius: 999px;
+    background: #25D366;
+    color: #061A0D;
+    font-weight: 700;
+    font-size: 0.9rem;
+    box-shadow: 0 12px 32px rgba(37, 211, 102, 0.35);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.gm-wa-fab:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 38px rgba(37, 211, 102, 0.5);
+    color: #061A0D;
+}
+
+/* Comprehensive Mobile-First Breakpoints (<= 768px & <= 480px) */
+@media (max-width: 768px) {
+    .gm-container {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .gm-section {
+        padding: 56px 0;
+    }
+
+    .gm-section--hero {
+        padding-top: 96px;
+        padding-bottom: 56px;
+    }
+
+    .gm-hero__kicker {
+        flex-wrap: wrap;
+        justify-content: center;
+        text-align: center;
+        padding: 8px 14px;
+        gap: 6px;
+        max-width: 100%;
+    }
+
+    .gm-hero__kicker-sep {
+        display: none;
+    }
+
+    .gm-h1 {
+        font-size: clamp(1.95rem, 8vw, 2.75rem);
+        line-height: 1.12;
+        word-break: break-word;
+    }
+
+    .gm-h2 {
+        font-size: clamp(1.55rem, 6.4vw, 2.15rem);
+        line-height: 1.18;
+    }
+
+    .gm-hero__sub,
+    .gm-lead {
+        font-size: 0.95rem;
+        line-height: 1.6;
+    }
+
+    .gm-hero__manifesto {
+        font-size: 0.78rem;
+        padding: 10px 14px;
+        text-align: center;
+    }
+
+    .gm-hero__ctas,
+    .gm-cta-banner .gm-btn-group {
+        flex-direction: column;
+        width: 100%;
+        gap: 10px;
+    }
+
+    .gm-hero__ctas .gm-btn,
+    .gm-cta-banner .gm-btn-group .gm-btn {
+        width: 100%;
+        justify-content: center;
+        min-height: 48px;
+    }
+
+    .gm-hero__pillars {
+        gap: 8px;
+    }
+
+    .gm-browser-url {
+        display: none;
+    }
+
+    .gm-browser-bar {
+        padding: 10px 14px;
+    }
+
+    .gm-dash-main {
+        padding: 14px;
+        gap: 12px;
+    }
+
+    .gm-dash-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .gm-kpi-card {
+        padding: 11px 12px;
+    }
+
+    .gm-kpi-val {
+        font-size: 17px;
+    }
+
+    .gm-mockup,
+    .gm-feature-block,
+    .gm-price-card {
+        padding: 18px;
+    }
+
+    .gm-pricing-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .gm-audience-card {
+        min-height: 320px;
+    }
+
+    .gm-phone {
+        width: 100%;
+        max-width: 300px;
+        margin: 0 auto;
+    }
+
+    .gm-mobile-menu__actions {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .gm-mobile-menu__actions .gm-btn {
+        width: 100%;
+        justify-content: center;
+        min-height: 46px;
+    }
+
+    .gm-faq-trigger {
+        padding: 16px;
+        font-size: 0.94rem;
+    }
+
+    .gm-faq-panel {
+        padding: 0 16px 16px;
+        font-size: 0.9rem;
+    }
+
+    .gm-footer {
+        padding: 52px 0 88px;
+    }
+
+    .gm-footer__bottom {
+        flex-direction: column;
+        text-align: center;
+        align-items: center;
+    }
+
+    .gm-wa-fab {
+        right: 14px;
+        bottom: 14px;
+        padding: 11px 14px;
+        font-size: 0.84rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .gm-ui-grid-2 {
+        grid-template-columns: 1fr;
+    }
+
+    .gm-mini-row {
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .gm-contact-strip {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .gm-contact-chip {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .gm-modal {
+        padding: 22px 18px;
+    }
+
+    .gm-wa-fab span {
+        display: none;
+    }
+
+    .gm-wa-fab {
+        width: 50px;
+        height: 50px;
+        padding: 0;
+        justify-content: center;
+    }
+}

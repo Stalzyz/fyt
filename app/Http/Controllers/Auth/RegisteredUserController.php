@@ -119,7 +119,7 @@ class RegisteredUserController extends Controller
             $owner->email_verified_at = now();
             $owner->email_verification_token = null;
             $owner->save();
-            return redirect(RouteServiceProvider::HOME);
+            return redirect()->route('onboarding.index');
         }
 
         // return redirect(RouteServiceProvider::HOME);

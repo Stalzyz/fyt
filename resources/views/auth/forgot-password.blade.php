@@ -3,67 +3,52 @@
     $settings = settings();
 @endphp
 @section('tab-title')
-    {{ __('Reset Password') }}
+    {{ __('Forgot Password') }}
 @endsection
 @push('script-page')
-    @if ($settings['google_recaptcha'] == 'on')
+    @if (($settings['google_recaptcha'] ?? 'off') == 'on')
         {!! NoCaptcha::renderJs() !!}
     @endif
 @endpush
+
 @section('content')
+    <div class="gm-auth-card">
+        <div class="text-center mb-4">
+            <h2 class="h4 mb-1">{{ __('Reset your password') }}</h2>
+            <p class="text-muted small mb-0">{{ __("Enter your account email and we'll send you a reset link.") }}</p>
+        </div>
 
-    <div class="card">
-        <div class="card-body">
-            <div class="row">
-                <div class="d-flex justify-content-center">
-                    <div class="auth-header">
-                        <h2 class="text-secondary"><b>{{ __('Forgot Password ?') }} </b></h2>
-                        <p class="f-16 mt-2">{{ __('Enter your email and well send you a link to reset') }}</p>
-                    </div>
-                </div>
-            </div>
-            @if (session('error'))
-            <div class="alert alert-danger" role="alert">{{ session('error') }}</div>
-            @endif
-            @if (session('success'))
-            <div class="alert alert-success" role="alert">{{ session('success') }}</div>
-            @endif
-            @if (session('status'))
-            <div class="alert alert-success" role="alert">{{ session('status') }}</div>
-            @endif
+        <x-gymit.alert type="error" :message="session('error')" />
+        <x-gymit.alert type="success" :message="session('success') ?: session('status')" />
 
-            {{ Form::open(['route' => 'password.email', 'method' => 'post', 'id' => 'forgotpasswordForm']) }}
-            <div class="form-floating mb-3">
-                <input type="email" class="form-control" id="email" name="email"
-                    placeholder="{{ __('Email address') }}" />
-                <label for="email">{{ __('Email address') }}</label>
-                @error('email')
-                    <span class="invalid-email text-danger" role="alert">
-                        <strong>{{ $message }}</strong>
-                    </span>
-                @enderror
-            </div>
+        {{ Form::open(['route' => 'password.email', 'method' => 'post', 'id' => 'forgotpasswordForm']) }}
+        <div class="mb-3">
+            <label for="email" class="form-label">{{ __('Email Address') }}</label>
+            <input type="email" class="form-control @error('email') is-invalid @enderror" id="email" name="email"
+                value="{{ old('email') }}" placeholder="owner@yourgym.com" autocomplete="email" required autofocus />
+            @error('email')
+                <div class="invalid-feedback d-block">{{ $message }}</div>
+            @enderror
+        </div>
 
-            @if ($settings['google_recaptcha'] == 'on')
-            <div class="form-group">
-                <label for="email" class="form-label"></label>
+        @if (($settings['google_recaptcha'] ?? 'off') == 'on')
+            <div class="mb-3">
                 {!! NoCaptcha::display() !!}
                 @error('g-recaptcha-response')
-                    <span class="small text-danger" role="alert">
-                        <strong>{{ $message }}</strong>
-                    </span>
+                    <div class="invalid-feedback d-block">{{ $message }}</div>
                 @enderror
             </div>
         @endif
 
-            <div class="d-grid mt-4">
-                <button type="submit" class="btn btn-secondary p-2">{{ __('Send Reset Link') }}</button>
-            </div>
-            <hr />
-            <h5 class="d-flex justify-content-center">{{ __('Back to') }} <a class="ms-1 text-secondary"
-                    href="{{ route('login') }}">{{ __('Log In') }}</a>
-            </h5>
-            {{ Form::close() }}
+        <div class="d-grid mt-4">
+            <button type="submit" class="btn btn-primary" data-loading-text="{{ __('Sending link...') }}">{{ __('Send Reset Link') }}</button>
         </div>
+
+        <hr class="my-4" />
+        <p class="text-center text-muted small mb-0">
+            {{ __('Remembered your password?') }}
+            <a class="text-primary fw-semibold text-decoration-none ms-1" href="{{ route('login') }}">{{ __('Back to Sign In') }}</a>
+        </p>
+        {{ Form::close() }}
     </div>
 @endsection

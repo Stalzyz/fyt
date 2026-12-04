@@ -1,13 +1,17 @@
 @php
-    $admin_logo = getSettingsValByName('company_logo');
-    $theme_mode = getSettingsValByName('theme_mode');
-    $light_logo = getSettingsValByName('light_logo');
-
     $ids = parentId();
     $authUser = \App\Models\User::find($ids);
-    $subscription = \App\Models\Subscription::find($authUser->subscription);
-    $routeName = \Request::route()->getName();
+    $subscription = $authUser ? \App\Models\Subscription::find($authUser->subscription) : null;
+    $routeName = \Request::route()?->getName() ?? '';
     $pricing_feature_settings = getSettingsValByIdName(1, 'pricing_feature');
+
+    $attendanceRoutes = ['attendances.index', 'today.attendance', 'bulk.attendance', 'qr.attendance.index', 'qr.attendance.scan'];
+    $trainingRoutes = ['workouts.index', 'today.workout', 'nutrition-schedule.index', 'health-update.index', 'activity.index'];
+    $financeRoutes = ['invoices.index', 'invoices.create', 'invoices.edit', 'invoices.show', 'expense.index', 'types.index'];
+    $facilityRoutes = ['locker.index', 'event.index', 'product.index', 'product-booking.index'];
+    $commsRoutes = ['note.index'];
+    $teamRoutes = ['outlets.index', 'users.index', 'logged.history', 'role.index', 'role.create', 'role.edit'];
+    $settingsRoutes = ['setting.index', 'category.index', 'event-type.index', 'notification.index', 'subscriptions.index', 'homepage.index', 'FAQ.index', 'pages.index', 'footerSetting', 'authPage.index'];
 @endphp
 <nav class="pc-sidebar">
     <div class="navbar-wrapper">
@@ -25,17 +29,24 @@
         <div class="navbar-content">
             <ul class="pc-navbar">
 
-                {{-- ============ CONTROL ============ --}}
-                <li class="pc-item pc-caption">
-                    <label>{{ __('Control') }}</label>
-                    <i class="ti ti-dashboard"></i>
+                {{-- ============ 1. HOME ============ --}}
+                <li class="pc-item pc-caption gm-caption-first">
+                    <label>{{ __('Home') }}</label>
                 </li>
                 <li class="pc-item {{ in_array($routeName, ['dashboard', 'home', '']) ? 'active' : '' }}">
                     <a href="{{ route('dashboard') }}" class="pc-link">
-                        <span class="pc-micon"><i class="ti ti-layout-dashboard"></i></span>
-                        <span class="pc-mtext">{{ __('Overview') }}</span>
+                        <span class="pc-micon"><i class="ti ti-dashboard"></i></span>
+                        <span class="pc-mtext">{{ __('Dashboard') }}</span>
                     </a>
                 </li>
+                @if (\Auth::user()->type === 'owner')
+                    <li class="pc-item {{ str_starts_with($routeName, 'onboarding.') ? 'active' : '' }}">
+                        <a href="{{ route('onboarding.index') }}" class="pc-link">
+                            <span class="pc-micon"><i class="ti ti-list-check"></i></span>
+                            <span class="pc-mtext">{{ __('Setup Checklist') }}</span>
+                        </a>
+                    </li>
+                @endif
 
                 @if (\Auth::user()->type == 'super admin')
                     @if (Gate::check('manage user'))
@@ -46,24 +57,333 @@
                             </a>
                         </li>
                     @endif
-                @else
-                    @if (Gate::check('manage user') || Gate::check('manage role') || Gate::check('manage logged history'))
-                        <li class="pc-item pc-caption">
-                            <label>{{ __('Team') }}</label>
-                            <i class="ti ti-users"></i>
+                    @if (Gate::check('manage pricing packages'))
+                        <li class="pc-item {{ str_starts_with($routeName, 'subscriptions.') ? 'active' : '' }}">
+                            <a href="{{ route('subscriptions.index') }}" class="pc-link">
+                                <span class="pc-micon"><i class="ti ti-package"></i></span>
+                                <span class="pc-mtext">{{ __('Subscriptions') }}</span>
+                            </a>
                         </li>
-                        <li
-                            class="pc-item pc-hasmenu {{ in_array($routeName, ['users.index', 'logged.history', 'role.index', 'role.create', 'role.edit']) ? 'pc-trigger active' : '' }}">
+                    @endif
+                @endif
+
+                {{-- ============ 2. FRONT DESK ============ --}}
+                @if (\Auth::user()->type !== 'super admin' && (
+                    Gate::check('manage attendance') ||
+                    Gate::check('manage today attendance') ||
+                    Gate::check('manage trainee') ||
+                    Gate::check('manage contact') ||
+                    Gate::check('manage class')
+                ))
+                    <li class="pc-item pc-caption">
+                        <label>{{ __('Front Desk') }}</label>
+                    </li>
+
+                    @if (Gate::check('manage attendance') || Gate::check('manage today attendance'))
+                        @php $isAttOpen = in_array($routeName, $attendanceRoutes); @endphp
+                        <li class="pc-item pc-hasmenu {{ $isAttOpen ? 'pc-trigger active' : '' }}">
                             <a href="#!" class="pc-link">
-                                <span class="pc-micon"><i class="ti ti-users-group"></i></span>
-                                <span class="pc-mtext">{{ __('Staff & Access') }}</span>
+                                <span class="pc-micon"><i class="ti ti-scan"></i></span>
+                                <span class="pc-mtext">{{ __('Check-Ins') }}</span>
                                 <span class="pc-arrow"><i data-feather="chevron-right"></i></span>
                             </a>
-                            <ul class="pc-submenu"
-                                style="display: {{ in_array($routeName, ['users.index', 'logged.history', 'role.index', 'role.create', 'role.edit']) ? 'block' : 'none' }}">
+                            <ul class="pc-submenu" style="display: {{ $isAttOpen ? 'block' : 'none' }}">
+                                @if (Gate::check('manage today attendance'))
+                                    <li class="pc-item {{ $routeName === 'today.attendance' ? 'active' : '' }}">
+                                        <a class="pc-link" href="{{ route('today.attendance') }}"><span class="pc-micon"><i class="ti ti-clock"></i></span>{{ __('Today Check-ins') }}</a>
+                                    </li>
+                                @endif
+                                @if (Route::has('qr.attendance.scan') && Gate::check('create attendance'))
+                                    <li class="pc-item {{ $routeName === 'qr.attendance.scan' ? 'active' : '' }}">
+                                        <a class="pc-link" href="{{ route('qr.attendance.scan') }}"><span class="pc-micon"><i class="ti ti-scan"></i></span>{{ __('Scan QR') }}</a>
+                                    </li>
+                                @endif
+                                @if (Gate::check('create bulk attendance'))
+                                    <li class="pc-item {{ $routeName === 'bulk.attendance' ? 'active' : '' }}">
+                                        <a class="pc-link" href="{{ route('bulk.attendance') }}"><span class="pc-micon"><i class="ti ti-list-check"></i></span>{{ __('Bulk Check-in') }}</a>
+                                    </li>
+                                @endif
+                                @if (Gate::check('manage attendance'))
+                                    <li class="pc-item {{ $routeName === 'attendances.index' ? 'active' : '' }}">
+                                        <a class="pc-link" href="{{ route('attendances.index') }}"><span class="pc-micon"><i class="ti ti-circle-check"></i></span>{{ __('All Attendance') }}</a>
+                                    </li>
+                                @endif
+                                @if (Route::has('qr.attendance.index') && Gate::check('manage attendance'))
+                                    <li class="pc-item {{ $routeName === 'qr.attendance.index' ? 'active' : '' }}">
+                                        <a class="pc-link" href="{{ route('qr.attendance.index') }}"><span class="pc-micon"><i class="ti ti-qrcode"></i></span>{{ __('QR Codes') }}</a>
+                                    </li>
+                                @endif
+                            </ul>
+                        </li>
+                    @endif
+
+                    @if (Gate::check('manage trainee'))
+                        <li class="pc-item {{ str_starts_with($routeName, 'trainees.') ? 'active' : '' }}">
+                            <a href="{{ route('trainees.index') }}" class="pc-link">
+                                <span class="pc-micon"><i class="ti ti-users"></i></span>
+                                <span class="pc-mtext">{{ __('Members') }}</span>
+                            </a>
+                        </li>
+                    @endif
+
+                    @if (Gate::check('manage contact'))
+                        <li class="pc-item {{ str_starts_with($routeName, 'contact.') ? 'active' : '' }}">
+                            <a href="{{ route('contact.index') }}" class="pc-link">
+                                <span class="pc-micon"><i class="ti ti-phone"></i></span>
+                                <span class="pc-mtext">{{ __('Enquiries & Leads') }}</span>
+                            </a>
+                        </li>
+                    @endif
+
+                    @if (Gate::check('manage class'))
+                        <li class="pc-item {{ str_starts_with($routeName, 'classes.') ? 'active' : '' }}">
+                            <a href="{{ route('classes.index') }}" class="pc-link">
+                                <span class="pc-micon"><i class="ti ti-calendar"></i></span>
+                                <span class="pc-mtext">{{ __('Classes & Schedule') }}</span>
+                            </a>
+                        </li>
+                    @endif
+                @endif
+
+                {{-- ============ 3. COACHING & TRAINING ============ --}}
+                @if (\Auth::user()->type !== 'super admin' && (
+                    Gate::check('manage trainer') ||
+                    Gate::check('manage workout') ||
+                    Gate::check('manage today workout') ||
+                    Gate::check('manage nutrition schedule') ||
+                    Gate::check('manage health update') ||
+                    Gate::check('manage workout activity')
+                ))
+                    <li class="pc-item pc-caption">
+                        <label>{{ __('Coaching & Training') }}</label>
+                    </li>
+
+                    @if (Gate::check('manage trainer'))
+                        <li class="pc-item {{ str_starts_with($routeName, 'trainers.') ? 'active' : '' }}">
+                            <a href="{{ route('trainers.index') }}" class="pc-link">
+                                <span class="pc-micon"><i class="ti ti-award"></i></span>
+                                <span class="pc-mtext">{{ __('Coaches') }}</span>
+                            </a>
+                        </li>
+                    @endif
+
+                    @if (Gate::check('manage workout') || Gate::check('manage today workout') || Gate::check('manage nutrition schedule') || Gate::check('manage health update') || Gate::check('manage workout activity'))
+                        @php
+                            $isTrainingOpen = in_array($routeName, $trainingRoutes)
+                                || str_starts_with($routeName, 'workouts.')
+                                || str_starts_with($routeName, 'nutrition-schedule.')
+                                || str_starts_with($routeName, 'health-update.')
+                                || str_starts_with($routeName, 'activity.');
+                        @endphp
+                        <li class="pc-item pc-hasmenu {{ $isTrainingOpen ? 'pc-trigger active' : '' }}">
+                            <a href="#!" class="pc-link">
+                                <span class="pc-micon"><i class="ti ti-activity"></i></span>
+                                <span class="pc-mtext">{{ __('Training Studio') }}</span>
+                                <span class="pc-arrow"><i data-feather="chevron-right"></i></span>
+                            </a>
+                            <ul class="pc-submenu" style="display: {{ $isTrainingOpen ? 'block' : 'none' }}">
+                                @if (Gate::check('manage workout'))
+                                    <li class="pc-item {{ str_starts_with($routeName, 'workouts.') ? 'active' : '' }}">
+                                        <a class="pc-link" href="{{ route('workouts.index') }}"><span class="pc-micon"><i class="ti ti-trophy"></i></span>{{ __('Workout Plans') }}</a>
+                                    </li>
+                                @endif
+                                @if (Gate::check('manage today workout'))
+                                    <li class="pc-item {{ $routeName === 'today.workout' ? 'active' : '' }}">
+                                        <a class="pc-link" href="{{ route('today.workout') }}"><span class="pc-micon"><i class="ti ti-calendar-time"></i></span>{{ __('Today Workouts') }}</a>
+                                    </li>
+                                @endif
+                                @if (Gate::check('manage nutrition schedule'))
+                                    <li class="pc-item {{ str_starts_with($routeName, 'nutrition-schedule.') ? 'active' : '' }}">
+                                        <a class="pc-link" href="{{ route('nutrition-schedule.index') }}"><span class="pc-micon"><i class="ti ti-apple"></i></span>{{ __('Diet & Nutrition') }}</a>
+                                    </li>
+                                @endif
+                                @if (Gate::check('manage health update'))
+                                    <li class="pc-item {{ str_starts_with($routeName, 'health-update.') ? 'active' : '' }}">
+                                        <a class="pc-link" href="{{ route('health-update.index') }}"><span class="pc-micon"><i class="ti ti-activity"></i></span>{{ __('Body Metrics') }}</a>
+                                    </li>
+                                @endif
+                                @if (Gate::check('manage workout activity'))
+                                    <li class="pc-item {{ str_starts_with($routeName, 'activity.') ? 'active' : '' }}">
+                                        <a class="pc-link" href="{{ route('activity.index') }}"><span class="pc-micon"><i class="ti ti-list"></i></span>{{ __('Exercise Library') }}</a>
+                                    </li>
+                                @endif
+                            </ul>
+                        </li>
+                    @endif
+                @endif
+
+                {{-- ============ 4. REVENUE & BILLING ============ --}}
+                @if (Gate::check('manage membership') || Gate::check('manage invoice') || Gate::check('manage expense') || Gate::check('manage finance type') || Gate::check('manage locker') || Gate::check('manage event') || Gate::check('manage product'))
+                    <li class="pc-item pc-caption">
+                        <label>{{ __('Revenue & Billing') }}</label>
+                    </li>
+
+                    @if (Gate::check('manage membership'))
+                        <li class="pc-item {{ str_starts_with($routeName, 'membership.') ? 'active' : '' }}">
+                            <a href="{{ route('membership.index') }}" class="pc-link">
+                                <span class="pc-micon"><i class="ti ti-id"></i></span>
+                                <span class="pc-mtext">{{ __('Membership Plans') }}</span>
+                            </a>
+                        </li>
+                    @endif
+
+                    @if (Gate::check('manage invoice') || Gate::check('manage expense') || Gate::check('manage finance type'))
+                        @php
+                            $isFinanceOpen = in_array($routeName, $financeRoutes)
+                                || str_starts_with($routeName, 'invoices.')
+                                || str_starts_with($routeName, 'expense.')
+                                || str_starts_with($routeName, 'types.');
+                        @endphp
+                        <li class="pc-item pc-hasmenu {{ $isFinanceOpen ? 'pc-trigger active' : '' }}">
+                            <a href="#!" class="pc-link">
+                                <span class="pc-micon"><i class="ti ti-receipt"></i></span>
+                                <span class="pc-mtext">{{ __('Finance') }}</span>
+                                <span class="pc-arrow"><i data-feather="chevron-right"></i></span>
+                            </a>
+                            <ul class="pc-submenu" style="display: {{ $isFinanceOpen ? 'block' : 'none' }}">
+                                @if (Gate::check('manage invoice'))
+                                    <li class="pc-item {{ str_starts_with($routeName, 'invoices.') ? 'active' : '' }}">
+                                        <a class="pc-link" href="{{ route('invoices.index') }}"><span class="pc-micon"><i class="ti ti-file-invoice"></i></span>{{ __('Invoices & Payments') }}</a>
+                                    </li>
+                                @endif
+                                @if (Gate::check('manage expense'))
+                                    <li class="pc-item {{ str_starts_with($routeName, 'expense.') ? 'active' : '' }}">
+                                        <a class="pc-link" href="{{ route('expense.index') }}"><span class="pc-micon"><i class="ti ti-cash"></i></span>{{ __('Expenses') }}</a>
+                                    </li>
+                                @endif
+                                @if (Gate::check('manage finance type'))
+                                    <li class="pc-item {{ str_starts_with($routeName, 'types.') ? 'active' : '' }}">
+                                        <a class="pc-link" href="{{ route('types.index') }}"><span class="pc-micon"><i class="ti ti-tag"></i></span>{{ __('Billing Categories') }}</a>
+                                    </li>
+                                @endif
+                            </ul>
+                        </li>
+                    @endif
+
+                    @if (Gate::check('manage locker') || Gate::check('manage event') || Gate::check('manage product'))
+                        @php
+                            $isFacilityOpen = in_array($routeName, $facilityRoutes)
+                                || str_starts_with($routeName, 'locker.')
+                                || str_starts_with($routeName, 'event.')
+                                || str_starts_with($routeName, 'product');
+                        @endphp
+                        <li class="pc-item pc-hasmenu {{ $isFacilityOpen ? 'pc-trigger active' : '' }}">
+                            <a href="#!" class="pc-link">
+                                <span class="pc-micon"><i class="ti ti-building-store"></i></span>
+                                <span class="pc-mtext">{{ __('Facility & Retail') }}</span>
+                                <span class="pc-arrow"><i data-feather="chevron-right"></i></span>
+                            </a>
+                            <ul class="pc-submenu" style="display: {{ $isFacilityOpen ? 'block' : 'none' }}">
+                                @if (Gate::check('manage locker'))
+                                    <li class="pc-item {{ str_starts_with($routeName, 'locker.') ? 'active' : '' }}">
+                                        <a class="pc-link" href="{{ route('locker.index') }}"><span class="pc-micon"><i class="ti ti-lock"></i></span>{{ __('Lockers') }}</a>
+                                    </li>
+                                @endif
+                                @if (Gate::check('manage event'))
+                                    <li class="pc-item {{ str_starts_with($routeName, 'event.') ? 'active' : '' }}">
+                                        <a class="pc-link" href="{{ route('event.index') }}"><span class="pc-micon"><i class="ti ti-calendar-event"></i></span>{{ __('Events') }}</a>
+                                    </li>
+                                @endif
+                                @if (Gate::check('manage product'))
+                                    <li class="pc-item {{ $routeName === 'product.index' ? 'active' : '' }}">
+                                        <a class="pc-link" href="{{ route('product.index') }}"><span class="pc-micon"><i class="ti ti-package"></i></span>{{ __('Shop Products') }}</a>
+                                    </li>
+                                    <li class="pc-item {{ $routeName === 'product-booking.index' ? 'active' : '' }}">
+                                        <a class="pc-link" href="{{ route('product-booking.index') }}"><span class="pc-micon"><i class="ti ti-shopping-cart"></i></span>{{ __('Orders') }}</a>
+                                    </li>
+                                @endif
+                            </ul>
+                        </li>
+                    @endif
+                @endif
+
+                {{-- ============ 5. GROWTH & AUTOMATION ============ --}}
+                @if (Gate::check('manage automation') || Gate::check('manage whatsapp') || Gate::check('manage email templates') || Gate::check('manage communication') || Gate::check('manage note'))
+                    <li class="pc-item pc-caption">
+                        <label>{{ __('Growth & Automation') }}</label>
+                    </li>
+
+                    @if (Gate::check('manage automation'))
+                        <li class="pc-item {{ request()->is('app/automation*') ? 'active' : '' }}">
+                            <a href="{{ route('automation.index') }}" class="pc-link">
+                                <span class="pc-micon"><i class="ti ti-bolt"></i></span>
+                                <span class="pc-mtext">{{ __('Automation Studio') }}</span>
+                            </a>
+                        </li>
+                    @endif
+
+                    @if (Gate::check('manage whatsapp') || Gate::check('manage email templates') || Gate::check('manage communication') || Gate::check('manage note'))
+                        @php
+                            $isCommsOpen = request()->is('app/communication*') || in_array($routeName, $commsRoutes);
+                        @endphp
+                        <li class="pc-item pc-hasmenu {{ $isCommsOpen ? 'pc-trigger active' : '' }}">
+                            <a href="#!" class="pc-link">
+                                <span class="pc-micon"><i class="ti ti-message"></i></span>
+                                <span class="pc-mtext">{{ __('Communications') }}</span>
+                                <span class="pc-arrow"><i data-feather="chevron-right"></i></span>
+                            </a>
+                            <ul class="pc-submenu" style="display: {{ $isCommsOpen ? 'block' : 'none' }}">
+                                @if (Gate::check('manage whatsapp'))
+                                    <li class="pc-item {{ request()->is('app/communication/whatsapp/settings*') ? 'active' : '' }}">
+                                        <a class="pc-link" href="{{ route('communication.whatsapp.settings') }}"><span class="pc-micon"><i class="ti ti-brand-whatsapp"></i></span>{{ __('WhatsApp API') }}</a>
+                                    </li>
+                                    <li class="pc-item {{ request()->is('app/communication/whatsapp/templates*') ? 'active' : '' }}">
+                                        <a class="pc-link" href="{{ route('communication.whatsapp.templates') }}"><span class="pc-micon"><i class="ti ti-file-text"></i></span>{{ __('WhatsApp Templates') }}</a>
+                                    </li>
+                                @endif
+                                @if (Gate::check('manage email templates'))
+                                    <li class="pc-item {{ request()->is('app/communication/email/templates*') ? 'active' : '' }}">
+                                        <a class="pc-link" href="{{ route('communication.email.templates') }}"><span class="pc-micon"><i class="ti ti-mail"></i></span>{{ __('Email Templates') }}</a>
+                                    </li>
+                                @endif
+                                @if (Gate::check('manage communication'))
+                                    <li class="pc-item {{ request()->is('app/communication/logs*') ? 'active' : '' }}">
+                                        <a class="pc-link" href="{{ route('communication.logs') }}"><span class="pc-micon"><i class="ti ti-history"></i></span>{{ __('Delivery Logs') }}</a>
+                                    </li>
+                                @endif
+                                @if (Gate::check('manage note'))
+                                    <li class="pc-item {{ $routeName === 'note.index' ? 'active' : '' }}">
+                                        <a class="pc-link" href="{{ route('note.index') }}"><span class="pc-micon"><i class="ti ti-notes"></i></span>{{ __('Notice Board') }}</a>
+                                    </li>
+                                @endif
+                            </ul>
+                        </li>
+                    @endif
+                @endif
+
+                {{-- ============ 6. GYM SETUP ============ --}}
+                @if (\Auth::user()->type === 'owner' ||
+                        Gate::check('manage user') ||
+                        Gate::check('manage role') ||
+                        Gate::check('manage category') ||
+                        Gate::check('manage event type') ||
+                        Gate::check('manage notification') ||
+                        Gate::check('manage FAQ') ||
+                        Gate::check('manage Page') ||
+                        Gate::check('manage account settings') ||
+                        Gate::check('manage general settings') ||
+                        Gate::check('manage company settings'))
+                    <li class="pc-item pc-caption">
+                        <label>{{ __('Gym Setup') }}</label>
+                    </li>
+
+                    @if (\Auth::user()->type !== 'super admin' && (\Auth::user()->type === 'owner' || Gate::check('manage user') || Gate::check('manage role') || Gate::check('manage logged history')))
+                        @php $isTeamOpen = in_array($routeName, $teamRoutes) || str_starts_with($routeName, 'outlets.'); @endphp
+                        <li class="pc-item pc-hasmenu {{ $isTeamOpen ? 'pc-trigger active' : '' }}">
+                            <a href="#!" class="pc-link">
+                                <span class="pc-micon"><i class="ti ti-building"></i></span>
+                                <span class="pc-mtext">{{ __('Team & Branches') }}</span>
+                                <span class="pc-arrow"><i data-feather="chevron-right"></i></span>
+                            </a>
+                            <ul class="pc-submenu" style="display: {{ $isTeamOpen ? 'block' : 'none' }}">
+                                @if (\Auth::user()->type === 'owner')
+                                    <li class="pc-item {{ str_starts_with($routeName, 'outlets.') ? 'active' : '' }}">
+                                        <a class="pc-link" href="{{ route('outlets.index') }}"><span class="pc-micon"><i class="ti ti-map-pin"></i></span>{{ __('Outlets & Branches') }}</a>
+                                    </li>
+                                @endif
                                 @if (Gate::check('manage user'))
-                                    <li class="pc-item {{ in_array($routeName, ['users.index']) ? 'active' : '' }}">
-                                        <a class="pc-link" href="{{ route('users.index') }}"><span class="pc-micon"><i class="ti ti-user"></i></span>{{ __('Team Members') }}</a>
+                                    <li class="pc-item {{ $routeName === 'users.index' ? 'active' : '' }}">
+                                        <a class="pc-link" href="{{ route('users.index') }}"><span class="pc-micon"><i class="ti ti-user"></i></span>{{ __('Staff Members') }}</a>
                                     </li>
                                 @endif
                                 @if (Gate::check('manage role'))
@@ -71,395 +391,93 @@
                                         <a class="pc-link" href="{{ route('role.index') }}"><span class="pc-micon"><i class="ti ti-key"></i></span>{{ __('Roles & Permissions') }}</a>
                                     </li>
                                 @endif
-                                @if ($pricing_feature_settings == 'off' || $subscription->enabled_logged_history == 1)
-                                    @if (Gate::check('manage logged history'))
-                                        <li class="pc-item {{ in_array($routeName, ['logged.history']) ? 'active' : '' }}">
-                                            <a class="pc-link" href="{{ route('logged.history') }}"><span class="pc-micon"><i class="ti ti-history"></i></span>{{ __('Activity Log') }}</a>
-                                        </li>
-                                    @endif
-                                @endif
-                            </ul>
-                        </li>
-                    @endif
-                @endif
-
-                {{-- ============ MEMBERS ============ --}}
-                @if (Gate::check('manage trainee') ||
-                        Gate::check('manage trainer') ||
-                        Gate::check('manage membership') ||
-                        Gate::check('manage attendance') ||
-                        Gate::check('manage today attendance') ||
-                        Gate::check('manage locker') ||
-                        Gate::check('manage contact'))
-                    <li class="pc-item pc-caption">
-                        <label>{{ __('Members') }}</label>
-                        <i class="ti ti-user"></i>
-                    </li>
-
-                    @if (Gate::check('manage trainee'))
-                        <li class="pc-item {{ in_array($routeName, ['trainees.index', 'trainees.show']) ? 'active' : '' }}">
-                            <a href="{{ route('trainees.index') }}" class="pc-link">
-                                <span class="pc-micon"><i class="ti ti-user"></i></span>
-                                <span class="pc-mtext">{{ __('Members') }}</span>
-                            </a>
-                        </li>
-                    @endif
-
-                    @if (Gate::check('manage trainer'))
-                        <li class="pc-item {{ in_array($routeName, ['trainers.index', 'trainers.show']) ? 'active' : '' }}">
-                            <a href="{{ route('trainers.index') }}" class="pc-link">
-                                <span class="pc-micon"><i class="ti ti-user-star"></i></span>
-                                <span class="pc-mtext">{{ __('Coaches') }}</span>
-                            </a>
-                        </li>
-                    @endif
-
-                    @if (Gate::check('manage membership'))
-                        <li class="pc-item {{ in_array($routeName, ['membership.index', 'membership.show']) ? 'active' : '' }}">
-                            <a href="{{ route('membership.index') }}" class="pc-link">
-                                <span class="pc-micon"><i class="ti ti-id-badge"></i></span>
-                                <span class="pc-mtext">{{ __('Membership Plans') }}</span>
-                            </a>
-                        </li>
-                    @endif
-
-                    @if (Gate::check('manage attendance') || Gate::check('manage today attendance'))
-                        <li
-                            class="pc-item pc-hasmenu {{ in_array($routeName, ['attendances.index', 'today.attendance', 'bulk.attendance', 'qr.attendance.index', 'qr.attendance.scan']) ? 'pc-trigger active' : '' }}">
-                            <a href="#!" class="pc-link">
-                                <span class="pc-micon"><i class="ti ti-door-enter"></i></span>
-                                <span class="pc-mtext">{{ __('Check-ins') }}</span>
-                                <span class="pc-arrow"><i data-feather="chevron-right"></i></span>
-                            </a>
-                            <ul class="pc-submenu"
-                                style="display: {{ in_array($routeName, ['attendances.index', 'today.attendance', 'bulk.attendance', 'qr.attendance.index', 'qr.attendance.scan']) ? 'block' : 'none' }}">
-                                @if (Gate::check('manage attendance'))
-                                    <li class="pc-item {{ in_array($routeName, ['attendances.index']) ? 'active' : '' }}">
-                                        <a class="pc-link" href="{{ route('attendances.index') }}"><span class="pc-micon"><i class="ti ti-circle-check"></i></span>{{ __('All Check-ins') }}</a>
-                                    </li>
-                                @endif
-                                @if (Gate::check('create attendance'))
-                                    <li class="pc-item {{ in_array($routeName, ['qr.attendance.scan']) ? 'active' : '' }}">
-                                        <a class="pc-link" href="{{ route('qr.attendance.scan') }}"><span class="pc-micon"><i class="ti ti-scan"></i></span>{{ __('Scan QR') }}</a>
-                                    </li>
-                                @endif
-                                @if (Gate::check('manage attendance'))
-                                    <li class="pc-item {{ in_array($routeName, ['qr.attendance.index']) ? 'active' : '' }}">
-                                        <a class="pc-link" href="{{ route('qr.attendance.index') }}"><span class="pc-micon"><i class="ti ti-qrcode"></i></span>{{ __('QR Generator') }}</a>
-                                    </li>
-                                @endif
-                                @if (Gate::check('create bulk attendance'))
-                                    <li class="pc-item {{ in_array($routeName, ['bulk.attendance']) ? 'active' : '' }}">
-                                        <a class="pc-link" href="{{ route('bulk.attendance') }}"><span class="pc-micon"><i class="ti ti-list-check"></i></span>{{ __('Bulk Check-in') }}</a>
-                                    </li>
-                                @endif
-                                @if (Gate::check('manage today attendance'))
-                                    <li class="pc-item {{ in_array($routeName, ['today.attendance']) ? 'active' : '' }}">
-                                        <a class="pc-link" href="{{ route('today.attendance') }}"><span class="pc-micon"><i class="ti ti-calendar-check"></i></span>{{ __('Today') }}</a>
+                                @if (($pricing_feature_settings == 'off' || ($subscription && $subscription->enabled_logged_history == 1)) && Gate::check('manage logged history'))
+                                    <li class="pc-item {{ $routeName === 'logged.history' ? 'active' : '' }}">
+                                        <a class="pc-link" href="{{ route('logged.history') }}"><span class="pc-micon"><i class="ti ti-history"></i></span>{{ __('Activity Log') }}</a>
                                     </li>
                                 @endif
                             </ul>
                         </li>
                     @endif
 
-                    @if (Gate::check('manage locker'))
-                        <li class="pc-item {{ in_array($routeName, ['locker.index']) ? 'active' : '' }}">
-                            <a href="{{ route('locker.index') }}" class="pc-link">
-                                <span class="pc-micon"><i class="ti ti-shield-lock"></i></span>
-                                <span class="pc-mtext">{{ __('Lockers') }}</span>
-                            </a>
-                        </li>
-                    @endif
-
-                    @if (Gate::check('manage contact'))
-                        <li class="pc-item {{ in_array($routeName, ['contact.index']) ? 'active' : '' }}">
-                            <a href="{{ route('contact.index') }}" class="pc-link">
-                                <span class="pc-micon"><i class="ti ti-address-book"></i></span>
-                                <span class="pc-mtext">{{ __('Contacts') }}</span>
-                            </a>
-                        </li>
-                    @endif
-                @endif
-
-                {{-- ============ TRAINING ============ --}}
-                @if (Gate::check('manage class') ||
-                        Gate::check('manage workout') ||
-                        Gate::check('manage today workout') ||
-                        Gate::check('manage health update') ||
-                        Gate::check('manage nutrition schedule') ||
-                        Gate::check('manage event') ||
-                        Gate::check('manage workout activity'))
-                    <li class="pc-item pc-caption">
-                        <label>{{ __('Training') }}</label>
-                        <i class="ti ti-run"></i>
-                    </li>
-
-                    @if (Gate::check('manage class'))
-                        <li class="pc-item {{ in_array($routeName, ['classes.index', 'classes.show']) ? 'active' : '' }}">
-                            <a href="{{ route('classes.index') }}" class="pc-link">
-                                <span class="pc-micon"><i class="ti ti-calendar"></i></span>
-                                <span class="pc-mtext">{{ __('Classes') }}</span>
-                            </a>
-                        </li>
-                    @endif
-
-                    @if (Gate::check('manage workout') || Gate::check('manage today workout'))
-                        <li class="pc-item pc-hasmenu {{ in_array($routeName, ['workouts.index', 'today.workout']) ? 'active' : '' }}">
+                    @if (Gate::check('manage account settings') || Gate::check('manage general settings') || Gate::check('manage company settings') || Gate::check('manage category') || Gate::check('manage event type') || Gate::check('manage notification') || Gate::check('manage FAQ') || Gate::check('manage Page') || (\Auth::user()->type === 'owner' && Gate::check('buy pricing packages')))
+                        @php $isSettingsOpen = in_array($routeName, $settingsRoutes) || str_starts_with($routeName, 'subscriptions.'); @endphp
+                        <li class="pc-item pc-hasmenu {{ $isSettingsOpen ? 'pc-trigger active' : '' }}">
                             <a href="#!" class="pc-link">
-                                <span class="pc-micon"><i class="ti ti-barbell"></i></span>
-                                <span class="pc-mtext">{{ __('Programs') }}</span>
+                                <span class="pc-micon"><i class="ti ti-settings"></i></span>
+                                <span class="pc-mtext">{{ __('Settings') }}</span>
                                 <span class="pc-arrow"><i data-feather="chevron-right"></i></span>
                             </a>
-                            <ul class="pc-submenu"
-                                style="display: {{ in_array($routeName, ['workouts.index', 'today.workout']) ? 'block' : 'none' }}">
-                                @if (Gate::check('manage workout'))
-                                    <li class="pc-item {{ in_array($routeName, ['workouts.index']) ? 'active' : '' }}">
-                                        <a class="pc-link" href="{{ route('workouts.index') }}"><span class="pc-micon"><i class="ti ti-player-play"></i></span>{{ __('All Programs') }}</a>
+                            <ul class="pc-submenu" style="display: {{ $isSettingsOpen ? 'block' : 'none' }}">
+                                @if (Gate::check('manage account settings') || Gate::check('manage general settings') || Gate::check('manage company settings'))
+                                    <li class="pc-item {{ $routeName === 'setting.index' ? 'active' : '' }}">
+                                        <a class="pc-link" href="{{ route('setting.index') }}"><span class="pc-micon"><i class="ti ti-adjustments"></i></span>{{ __('Organisation Settings') }}</a>
                                     </li>
                                 @endif
-                                @if (Gate::check('manage today workout'))
-                                    <li class="pc-item {{ in_array($routeName, ['today.workout']) ? 'active' : '' }}">
-                                        <a class="pc-link" href="{{ route('today.workout') }}"><span class="pc-micon"><i class="ti ti-calendar-today"></i></span>{{ __('Today') }}</a>
+                                @if (Gate::check('manage category'))
+                                    <li class="pc-item {{ $routeName === 'category.index' ? 'active' : '' }}">
+                                        <a class="pc-link" href="{{ route('category.index') }}"><span class="pc-micon"><i class="ti ti-tag"></i></span>{{ __('Categories') }}</a>
                                     </li>
                                 @endif
-                            </ul>
-                        </li>
-                    @endif
-
-                    @if (Gate::check('manage workout activity'))
-                        <li class="pc-item {{ in_array($routeName, ['activity.index']) ? 'active' : '' }}">
-                            <a href="{{ route('activity.index') }}" class="pc-link">
-                                <span class="pc-micon"><i class="ti ti-list-details"></i></span>
-                                <span class="pc-mtext">{{ __('Exercises') }}</span>
-                            </a>
-                        </li>
-                    @endif
-
-                    @if (Gate::check('manage health update'))
-                        <li class="pc-item {{ in_array($routeName, ['health-update.index']) ? 'active' : '' }}">
-                            <a href="{{ route('health-update.index') }}" class="pc-link">
-                                <span class="pc-micon"><i class="ti ti-heart-rate-monitor"></i></span>
-                                <span class="pc-mtext">{{ __('Health & Metrics') }}</span>
-                            </a>
-                        </li>
-                    @endif
-
-                    @if (Gate::check('manage nutrition schedule'))
-                        <li class="pc-item {{ in_array($routeName, ['nutrition-schedule.index']) ? 'active' : '' }}">
-                            <a href="{{ route('nutrition-schedule.index') }}" class="pc-link">
-                                <span class="pc-micon"><i class="ti ti-apple"></i></span>
-                                <span class="pc-mtext">{{ __('Nutrition') }}</span>
-                            </a>
-                        </li>
-                    @endif
-
-                    @if (Gate::check('manage event'))
-                        <li class="pc-item {{ in_array($routeName, ['event.index']) ? 'active' : '' }}">
-                            <a href="{{ route('event.index') }}" class="pc-link">
-                                <span class="pc-micon"><i class="ti ti-calendar-event"></i></span>
-                                <span class="pc-mtext">{{ __('Events') }}</span>
-                            </a>
-                        </li>
-                    @endif
-                @endif
-
-                {{-- ============ REVENUE ============ --}}
-                @if (Gate::check('manage invoice') ||
-                        Gate::check('manage expense') ||
-                        Gate::check('manage finance type') ||
-                        Gate::check('manage product'))
-                    <li class="pc-item pc-caption">
-                        <label>{{ __('Revenue') }}</label>
-                        <i class="ti ti-currency-dollar"></i>
-                    </li>
-
-                    @if (Gate::check('manage invoice') || Gate::check('manage expense'))
-                        <li
-                            class="pc-item pc-hasmenu {{ in_array($routeName, ['invoices.index', 'invoices.edit', 'invoices.create', 'invoices.show', 'expense.index']) ? ' pc-trigger active' : '' }}">
-                            <a href="#!" class="pc-link">
-                                <span class="pc-micon"><i class="ti ti-receipt"></i></span>
-                                <span class="pc-mtext">{{ __('Billing') }}</span>
-                                <span class="pc-arrow"><i data-feather="chevron-right"></i></span>
-                            </a>
-                            <ul class="pc-submenu"
-                                style="display: {{ in_array($routeName, ['invoices.index', 'invoices.edit', 'invoices.create', 'invoices.show', 'expense.index']) ? 'block' : 'none' }}">
-                                @if (Gate::check('manage invoice'))
-                                    <li class="pc-item {{ in_array($routeName, ['invoices.index', 'invoices.create', 'invoices.show', 'invoices.edit']) ? 'active' : '' }}">
-                                        <a class="pc-link" href="{{ route('invoices.index') }}"><span class="pc-micon"><i class="ti ti-file-invoice"></i></span>{{ __('Invoices') }}</a>
+                                @if (Gate::check('manage event type'))
+                                    <li class="pc-item {{ $routeName === 'event-type.index' ? 'active' : '' }}">
+                                        <a class="pc-link" href="{{ route('event-type.index') }}"><span class="pc-micon"><i class="ti ti-list"></i></span>{{ __('Event Types') }}</a>
                                     </li>
                                 @endif
-                                @if (Gate::check('manage expense'))
-                                    <li class="pc-item {{ in_array($routeName, ['expense.index']) ? 'active' : '' }}">
-                                        <a class="pc-link" href="{{ route('expense.index') }}"><span class="pc-micon"><i class="ti ti-receipt"></i></span>{{ __('Expenses') }}</a>
+                                @if (Gate::check('manage notification'))
+                                    <li class="pc-item {{ $routeName === 'notification.index' ? 'active' : '' }}">
+                                        <a class="pc-link" href="{{ route('notification.index') }}"><span class="pc-micon"><i class="ti ti-bell"></i></span>{{ __('System Notifications') }}</a>
                                     </li>
                                 @endif
-                            </ul>
-                        </li>
-                    @endif
-
-                    @if (Gate::check('manage finance type'))
-                        <li class="pc-item {{ in_array($routeName, ['types.index']) ? 'active' : '' }}">
-                            <a href="{{ route('types.index') }}" class="pc-link">
-                                <span class="pc-micon"><i class="ti ti-tag"></i></span>
-                                <span class="pc-mtext">{{ __('Categories') }}</span>
-                            </a>
-                        </li>
-                    @endif
-
-                    @if (Gate::check('manage product'))
-                        <li class="pc-item pc-hasmenu {{ in_array($routeName, ['product.index', 'product-booking.index']) ? ' pc-trigger active' : '' }}">
-                            <a href="#!" class="pc-link">
-                                <span class="pc-micon"><i class="ti ti-shopping-bag"></i></span>
-                                <span class="pc-mtext">{{ __('Shop') }}</span>
-                                <span class="pc-arrow"><i data-feather="chevron-right"></i></span>
-                            </a>
-                            <ul class="pc-submenu"
-                                style="display: {{ in_array($routeName, ['product.index', 'product-booking.index']) ? 'block' : 'none' }}">
-                                @if (Gate::check('manage product'))
-                                    <li class="pc-item {{ in_array($routeName, ['product.index']) ? 'active' : '' }}">
-                                        <a class="pc-link" href="{{ route('product.index') }}"><span class="pc-micon"><i class="ti ti-package"></i></span>{{ __('Products') }}</a>
+                                @if (\Auth::user()->type === 'owner' && Gate::check('buy pricing packages'))
+                                    <li class="pc-item {{ str_starts_with($routeName, 'subscriptions.') ? 'active' : '' }}">
+                                        <a class="pc-link" href="{{ route('subscriptions.index') }}"><span class="pc-micon"><i class="ti ti-crown"></i></span>{{ __('Subscription Plan') }}</a>
                                     </li>
                                 @endif
-                                <li class="pc-item {{ in_array($routeName, ['product-booking.index']) ? 'active' : '' }}">
-                                    <a class="pc-link" href="{{ route('product-booking.index') }}"><span class="pc-micon"><i class="ti ti-shopping-cart"></i></span>{{ __('Orders') }}</a>
-                                </li>
-                            </ul>
-                        </li>
-                    @endif
-
-                @endif
-
-                {{-- ============ COMMUNICATION / AUTOMATION ============ --}}
-                @if (Gate::check('manage automation') || Gate::check('manage whatsapp') || Gate::check('manage email templates') || Gate::check('manage communication'))
-                    <li class="pc-item pc-caption"><label>{{ __('Automation') }}</label><i class="ti ti-bolt"></i></li>
-                    @if (Gate::check('manage automation'))
-                        <li class="pc-item {{ request()->is('app/automation*') ? 'active' : '' }}"><a href="{{ route('automation.index') }}" class="pc-link"><span class="pc-micon"><i class="ti ti-bolt"></i></span><span class="pc-mtext">{{ __('Automation Centre') }}</span></a></li>
-                    @endif
-                    @if (Gate::check('manage whatsapp'))
-                        <li class="pc-item pc-hasmenu {{ request()->is('app/communication/whatsapp*') ? 'pc-trigger active' : '' }}"><a href="#!" class="pc-link"><span class="pc-micon"><i class="ti ti-brand-whatsapp"></i></span><span class="pc-mtext">{{ __('WhatsApp') }}</span><span class="pc-arrow"><i data-feather="chevron-right"></i></span></a><ul class="pc-submenu"><li class="pc-item"><a class="pc-link" href="{{ route('communication.whatsapp.settings') }}"><span class="pc-micon"><i class="ti ti-settings"></i></span>{{ __('Cloud API') }}</a></li><li class="pc-item"><a class="pc-link" href="{{ route('communication.whatsapp.templates') }}"><span class="pc-micon"><i class="ti ti-template"></i></span>{{ __('Template Library') }}</a></li></ul></li>
-                    @endif
-                    @if (Gate::check('manage email templates'))
-                        <li class="pc-item {{ request()->is('app/communication/email/templates*') ? 'active' : '' }}"><a href="{{ route('communication.email.templates') }}" class="pc-link"><span class="pc-micon"><i class="ti ti-mail"></i></span><span class="pc-mtext">{{ __('Email Templates') }}</span></a></li>
-                    @endif
-                    @if (Gate::check('manage communication'))
-                        <li class="pc-item {{ request()->is('app/communication/logs*') ? 'active' : '' }}"><a href="{{ route('communication.logs') }}" class="pc-link"><span class="pc-micon"><i class="ti ti-history"></i></span><span class="pc-mtext">{{ __('Communication Logs') }}</span></a></li>
-                    @endif
-                @endif
-
-                {{-- ============ WORKSPACE ============ --}}
-                @if (Gate::check('manage category') ||
-                        Gate::check('manage event type') ||
-                        Gate::check('manage notification') ||
-                        Gate::check('manage note') ||
-                        Gate::check('manage FAQ') ||
-                        Gate::check('manage Page') ||
-                        Gate::check('manage account settings') ||
-                        Gate::check('manage password settings') ||
-                        Gate::check('manage general settings') ||
-                        Gate::check('manage email settings') ||
-                        Gate::check('manage payment settings') ||
-                        Gate::check('manage company settings') ||
-                        Gate::check('manage seo settings') ||
-                        Gate::check('manage google recaptcha settings'))
-                    <li class="pc-item pc-caption">
-                        <label>{{ __('Workspace') }}</label>
-                        <i class="ti ti-settings"></i>
-                    </li>
-
-                    @if (Gate::check('manage note'))
-                        <li class="pc-item {{ in_array($routeName, ['note.index']) ? 'active' : '' }}">
-                            <a href="{{ route('note.index') }}" class="pc-link">
-                                <span class="pc-micon"><i class="ti ti-bulletin"></i></span>
-                                <span class="pc-mtext">{{ __('Announcements') }}</span>
-                            </a>
-                        </li>
-                    @endif
-
-                    @if (Gate::check('manage category'))
-                        <li class="pc-item {{ in_array($routeName, ['category.index']) ? 'active' : '' }}">
-                            <a href="{{ route('category.index') }}" class="pc-link">
-                                <span class="pc-micon"><i class="ti ti-tags"></i></span>
-                                <span class="pc-mtext">{{ __('Tags') }}</span>
-                            </a>
-                        </li>
-                    @endif
-
-                    @if (Gate::check('manage event type'))
-                        <li class="pc-item {{ in_array($routeName, ['event-type.index']) ? 'active' : '' }}">
-                            <a href="{{ route('event-type.index') }}" class="pc-link">
-                                <span class="pc-micon"><i class="ti ti-category"></i></span>
-                                <span class="pc-mtext">{{ __('Event Types') }}</span>
-                            </a>
-                        </li>
-                    @endif
-
-                    @if (Gate::check('manage notification'))
-                        <li class="pc-item {{ in_array($routeName, ['notification.index']) ? 'active' : '' }}">
-                            <a href="{{ route('notification.index') }}" class="pc-link">
-                                <span class="pc-micon"><i class="ti ti-mail"></i></span>
-                                <span class="pc-mtext">{{ __('Emails') }}</span>
-                            </a>
-                        </li>
-                    @endif
-
-                    {{-- CMS --}}
-                    @if (Gate::check('manage FAQ') || Gate::check('manage Page'))
-                        <li class="pc-item pc-hasmenu {{ in_array($routeName, ['homepage.index', 'FAQ.index', 'pages.index', 'footerSetting']) ? 'active' : '' }}">
-                            <a href="#!" class="pc-link">
-                                <span class="pc-micon"><i class="ti ti-layout-rows"></i></span>
-                                <span class="pc-mtext">{{ __('Site Content') }}</span>
-                                <span class="pc-arrow"><i data-feather="chevron-right"></i></span>
-                            </a>
-                            <ul class="pc-submenu"
-                                style="display: {{ in_array($routeName, ['homepage.index', 'FAQ.index', 'pages.index', 'footerSetting']) ? 'block' : 'none' }}">
                                 @if (Gate::check('manage home page'))
-                                    <li class="pc-item {{ in_array($routeName, ['homepage.index']) ? 'active' : '' }}">
-                                        <a href="{{ route('homepage.index') }}" class="pc-link"><span class="pc-micon"><i class="ti ti-home"></i></span>{{ __('Landing') }}</a>
+                                    <li class="pc-item {{ $routeName === 'homepage.index' ? 'active' : '' }}">
+                                        <a class="pc-link" href="{{ route('homepage.index') }}"><span class="pc-micon"><i class="ti ti-home"></i></span>{{ __('Landing Page') }}</a>
                                     </li>
                                 @endif
                                 @if (Gate::check('manage Page'))
-                                    <li class="pc-item {{ in_array($routeName, ['pages.index']) ? 'active' : '' }}">
-                                        <a href="{{ route('pages.index') }}" class="pc-link"><span class="pc-micon"><i class="ti ti-file-text"></i></span>{{ __('Pages') }}</a>
+                                    <li class="pc-item {{ $routeName === 'pages.index' ? 'active' : '' }}">
+                                        <a class="pc-link" href="{{ route('pages.index') }}"><span class="pc-micon"><i class="ti ti-file-text"></i></span>{{ __('Custom Pages') }}</a>
                                     </li>
                                 @endif
                                 @if (Gate::check('manage FAQ'))
-                                    <li class="pc-item {{ in_array($routeName, ['FAQ.index']) ? 'active' : '' }}">
-                                        <a href="{{ route('FAQ.index') }}" class="pc-link"><span class="pc-micon"><i class="ti ti-help-circle"></i></span>{{ __('FAQ') }}</a>
+                                    <li class="pc-item {{ $routeName === 'FAQ.index' ? 'active' : '' }}">
+                                        <a class="pc-link" href="{{ route('FAQ.index') }}"><span class="pc-micon"><i class="ti ti-help"></i></span>{{ __('FAQ') }}</a>
                                     </li>
                                 @endif
                                 @if (Gate::check('manage footer'))
-                                    <li class="pc-item {{ in_array($routeName, ['footerSetting']) ? 'active' : '' }}">
-                                        <a href="{{ route('footerSetting') }}" class="pc-link"><span class="pc-micon"><i class="ti ti-layout-navbar"></i></span>{{ __('Footer') }}</a>
+                                    <li class="pc-item {{ $routeName === 'footerSetting' ? 'active' : '' }}">
+                                        <a class="pc-link" href="{{ route('footerSetting') }}"><span class="pc-micon"><i class="ti ti-layout"></i></span>{{ __('Footer') }}</a>
                                     </li>
                                 @endif
                                 @if (Gate::check('manage auth page'))
-                                    <li class="pc-item {{ in_array($routeName, ['authPage.index']) ? 'active' : '' }}">
-                                        <a href="{{ route('authPage.index') }}" class="pc-link"><span class="pc-micon"><i class="ti ti-lock"></i></span>{{ __('Auth Pages') }}</a>
+                                    <li class="pc-item {{ $routeName === 'authPage.index' ? 'active' : '' }}">
+                                        <a class="pc-link" href="{{ route('authPage.index') }}"><span class="pc-micon"><i class="ti ti-lock"></i></span>{{ __('Auth Pages') }}</a>
                                     </li>
                                 @endif
                             </ul>
-                        </li>
-                    @endif
-
-                    @if (Gate::check('manage account settings') ||
-                            Gate::check('manage password settings') ||
-                            Gate::check('manage general settings') ||
-                            Gate::check('manage email settings') ||
-                            Gate::check('manage payment settings') ||
-                            Gate::check('manage company settings') ||
-                            Gate::check('manage seo settings') ||
-                            Gate::check('manage google recaptcha settings'))
-                        <li class="pc-item {{ in_array($routeName, ['setting.index']) ? 'active' : '' }}">
-                            <a href="{{ route('setting.index') }}" class="pc-link">
-                                <span class="pc-micon"><i class="ti ti-adjustments"></i></span>
-                                <span class="pc-mtext">{{ __('Settings') }}</span>
-                            </a>
                         </li>
                     @endif
                 @endif
             </ul>
-            <div class="w-100 text-center">
-                <div class="badge theme-version badge rounded-pill bg-light text-dark f-12"></div>
+        </div>
+        <div class="gm-sidebar-footer">
+            <div class="gm-sidebar-user">
+                <img src="{{ !empty(\Auth::user()->profile) ? asset(Storage::url('upload/profile/' . \Auth::user()->profile)) : asset(Storage::url('upload/profile/avatar.png')) }}"
+                    alt="{{ \Auth::user()->name }}" class="gm-sidebar-user__avatar">
+                <div class="gm-sidebar-user__meta">
+                    <div class="gm-sidebar-user__name text-truncate">{{ \Auth::user()->name }}</div>
+                    <div class="gm-sidebar-user__role text-capitalize text-truncate">{{ \Auth::user()->type }}</div>
+                </div>
+                <a href="{{ route('logout') }}" class="gm-sidebar-user__logout"
+                    title="{{ __('Logout') }}" aria-label="{{ __('Logout') }}"
+                    onclick="event.preventDefault(); document.getElementById('frm-logout').submit();">
+                    <i class="ti ti-logout"></i>
+                </a>
             </div>
         </div>
     </div>

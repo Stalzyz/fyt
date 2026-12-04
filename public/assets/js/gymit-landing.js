@@ -132,10 +132,74 @@
     });
 
     if (demoForm && demoSuccess) {
-        demoForm.addEventListener('submit', function (e) {
+        demoForm.addEventListener('submit', async function (e) {
             e.preventDefault();
-            demoForm.style.display = 'none';
-            demoSuccess.classList.add('is-visible');
+
+            const submitBtn = document.getElementById('gmDemoSubmitBtn');
+            const errBox = document.getElementById('gmDemoError');
+            const name = (document.getElementById('gmDemoName')?.value || '').trim();
+            const company = (document.getElementById('gmDemoGym')?.value || '').trim();
+            const phone = (document.getElementById('gmDemoPhone')?.value || '').trim();
+            const email = (document.getElementById('gmDemoEmail')?.value || '').trim();
+            const outlets = (document.getElementById('gmDemoOutlets')?.value || '1').trim();
+            const extraNotes = (document.getElementById('gmDemoNotes')?.value || '').trim();
+
+            if (!name || !company || !phone || !email) {
+                if (errBox) {
+                    errBox.textContent = 'Please complete all required fields (Name, Gym Name, Phone, Email).';
+                    errBox.style.display = 'block';
+                }
+                return;
+            }
+
+            const endpoint = demoForm.getAttribute('data-grekam-api') || 'https://garage.grekam.in/api/public/demo-lead';
+            const tenantId = demoForm.getAttribute('data-tenant-id') || 'ws_default_admin';
+            const workspaceId = demoForm.getAttribute('data-workspace-id') || 'cmuwlv81q0001l5cnzek4kzme';
+
+            const formattedNotes = 'GYMIT OS Demo Lead | Outlets: ' + outlets + (extraNotes ? ' | Notes: ' + extraNotes : '');
+
+            if (errBox) errBox.style.display = 'none';
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Submitting...';
+            }
+
+            try {
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: name,
+                        company: company,
+                        phone: phone,
+                        email: email,
+                        partnerCode: workspaceId,
+                        workspaceId: workspaceId,
+                        tenantId: tenantId,
+                        roleInterest: 'CRM_CLIENT',
+                        notes: formattedNotes,
+                    }),
+                });
+
+                const data = await res.json().catch(function () { return {}; });
+                if (!res.ok || data.success === false) {
+                    throw new Error(data.error || data.message || 'Unable to submit your request right now.');
+                }
+
+                demoForm.reset();
+                demoForm.style.display = 'none';
+                demoSuccess.classList.add('is-visible');
+            } catch (err) {
+                if (errBox) {
+                    errBox.textContent = err.message || 'Could not reach the server. Please try again or contact us on WhatsApp.';
+                    errBox.style.display = 'block';
+                }
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Request Free Demo';
+                }
+            }
         });
     }
 

@@ -1,6 +1,10 @@
 @extends('layouts.app')
+@php
+    $lifecycle = $traineeDetail ? $traineeDetail->lifecycleState() : ['key' => 'registered', 'label' => __('Registered (No Plan)'), 'badge' => 'info'];
+    $hasPlan = !empty($traineeDetail) && !empty($traineeDetail->membership);
+@endphp
 @section('page-title')
-    {{ traineePrefix() . $traineeDetail->id }} {{ __('Details') }}
+    {{ $trainee->name }} — {{ traineePrefix() . ($traineeDetail->trainee_id ?? $trainee->id) }}
 @endsection
 @section('breadcrumb')
     <ul class="breadcrumb mb-0">
@@ -8,302 +12,243 @@
             <a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a>
         </li>
         <li class="breadcrumb-item">
-            <a href="{{ route('trainees.index') }}">{{ __('Member') }}</a>
+            <a href="{{ route('trainees.index') }}">{{ __('Members') }}</a>
         </li>
         <li class="breadcrumb-item active">
-            <a href="#">
-                {{ traineePrefix() . $traineeDetail->id }} {{ __('Details') }}
-            </a>
+            <a href="#">{{ $trainee->name }}</a>
         </li>
     </ul>
 @endsection
-@section('card-action-btn')
-@endsection
+
 @section('content')
-    <div class="row">
-        <div class="col-md-12 col-lg-12">
-            <div class="card">
-
-                <div class="card-body">
-                    <div class="tab-content">
-                        <div class="tab-pane show active" id="profile-1" role="tabpanel" aria-labelledby="profile-tab-1">
-                            <div class="row">
-                                <div class="col-lg-6 col-xxl-4">
-                                    <div class="card border">
-                                        <div class="card-header">
-                                            <div class="d-flex align-items-center">
-                                                <div class="flex-shrink-0">
-                                                    <img src="{{ !empty($trainee->profile) ? asset(Storage::url('upload/profile/' . $trainee->profile)) : asset(Storage::url('upload/profile/avatar.png')) }}"
-                                                        alt="" class="mr-2 avatar-sm rounded-circle user-avatar">
-                                                </div>
-                                                <div class="flex-grow-1 mx-3">
-                                                    <h5 class="mb-1">{{ $trainee->name }}</h5>
-                                                    <h6 class="text-muted mb-0">{{ $traineeDetail->qualification }}</h6>
-                                                </div>
-
-                                            </div>
-                                        </div>
-                                        <div class="card-body px-2 pb-0">
-                                            <div class="list-group list-group-flush">
-                                                <div class="list-group-item list-group-item-action">
-                                                    <div class="d-flex align-items-center">
-                                                        <div class="flex-shrink-0">
-                                                            <i class="material-icons-two-tone f-20">email</i>
-                                                        </div>
-                                                        <div class="flex-grow-1 mx-3">
-                                                            <h5 class="m-0">{{ __('Email') }}</h5>
-                                                        </div>
-                                                        <div class="flex-shrink-0">
-                                                            <p>{{ $trainee->email }}</p>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div class="list-group-item list-group-item-action">
-                                                    <div class="d-flex align-items-center">
-                                                        <div class="flex-shrink-0">
-                                                            <i class="material-icons-two-tone f-20">phonelink_ring</i>
-                                                        </div>
-                                                        <div class="flex-grow-1 mx-3">
-                                                            <h5 class="m-0">{{ __('Phone') }}</h5>
-                                                        </div>
-                                                        <div class="flex-shrink-0">
-                                                            <p>{{ $trainee->phone_number }}</p>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div class="list-group-item list-group-item-action">
-                                                    <div class="d-flex align-items-center">
-                                                        <div class="flex-shrink-0">
-                                                            <i class="material-icons-two-tone f-20">accessibility</i>
-                                                        </div>
-                                                        <div class="flex-grow-1 mx-3">
-                                                            <h5 class="m-0">{{ __('Gender') }}</h5>
-                                                        </div>
-                                                        <div class="flex-shrink-0">
-                                                            <p>{{ $traineeDetail->gender }}</p>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div class="list-group-item list-group-item-action">
-                                                    <div class="d-flex align-items-center">
-                                                        <div class="flex-shrink-0">
-                                                            <i class="material-icons-two-tone f-20">date_range</i>
-                                                        </div>
-                                                        <div class="flex-grow-1 mx-3">
-                                                            <h5 class="m-0">{{ __('Date of Birth') }}</h5>
-                                                        </div>
-                                                        <div class="flex-shrink-0">
-                                                            <p>{{ dateFormat($traineeDetail->dob) }}</p>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div class="list-group-item list-group-item-action">
-                                                    <div class="d-flex align-items-center">
-                                                        <div class="flex-shrink-0">
-                                                            <i class="material-icons-two-tone f-20">data_usage</i>
-                                                        </div>
-                                                        <div class="flex-grow-1 mx-3">
-                                                            <h5 class="m-0">{{ __('Age') }}</h5>
-                                                        </div>
-                                                        <div class="flex-shrink-0">
-                                                            <p>{{ $traineeDetail->age }}</p>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div class="list-group-item list-group-item-action">
-                                                    <div class="d-flex align-items-center">
-                                                        <div class="flex-shrink-0">
-                                                            <i class="material-icons-two-tone f-20">check_circle</i>
-                                                        </div>
-                                                        <div class="flex-grow-1 mx-3">
-                                                            <h5 class="m-0">{{ __('Status') }}</h5>
-                                                        </div>
-                                                        <td>
-                                                            @if (!empty($trainee->traineeDetail) && $trainee->traineeDetail->status == 1)
-                                                                <span
-                                                                    class="badge text-bg-success">{{ App\Models\traineeDetail::$status[$trainee->traineeDetail->status] }}</span>
-                                                            @else
-                                                                <span
-                                                                    class="badge text-bg-danger">{{ App\Models\traineeDetail::$status[$trainee->traineeDetail->status] }}</span>
-                                                            @endif
-                                                        </td>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                    </div>
-                                </div>
-                                <div class="col-lg-6 col-xxl-4">
-                                    <div class="card border">
-                                        <div class="card-header">
-                                            <h5>{{ __('Additional Details') }}</h5>
-                                        </div>
-                                        <div class="card-body">
-
-                                            <div class="table-responsive">
-                                                <table class="table table-borderless">
-                                                    <tbody>
-                                                        <tr>
-                                                            <td><b class="text-header">{{ __('Category') }}</b></td>
-                                                            <td>:</td>
-                                                            <td>{{ !empty($traineeDetail->categorys) ? $trainee->traineeDetail->categorys->title : '-' }}
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><b class="text-header">{{ __('Fitness Goal') }}</b></td>
-                                                            <td>:</td>
-                                                            <td>{{ $traineeDetail->fitness_goal }}</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><b class="text-header">{{ __('Address') }}</b></td>
-                                                            <td>:</td>
-                                                            <td>{{ $traineeDetail->address }}</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><b class="text-header">{{ __('Country') }}</b></td>
-                                                            <td>:</td>
-                                                            <td>{{ $traineeDetail->country }}</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><b class="text-header">{{ __('State') }}</b></td>
-                                                            <td>:</td>
-                                                            <td>{{ $traineeDetail->state }}</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><b class="text-header">{{ __('City') }}</b></td>
-                                                            <td>:</td>
-                                                            <td>{{ $traineeDetail->city }}</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><b class="text-header">{{ __('Zip Code') }}</b></td>
-                                                            <td>:</td>
-                                                            <td>{{ $traineeDetail->zip_code }}</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><b class="text-header">{{ __('Class') }}</b></td>
-                                                            <td>:</td>
-                                                            <td>
-                                                                @foreach ($trainee->classAssign() as $class)
-                                                                    {{ $class }}
-                                                                    <br>
-                                                                @endforeach
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><b class="text-header">{{ __('Document') }}</b></td>
-                                                            <td>:</td>
-                                                            <td>
-                                                                @if (!empty($traineeDetail->document))
-                                                                    <div class="d-flex flex-wrap align-items-center gap-2">
-                                                                        <span
-                                                                            class="text-wrap">{{ $traineeDetail->document }}</span>
-                                                                        <a href="{{ asset('storage/upload/document/' . $traineeDetail->document) }}"
-                                                                            download class="text-decoration-none"
-                                                                            data-bs-toggle="tooltip"
-                                                                            title="{{ __('Download') }}">
-                                                                            <i class="fa fa-download fs-5"></i>
-                                                                        </a>
-                                                                    </div>
-                                                                @else
-                                                                    -
-                                                                @endif
-                                                            </td>
-                                                        </tr>
-                                                    </tbody>
-                                                </table>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-lg-12 col-xxl-4">
-                                    <div class="card border">
-                                        <div class="card-header d-flex justify-content-between align-items-center">
-                                            <h5>{{ __('Membership Details') }}</h5>
-                                            @if (
-                                                !empty($trainee->traineeDetail) &&
-                                                    !empty($trainee->traineeDetail->membership_expiry_date) &&
-                                                    \Carbon\Carbon::parse($trainee->traineeDetail->membership_expiry_date)->isPast())
-                                                <div class="col-auto">
-                                                    <a href="#" class="btn btn-secondary customModal" data-size="lg"
-                                                        data-url="{{ route('membership.renew', [$trainee->id]) }}"
-                                                        data-title="{{ __('Renew Membership') }}">
-                                                        <i class="ti ti-circle-plus align-text-bottom"></i>
-                                                        {{ __('Renew Membership') }}
-                                                    </a>
-                                                </div>
-                                            @endif
-                                        </div>
-                                        <div class="card-body">
-                                            <div class="table-responsive">
-                                                <table class="table table-borderless">
-                                                    <tbody>
-                                                        <tr>
-                                                            <td><b class="text-header">{{ __('Membership') }}</b></td>
-                                                            <td>:</td>
-                                                            <td>{{ !empty($trainee->traineeDetail) ? (!empty($trainee->traineeDetail->membership) ? $trainee->traineeDetail->membership->title : '-') : '-' }}
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><b
-                                                                    class="text-header">{{ __('Membership Start Date') }}</b>
-                                                            </td>
-                                                            <td>:</td>
-                                                            <td>{{ !empty($trainee->traineeDetail) ? (!empty($trainee->traineeDetail->membership_start_date) ? dateFormat($trainee->traineeDetail->membership_start_date) : __('Lifetime')) : '-' }}
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><b
-                                                                    class="text-header">{{ __('Membership Expiry Date') }}</b>
-                                                            </td>
-                                                            <td>:</td>
-                                                            <td>{{ !empty($trainee->traineeDetail) ? (!empty($trainee->traineeDetail->membership_expiry_date) ? dateFormat($trainee->traineeDetail->membership_expiry_date) : __('Lifetime')) : '-' }}
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><b class="text-header">{{ __('Membership Status') }}</b>
-                                                            </td>
-                                                            <td>:</td>
-                                                            <td>
-                                                                @if (!empty($trainee->traineeDetail) && !empty($trainee->traineeDetail->membership_expiry_date))
-                                                                    <span
-                                                                        class="badge {{ \Carbon\Carbon::parse($trainee->traineeDetail->membership_expiry_date)->isPast() ? 'bg-danger' : 'bg-success' }}">
-                                                                        {{ \Carbon\Carbon::parse($trainee->traineeDetail->membership_expiry_date)->isPast() ? __('Expired') : __('Active') }}
-                                                                    </span>
-                                                                @else
-                                                                    <span
-                                                                        class="badge bg-success">{{ __('Active') }}</span>
-                                                                @endif
-                                                            </td>
-                                                        </tr>
-                                                    </tbody>
-                                                </table>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+    {{-- Contextual Member Operations Bar --}}
+    <div class="card mb-3">
+        <div class="card-body py-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <img src="{{ !empty($trainee->profile) ? asset(Storage::url('upload/profile/' . $trainee->profile)) : asset(Storage::url('upload/profile/avatar.png')) }}"
+                    alt="{{ $trainee->name }}" class="avatar-md rounded-circle user-avatar">
+                <div>
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <h4 class="mb-0">{{ $trainee->name }}</h4>
+                        <span class="badge text-bg-{{ $lifecycle['badge'] }}">{{ $lifecycle['label'] }}</span>
                     </div>
+                    <small class="text-muted">
+                        {{ traineePrefix() . ($traineeDetail->trainee_id ?? $trainee->id) }}
+                        @if ($traineeDetail && $traineeDetail->outlet)
+                            • {{ $traineeDetail->outlet->name }}
+                        @endif
+                        @if ($traineeDetail && $traineeDetail->trainers)
+                            • {{ __('Coach:') }} {{ $traineeDetail->trainers->name }}
+                        @endif
+                    </small>
                 </div>
-
             </div>
-
+            <div class="d-flex flex-wrap gap-2">
+                <a href="#" class="btn btn-sm btn-primary customModal"
+                    data-size="md"
+                    data-url="{{ route('membership.renew', $trainee->id) }}"
+                    data-title="{{ $hasPlan ? __('Renew / Change Membership') : __('Assign Membership Plan') }}">
+                    <i class="ti ti-id-badge-2 me-1"></i>
+                    {{ $hasPlan ? __('Change / Renew Plan') : __('Assign Membership Plan') }}
+                </a>
+                @can('manage class')
+                    <a href="{{ route('classes.index') }}" class="btn btn-sm btn-outline-secondary">
+                        <i class="ti ti-calendar-event me-1"></i> {{ __('Book Class') }}
+                    </a>
+                @endcan
+                @can('create workout')
+                    <a href="#" class="btn btn-sm btn-outline-secondary customModal"
+                        data-size="xl"
+                        data-url="{{ route('workouts.create') }}"
+                        data-title="{{ __('Assign Workout Plan') }}">
+                        <i class="ti ti-barbell me-1"></i> {{ __('Assign Workout') }}
+                    </a>
+                @endcan
+                @can('create attendance')
+                    <a href="#" class="btn btn-sm btn-outline-secondary customModal"
+                        data-size="md"
+                        data-url="{{ route('attendances.create') }}"
+                        data-title="{{ __('Record Attendance') }}">
+                        <i class="ti ti-user-check me-1"></i> {{ __('Record Attendance') }}
+                    </a>
+                @endcan
+                @can('create invoice')
+                    <a href="{{ route('invoices.create') }}" class="btn btn-sm btn-outline-secondary">
+                        <i class="ti ti-file-invoice me-1"></i> {{ __('Create Invoice') }}
+                    </a>
+                @endcan
+                @can('edit trainee')
+                    <a href="{{ route('trainees.edit', encrypt($trainee->id)) }}" class="btn btn-sm btn-outline-secondary">
+                        <i class="ti ti-edit me-1"></i> {{ __('Edit Profile') }}
+                    </a>
+                @endcan
+            </div>
         </div>
     </div>
-    @if (Auth::user()->type === 'owner')
+
+    <div class="row">
+        <div class="col-lg-4">
+            <div class="card border mb-3">
+                <div class="card-header">
+                    <h5 class="mb-0">{{ __('Contact & Identity') }}</h5>
+                </div>
+                <div class="card-body px-3">
+                    <table class="table table-borderless mb-0">
+                        <tbody>
+                            <tr>
+                                <td class="text-muted">{{ __('Email') }}</td>
+                                <td class="text-end fw-medium">{{ $trainee->email }}</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">{{ __('Phone') }}</td>
+                                <td class="text-end">{{ $trainee->phone_number ?: '-' }}</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">{{ __('Emergency Contact') }}</td>
+                                <td class="text-end">{{ $traineeDetail->emergency_contact ?: '-' }}</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">{{ __('Gender') }}</td>
+                                <td class="text-end">{{ $traineeDetail->gender ?: '-' }}</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">{{ __('Date of Birth') }}</td>
+                                <td class="text-end">{{ !empty($traineeDetail->dob) ? dateFormat($traineeDetail->dob) : '-' }}</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">{{ __('Age') }}</td>
+                                <td class="text-end">{{ !empty($traineeDetail->age) ? $traineeDetail->age : '-' }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border mb-3">
+                <div class="card-header">
+                    <h5 class="mb-0">{{ __('Gym & Training Profile') }}</h5>
+                </div>
+                <div class="card-body px-3">
+                    <table class="table table-borderless mb-0">
+                        <tbody>
+                            <tr>
+                                <td class="text-muted">{{ __('Category') }}</td>
+                                <td class="text-end">{{ !empty($traineeDetail->categorys) ? $traineeDetail->categorys->title : '-' }}</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">{{ __('Fitness Goal') }}</td>
+                                <td class="text-end">{{ $traineeDetail->fitness_goal ?: '-' }}</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">{{ __('Assigned Coach') }}</td>
+                                <td class="text-end">{{ !empty($traineeDetail->trainers) ? $traineeDetail->trainers->name : __('Unassigned') }}</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">{{ __('Enrolled Classes') }}</td>
+                                <td class="text-end">
+                                    @php $assignedClasses = collect($trainee->classAssign())->filter(); @endphp
+                                    @if ($assignedClasses->isNotEmpty())
+                                        {{ $assignedClasses->implode(', ') }}
+                                    @else
+                                        <span class="text-muted">{{ __('No classes booked') }}</span>
+                                    @endif
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">{{ __('Address') }}</td>
+                                <td class="text-end">
+                                    {{ collect([$traineeDetail->address, $traineeDetail->city, $traineeDetail->state, $traineeDetail->country])->filter()->implode(', ') ?: '-' }}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">{{ __('ID Document') }}</td>
+                                <td class="text-end">
+                                    @if (!empty($traineeDetail->document))
+                                        <a href="{{ asset('storage/upload/document/' . $traineeDetail->document) }}" download class="text-primary">
+                                            <i class="ti ti-download"></i> {{ __('Download') }}
+                                        </a>
+                                    @else
+                                        -
+                                    @endif
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border mb-3">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">{{ __('Membership Status') }}</h5>
+                    <a href="#" class="btn btn-xs btn-outline-primary customModal"
+                        data-size="md"
+                        data-url="{{ route('membership.renew', $trainee->id) }}"
+                        data-title="{{ $hasPlan ? __('Renew / Change Plan') : __('Assign Membership Plan') }}">
+                        {{ $hasPlan ? __('Renew / Switch') : __('+ Enrol Now') }}
+                    </a>
+                </div>
+                <div class="card-body px-3">
+                    @if (!$hasPlan)
+                        <div class="py-3 text-center">
+                            <p class="text-muted small mb-3">
+                                {{ __('This member does not have an active membership plan yet. Assign a plan to start tracking expiry and billing.') }}
+                            </p>
+                            <a href="#" class="btn btn-sm btn-primary customModal"
+                                data-size="md"
+                                data-url="{{ route('membership.renew', $trainee->id) }}"
+                                data-title="{{ __('Assign Membership Plan') }}">
+                                {{ __('Assign Membership Plan') }}
+                            </a>
+                        </div>
+                    @else
+                        <table class="table table-borderless mb-0">
+                            <tbody>
+                                <tr>
+                                    <td class="text-muted">{{ __('Plan') }}</td>
+                                    <td class="text-end fw-semibold">{{ $traineeDetail->membership->title }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">{{ __('Plan Fee') }}</td>
+                                    <td class="text-end">{{ priceFormat($traineeDetail->membership->amount) }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">{{ __('Start Date') }}</td>
+                                    <td class="text-end">{{ !empty($traineeDetail->membership_start_date) ? dateFormat($traineeDetail->membership_start_date) : '-' }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">{{ __('Expiry Date') }}</td>
+                                    <td class="text-end">{{ !empty($traineeDetail->membership_expiry_date) ? dateFormat($traineeDetail->membership_expiry_date) : __('Lifetime') }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">{{ __('Standing') }}</td>
+                                    <td class="text-end">
+                                        <span class="badge text-bg-{{ $lifecycle['badge'] }}">{{ $lifecycle['label'] }}</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    @endif
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Auth::user()->type === 'owner' || Gate::check('manage invoice'))
         <div class="row">
             <div class="col-12">
                 <div class="card">
-                    <div class="card-header">
-                        <div class="row align-items-center g-2">
-                            <div class="col">
-                                <h5>{{ __('Invoice List') }}</h5>
-                            </div>
-
-                        </div>
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">{{ __('Invoices & Billing History') }}</h5>
+                        @can('create invoice')
+                            <a href="{{ route('invoices.create') }}" class="btn btn-sm btn-outline-secondary">
+                                <i class="ti ti-plus"></i> {{ __('New Invoice') }}
+                            </a>
+                        @endcan
                     </div>
-
                     <div class="card-body pt-0">
                         <div class="dt-responsive table-responsive">
                             <table class="table table-hover advance-datatable">
@@ -321,21 +266,18 @@
                                 </thead>
                                 <tbody>
                                     @foreach ($invoices as $invoice)
-                                        <tr role="row">
-                                            <td>{{ invoicePrefix() . $invoice->invoice_id }} </td>
-                                            <td>{{ dateFormat($invoice->invoice_date) }} </td>
-                                            <td>{{ dateFormat($invoice->invoice_due_date) }} </td>
+                                        <tr>
+                                            <td>{{ invoicePrefix() . $invoice->invoice_id }}</td>
+                                            <td>{{ dateFormat($invoice->invoice_date) }}</td>
+                                            <td>{{ dateFormat($invoice->invoice_due_date) }}</td>
                                             <td>{{ priceFormat($invoice->getInvoiceSubTotalAmount()) }}</td>
                                             <td>
                                                 @if ($invoice->status == 'unpaid')
-                                                    <span
-                                                        class="badge text-bg-danger">{{ \App\Models\Invoice::$status[$invoice->status] }}</span>
+                                                    <span class="badge text-bg-danger">{{ \App\Models\Invoice::$status[$invoice->status] }}</span>
                                                 @elseif($invoice->status == 'paid')
-                                                    <span
-                                                        class="badge text-bg-success">{{ \App\Models\Invoice::$status[$invoice->status] }}</span>
+                                                    <span class="badge text-bg-success">{{ \App\Models\Invoice::$status[$invoice->status] }}</span>
                                                 @elseif($invoice->status == 'partial_paid')
-                                                    <span
-                                                        class="badge text-bg-warning">{{ \App\Models\Invoice::$status[$invoice->status] }}</span>
+                                                    <span class="badge text-bg-warning">{{ \App\Models\Invoice::$status[$invoice->status] }}</span>
                                                 @endif
                                             </td>
                                             @if (Gate::check('edit invoice') || Gate::check('delete invoice') || Gate::check('show invoice'))
@@ -346,8 +288,9 @@
                                                             <a class="btn btn-icon avtar-xs btn-link-warning"
                                                                 href="{{ route('invoices.show', \Illuminate\Support\Facades\Crypt::encrypt($invoice->id)) }}"
                                                                 data-bs-toggle="tooltip"
-                                                                data-bs-original-title="{{ __('View') }}"> <i
-                                                                    data-feather="eye"></i></a>
+                                                                data-bs-original-title="{{ __('View & Record Payment') }}">
+                                                                <i data-feather="eye"></i>
+                                                            </a>
                                                         @endcan
                                                         {!! Form::close() !!}
                                                     </div>
@@ -355,9 +298,7 @@
                                             @endif
                                         </tr>
                                     @endforeach
-
                                 </tbody>
-
                             </table>
                         </div>
                     </div>
@@ -365,15 +306,12 @@
             </div>
         </div>
     @endif
+
     <div class="row">
         <div class="col-12">
             <div class="card">
                 <div class="card-header">
-                    <div class="row align-items-center g-2">
-                        <div class="col">
-                            <h5>{{ __('Health Update List') }}</h5>
-                        </div>
-                    </div>
+                    <h5 class="mb-0">{{ __('Health & Body Measurements') }}</h5>
                 </div>
                 <div class="card-body pt-0">
                     <div class="dt-responsive table-responsive">
@@ -386,50 +324,44 @@
                                     @if (Gate::check('edit health update') || Gate::check('delete health update') || Gate::check('show health update'))
                                         <th>{{ __('Action') }}</th>
                                     @endif
-
                                 </tr>
                             </thead>
                             <tbody>
                                 @foreach ($healthUpdates as $health)
                                     <tr>
-                                        <td>{{ !empty($health->users) ? $health->users->name : '-' }} </td>
-                                        <td>{{ dateFormat($health->measurement_date) }} </td>
-                                        <td>{{ $health->notes }} </td>
+                                        <td>{{ !empty($health->users) ? $health->users->name : '-' }}</td>
+                                        <td>{{ dateFormat($health->measurement_date) }}</td>
+                                        <td>{{ $health->notes }}</td>
                                         @if (Gate::check('edit health update') || Gate::check('delete health update') || Gate::check('show health update'))
                                             <td>
                                                 <div class="cart-action">
                                                     {!! Form::open(['method' => 'DELETE', 'route' => ['health-update.destroy', $health->id]]) !!}
                                                     @can('show health update')
                                                         <a class="btn btn-icon avtar-xs btn-link-warning customModal"
-                                                            data-bs-toggle="tooltip" data-size="lg"
-                                                            data-bs-original-title="{{ __('Details') }}"
-                                                            data-title="{{ __('Details') }}"
-                                                            data-url="{{ route('health-update.show', $health->id) }}"
-                                                            href="#"> <i data-feather="eye"></i></a>
+                                                            data-size="lg" data-title="{{ __('Details') }}"
+                                                            data-url="{{ route('health-update.show', $health->id) }}" href="#">
+                                                            <i data-feather="eye"></i>
+                                                        </a>
                                                     @endcan
                                                     @can('edit health update')
                                                         <a class="btn btn-icon avtar-xs btn-link-secondary customModal"
-                                                            data-bs-toggle="tooltip" data-size="lg"
-                                                            data-bs-original-title="{{ __('Edit') }}" href="#"
+                                                            data-size="lg" href="#"
                                                             data-url="{{ route('health-update.edit', $health->id) }}"
-                                                            data-title="{{ __('Edit Health Update') }}"> <i
-                                                                data-feather="edit"></i></a>
+                                                            data-title="{{ __('Edit Health Update') }}">
+                                                            <i data-feather="edit"></i>
+                                                        </a>
                                                     @endcan
                                                     @can('delete health update')
-                                                        <a class="btn btn-icon avtar-xs btn-link-danger confirm_dialog"
-                                                            data-bs-toggle="tooltip"
-                                                            data-bs-original-title="{{ __('Detete') }}" href="#"> <i
-                                                                data-feather="trash-2"></i></a>
+                                                        <a class="btn btn-icon avtar-xs btn-link-danger confirm_dialog" href="#">
+                                                            <i data-feather="trash-2"></i>
+                                                        </a>
                                                     @endcan
                                                     {!! Form::close() !!}
                                                 </div>
-
                                             </td>
                                         @endif
-
                                     </tr>
                                 @endforeach
-
                             </tbody>
                         </table>
                     </div>
@@ -437,16 +369,12 @@
             </div>
         </div>
     </div>
+
     <div class="row">
         <div class="col-12">
             <div class="card">
                 <div class="card-header">
-                    <div class="row align-items-center g-2">
-                        <div class="col">
-                            <h5>{{ __('Workout List') }}</h5>
-                        </div>
-
-                    </div>
+                    <h5 class="mb-0">{{ __('Assigned Workouts') }}</h5>
                 </div>
                 <div class="card-body pt-0">
                     <div class="dt-responsive table-responsive">
@@ -454,19 +382,18 @@
                             <thead>
                                 <tr>
                                     <th>{{ __('Assign To') }}</th>
-                                    <th>{{ __('Assign') }}</th>
+                                    <th>{{ __('Target') }}</th>
                                     <th>{{ __('Start Date') }}</th>
                                     <th>{{ __('End Date') }}</th>
                                     @if (Gate::check('edit workout') || Gate::check('delete workout') || Gate::check('show workout'))
                                         <th>{{ __('Action') }}</th>
                                     @endif
-
                                 </tr>
                             </thead>
                             <tbody>
                                 @foreach ($workouts as $workout)
                                     <tr>
-                                        <td>{{ ucfirst($workout->assign_to) }} </td>
+                                        <td>{{ ucfirst($workout->assign_to) }}</td>
                                         <td>
                                             @if ($workout->assign_to == 'trainee')
                                                 {{ !empty($workout->assignDetail) ? $workout->assignDetail->name : '-' }}
@@ -474,43 +401,39 @@
                                                 {{ !empty($workout->assignDetail) ? $workout->assignDetail->title : '-' }}
                                             @endif
                                         </td>
-                                        <td>{{ dateFormat($workout->start_date) }} </td>
-                                        <td>{{ dateFormat($workout->end_date) }} </td>
+                                        <td>{{ dateFormat($workout->start_date) }}</td>
+                                        <td>{{ dateFormat($workout->end_date) }}</td>
                                         @if (Gate::check('edit workout') || Gate::check('delete workout') || Gate::check('show workout'))
                                             <td>
                                                 <div class="cart-action">
                                                     {!! Form::open(['method' => 'DELETE', 'route' => ['workouts.destroy', $workout->id]]) !!}
                                                     @can('show workout')
                                                         <a class="btn btn-icon avtar-xs btn-link-warning customModal"
-                                                            data-bs-toggle="tooltip" data-size="lg"
-                                                            data-bs-original-title="{{ __('Details') }}"
-                                                            data-title="{{ __('Details') }}"
+                                                            data-size="lg" data-title="{{ __('Details') }}"
                                                             data-url="{{ route('workouts.show', \Illuminate\Support\Facades\Crypt::encrypt($workout->id)) }}"
-                                                            href="#"> <i data-feather="eye"></i></a>
+                                                            href="#">
+                                                            <i data-feather="eye"></i>
+                                                        </a>
                                                     @endcan
                                                     @can('edit workout')
                                                         <a class="btn btn-icon avtar-xs btn-link-secondary customModal"
-                                                            data-bs-toggle="tooltip" data-size="xl"
-                                                            data-bs-original-title="{{ __('Edit') }}" href="#"
+                                                            data-size="xl" href="#"
                                                             data-url="{{ route('workouts.edit', $workout->id) }}"
-                                                            data-title="{{ __('Edit Workout') }}"> <i
-                                                                data-feather="edit"></i></a>
+                                                            data-title="{{ __('Edit Workout') }}">
+                                                            <i data-feather="edit"></i>
+                                                        </a>
                                                     @endcan
                                                     @can('delete workout')
-                                                        <a class="btn btn-icon avtar-xs btn-link-danger confirm_dialog"
-                                                            data-bs-toggle="tooltip"
-                                                            data-bs-original-title="{{ __('Detete') }}" href="#"> <i
-                                                                data-feather="trash-2"></i></a>
+                                                        <a class="btn btn-icon avtar-xs btn-link-danger confirm_dialog" href="#">
+                                                            <i data-feather="trash-2"></i>
+                                                        </a>
                                                     @endcan
                                                     {!! Form::close() !!}
                                                 </div>
-
                                             </td>
                                         @endif
-
                                     </tr>
                                 @endforeach
-
                             </tbody>
                         </table>
                     </div>
@@ -518,27 +441,22 @@
             </div>
         </div>
     </div>
+
     <div class="row">
         <div class="col-12">
             <div class="card">
                 <div class="card-header">
-                    <div class="row align-items-center g-2">
-                        <div class="col">
-                            <h5>{{ __('Nutrition Schedule List') }}</h5>
-                        </div>
-                    </div>
+                    <h5 class="mb-0">{{ __('Nutrition Schedules') }}</h5>
                 </div>
                 <div class="card-body pt-0">
                     <div class="dt-responsive table-responsive">
                         <table class="table table-hover advance-datatable">
                             <thead>
                                 <tr>
-                                    <th>{{ __('User') }}</th>
+                                    <th>{{ __('Member') }}</th>
                                     <th>{{ __('Start Date') }}</th>
                                     <th>{{ __('End Date') }}</th>
-                                    @if (Gate::check('edit nutrition schedule') ||
-                                            Gate::check('delete nutrition schedule') ||
-                                            Gate::check('show nutrition schedule'))
+                                    @if (Gate::check('edit nutrition schedule') || Gate::check('delete nutrition schedule') || Gate::check('show nutrition schedule'))
                                         <th>{{ __('Action') }}</th>
                                     @endif
                                 </tr>
@@ -549,29 +467,24 @@
                                         <td class="table-user">
                                             <img src="{{ !empty($nutritionSchedule->user->profile) ? asset(Storage::url('upload/profile/' . $nutritionSchedule->user->profile)) : asset(Storage::url('upload/profile/avatar.png')) }}"
                                                 alt="" class="mr-2 avatar-sm rounded-circle user-avatar">
-                                            <a href="#"
-                                                class="text-body font-weight-semibold">{{ !empty($nutritionSchedule->user->name) ? $nutritionSchedule->user->name : '-' }}</a>
+                                            <span class="text-body font-weight-semibold">{{ !empty($nutritionSchedule->user->name) ? $nutritionSchedule->user->name : '-' }}</span>
                                         </td>
-                                        <td>{{ $nutritionSchedule->start_date }}</>
+                                        <td>{{ $nutritionSchedule->start_date }}</td>
                                         <td>{{ $nutritionSchedule->end_date }}</td>
-                                        @if (Gate::check('edit nutrition schedule') ||
-                                                Gate::check('delete nutrition schedule') ||
-                                                Gate::check('show nutrition schedule'))
+                                        @if (Gate::check('edit nutrition schedule') || Gate::check('delete nutrition schedule') || Gate::check('show nutrition schedule'))
                                             <td>
                                                 <div class="cart-action">
                                                     {!! Form::open(['method' => 'DELETE', 'route' => ['nutrition-schedule.destroy', $nutritionSchedule->id]]) !!}
                                                     @can('show nutrition schedule')
                                                         <a class="avtar avtar-xs btn-link-warning text-warning"
-                                                            data-bs-toggle="tooltip" data-size="lg"
-                                                            data-bs-original-title="{{ __('Details') }}"
                                                             href="{{ route('nutrition-schedule.show', \Illuminate\Support\Facades\Crypt::encrypt($nutritionSchedule->id)) }}">
-                                                            <i data-feather="eye"></i></a>
+                                                            <i data-feather="eye"></i>
+                                                        </a>
                                                     @endcan
                                                     @can('delete nutrition schedule')
-                                                        <a class="avtar avtar-xs btn-link-danger text-danger confirm_dialog"
-                                                            data-bs-toggle="tooltip"
-                                                            data-bs-original-title="{{ __('Delete') }}" href="#">
-                                                            <i data-feather="trash-2"></i></a>
+                                                        <a class="avtar avtar-xs btn-link-danger text-danger confirm_dialog" href="#">
+                                                            <i data-feather="trash-2"></i>
+                                                        </a>
                                                     @endcan
                                                     {!! Form::close() !!}
                                                 </div>

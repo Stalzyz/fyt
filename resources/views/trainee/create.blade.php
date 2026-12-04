@@ -1,409 +1,250 @@
 @extends('layouts.app')
 @section('page-title')
-    {{ __('Business') }}
+    {{ __('Register Member') }}
 @endsection
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a></li>
     <li class="breadcrumb-item"><a href="{{ route('trainees.index') }}">{{ __('Members') }}</a></li>
-    <li class="breadcrumb-item" aria-current="Create"> {{ __('Create') }}</li>
+    <li class="breadcrumb-item active" aria-current="page">{{ __('Register Member') }}</li>
 @endsection
 
 @push('script-page')
     <script>
-        const totalTabs = $(".nav-pills li").length;
-
-        function updateProgressBar() {
-            const currentIndex = $(".nav-pills li a.active").closest('li').index() + 1;
-            const percent = (currentIndex / totalTabs) * 100;
-            $(".bar").css("width", percent + "%");
-            if (currentIndex === totalTabs) {
-                $(".next").hide();
-            } else {
-                $(".next").show();
-            }
-        }
-
-        updateProgressBar();
-
-        function showError(element, message) {
-            const $element = $(element);
-            const $parent = $element.closest('.mb-3');
-            $parent.find('.error-message').remove();
-            $parent.append(`<span class="error-message text-danger" style="font-size: 0.875rem;">${message}</span>`);
-            if ($element.hasClass('select2-hidden-accessible')) {
-                $element.next('.select2-container').find('.select2-selection').css('border', '1px solid red');
-            } else {
-                $element.css('border', '1px solid red');
-            }
-        }
-
-        function clearError(element) {
-            const $element = $(element);
-            const $parent = $element.closest('.mb-3');
-            $parent.find('.error-message').remove();
-            if ($element.hasClass('select2-hidden-accessible')) {
-                $element.next('.select2-container').find('.select2-selection').css('border', '');
-            } else {
-                $element.css('border', '');
-            }
-        }
-
-        function validateElement(element) {
-            const $element = $(element);
-            let isValid = true;
-            let errorMessage = 'This field is required';
-
-            if (!element.checkValidity()) {
-                isValid = false;
-            } else {
-                if ($element.attr('name') === 'email') {
-                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-                    if (!emailRegex.test($element.val())) {
-                        isValid = false;
-                        errorMessage = 'Please enter a valid email address';
-                    }
-                } else if ($element.attr('name') === 'phone_number') {
-                    const phoneRegex = /^\d{10,15}$/;
-                    if (!phoneRegex.test($element.val())) {
-                        isValid = false;
-                        errorMessage = 'Please enter a valid phone number (10-15 digits)';
-                    }
-                } else if ($element.attr('name') === 'dob') {
-                    const dob = new Date($element.val());
-                    const today = new Date();
-                    if (dob >= today) {
-                        isValid = false;
-                        errorMessage = 'Date of birth must be in the past';
-                    }
-                }
-            }
-
-            if (!isValid) {
-                showError(element, errorMessage);
-            } else {
-                clearError(element);
-            }
-            return isValid;
-        }
-
-        function validateTab(tabId) {
-            const currentTab = $(`#${tabId}`);
-            const inputs = currentTab.find("input[required], select[required], textarea[required]");
-            let valid = true;
-
-            inputs.each(function() {
-                if (!validateElement(this)) {
-                    valid = false;
-                }
-            });
-            return valid;
-        }
-
-        $('input[required], select[required].select2, textarea[required]').on('input change keyup', function() {
-            validateElement(this);
-        });
-
-        $('input[type="file"]').on('change', function() {
-            const $element = $(this);
-            const file = this.files[0];
-            if (file) {
-                const validTypes = $element.attr('accept').split(',');
-                const fileType = file.type;
-                if (!validTypes.some(type => fileType.includes(type.replace('.', '')))) {
-                    showError(this, `Invalid file type. Allowed types: ${$element.attr('accept')}`);
-                    $element.val('');
-                } else if (file.size > 5 * 1024 * 1024) { // 5MB limit
-                    showError(this, 'File size must be less than 5MB');
-                    $element.val('');
-                } else {
-                    clearError(this);
-                }
-            }
-        });
-
-        $(".next a").click(function(e) {
-            e.preventDefault();
-            const currentTab = $(".tab-pane.active");
-            if (validateTab(currentTab.attr('id'))) {
-                const nextTabLink = $(".nav-pills .nav-link.active").closest('li').next().find("a");
-                if (nextTabLink.length) {
-                    nextTabLink.tab('show');
-                    updateProgressBar();
-                }
-            }
-        });
-
-        $(".previous a").click(function(e) {
-            e.preventDefault();
-            const prevTabLink = $(".nav-pills .nav-link.active").closest('li').prev().find("a");
-            if (prevTabLink.length) {
-                prevTabLink.tab('show');
-                updateProgressBar();
-            }
-        });
-
-        $(".first a").click(function(e) {
-            e.preventDefault();
-            $(".nav-pills li:first-child a").tab('show');
-            updateProgressBar();
-        });
-
-        $(".last a").click(function(e) {
-            e.preventDefault();
-            if (validateAllTabs()) {
-                $(".nav-pills li:last-child a").tab('show');
-                updateProgressBar();
-            }
-        });
-
-        function validateAllTabs() {
-            let valid = true;
-            $('.tab-pane').each(function() {
-                if (!validateTab($(this).attr('id'))) {
-                    valid = false;
-                }
-            });
-            return valid;
-        }
-
-        document.getElementById('finishBtn').addEventListener('click', function(e) {
-            e.preventDefault();
-            if (validateAllTabs()) {
-                document.getElementById('businessForm').submit();
-            }
-        });
-
-        $('.nav-pills a[data-bs-toggle="tab"]').on('shown.bs.tab', function(e) {
-            updateProgressBar();
-        });
-
         function calculateAge(dob) {
+            if (!dob) return;
             const birthDate = new Date(dob);
             const today = new Date();
             let age = today.getFullYear() - birthDate.getFullYear();
             const m = today.getMonth() - birthDate.getMonth();
-
             if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
                 age--;
             }
-
             const ageInput = document.getElementById('age');
-            ageInput.value = age;
-            validateElement(ageInput);
+            if (ageInput && age >= 0) {
+                ageInput.value = age;
+            }
         }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const planSelect = document.getElementById('memberPlanSelect');
+            const startDateInput = document.getElementById('memberStartDate');
+            const startRequiredBadge = document.getElementById('startDateRequiredBadge');
+
+            function syncPlanRequirement() {
+                if (!planSelect || !startDateInput) return;
+                const hasPlan = Boolean(planSelect.value);
+                startDateInput.required = hasPlan;
+                if (startRequiredBadge) {
+                    startRequiredBadge.style.display = hasPlan ? 'inline' : 'none';
+                }
+                if (hasPlan && !startDateInput.value) {
+                    startDateInput.value = new Date().toISOString().split('T')[0];
+                }
+            }
+
+            if (planSelect) {
+                planSelect.addEventListener('change', syncPlanRequirement);
+                if (window.jQuery) {
+                    window.jQuery(planSelect).on('change', syncPlanRequirement);
+                }
+                syncPlanRequirement();
+            }
+        });
     </script>
 @endpush
 
 @section('content')
-    <div class="row">
-        <div class="col-sm-12">
-            <div id="basicwizard" class="form-wizard row justify-content-center">
-                <div class="col-12">
-                    <div class="card">
-                        <div class="card-body p-3">
-                            <ul class="nav nav-pills nav-justified">
-                                <li class="nav-item" data-target-form="#basicDetailForm">
-                                    <a href="#basicDetail" data-bs-toggle="tab" data-toggle="tab" class="nav-link active">
-                                        <i class="ph-duotone ph-user-circle"></i>
-                                        <span class="d-none d-sm-inline">{{ __('Basic Information') }}</span>
-                                    </a>
-                                </li>
-                                <li class="nav-item" data-target-form="#addressDetailForm">
-                                    <a href="#addressDetail" data-bs-toggle="tab" data-toggle="tab"
-                                        class="nav-link icon-btn">
-                                        <i class="ph-duotone ph-map-pin"></i>
-                                        <span class="d-none d-sm-inline">{{ __('Address') }}</span>
-                                    </a>
-                                </li>
-                                <li class="nav-item" data-target-form="#additionalDetailForm">
-                                    <a href="#additionalDetail" data-bs-toggle="tab" data-toggle="tab"
-                                        class="nav-link icon-btn">
-                                        <i class="ph-duotone ph-phone"></i>
-                                        <span class="d-none d-sm-inline">{{ __('Additional Detail') }}</span>
-                                    </a>
-                                </li>
-                            </ul>
+    <div class="row justify-content-center">
+        <div class="col-xl-10 col-lg-12">
+            {{ Form::open(['route' => 'trainees.store', 'method' => 'post', 'id' => 'memberCreateForm', 'enctype' => 'multipart/form-data']) }}
+
+            {{-- Essential Member Identity --}}
+            <div class="card mb-3">
+                <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                        <h5 class="mb-0">{{ __('1. Member Identity & Contact') }}</h5>
+                        <small class="text-muted">{{ __('Only Name and Email are required to register a member. Everything else can be completed now or later.') }}</small>
+                    </div>
+                    <span class="badge bg-light-success text-success">{{ __('Quick Walk-In Ready') }}</span>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            {{ Form::label('name', __('Full Name') . ' <span class="text-danger">*</span>', ['class' => 'form-label'], false) }}
+                            {{ Form::text('name', null, ['class' => 'form-control', 'placeholder' => __('e.g. Aarav Sharma'), 'required' => 'required']) }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ Form::label('email', __('Email Address') . ' <span class="text-danger">*</span>', ['class' => 'form-label'], false) }}
+                            {{ Form::email('email', null, ['class' => 'form-control', 'placeholder' => __('member@example.com'), 'required' => 'required']) }}
+                        </div>
+                        <div class="col-md-4">
+                            {{ Form::label('phone_number', __('Phone / WhatsApp Number'), ['class' => 'form-label']) }}
+                            {{ Form::text('phone_number', null, ['class' => 'form-control', 'placeholder' => __('Optional mobile number')]) }}
+                        </div>
+                        <div class="col-md-4">
+                            {{ Form::label('password', __('Portal Password (Optional)'), ['class' => 'form-label']) }}
+                            {{ Form::password('password', ['class' => 'form-control', 'placeholder' => __('Auto-generated if left blank')]) }}
+                        </div>
+                        <div class="col-md-4">
+                            {{ Form::label('emergency_contact', __('Emergency Contact'), ['class' => 'form-label']) }}
+                            {{ Form::text('emergency_contact', null, ['class' => 'form-control', 'placeholder' => __('Name & phone (optional)')]) }}
                         </div>
                     </div>
-                    {{ Form::open(['route' => 'trainees.store', 'method' => 'post', 'id' => 'businessForm', 'enctype' => 'multipart/form-data']) }}
+                </div>
+            </div>
 
-                    <div class="card">
-                        <div class="card-body">
-                            <div class="tab-content">
-                                <div id="bar" class="progress mb-3" style="height: 7px">
-                                    <div class="bar progress-bar progress-bar-striped progress-bar-animated bg-success">
-                                    </div>
-                                </div>
+            {{-- Membership Enrolment (Optional on Day 1) --}}
+            <div class="card mb-3">
+                <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                        <h5 class="mb-0">{{ __('2. Membership Enrolment (Optional)') }}</h5>
+                        <small class="text-muted">{{ __('Assign a plan now to auto-generate an invoice, or skip to register as a walk-in / trial member.') }}</small>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-primary"
+                        data-gm-quick-create="membership_plan"
+                        data-target-select="#memberPlanSelect">
+                        <i class="ti ti-plus"></i> {{ __('+ New Plan') }}
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            {{ Form::label('membership_plan', __('Membership Plan'), ['class' => 'form-label']) }}
+                            {!! Form::select('membership_plan', $membership, null, [
+                                'class' => 'form-control select2',
+                                'id' => 'memberPlanSelect',
+                            ]) !!}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="memberStartDate" class="form-label">
+                                {{ __('Membership Start Date') }}
+                                <span class="text-danger" id="startDateRequiredBadge" style="display:none;">*</span>
+                            </label>
+                            {{ Form::date('membership_start_date', date('Y-m-d'), ['class' => 'form-control', 'id' => 'memberStartDate']) }}
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-                                <div class="tab-pane show active" id="basicDetail">
-                                    <div id='basicDetailForm'>
-                                        <div class="row mt-4">
-                                            <div class="col">
-                                                <div class="row">
-                                                    <div class="form-group col-md-6 mb-3">
-                                                        {{ Form::label('name', __('Name') . '<span class="text-danger"> *</span>', ['class' => 'form-label'], false) }}
-                                                        {{ Form::text('name', null, ['class' => 'form-control', 'placeholder' => __('Enter name'), 'required' => 'required']) }}
-                                                    </div>
-                                                    <div class="form-group col-md-6 mb-3">
-                                                        {{ Form::label('email', __('Email') . '<span class="text-danger"> *</span>', ['class' => 'form-label'], false) }}
-                                                        {{ Form::email('email', null, ['class' => 'form-control', 'placeholder' => __('Enter email'), 'required' => 'required']) }}
-                                                    </div>
-                                                    <div class="form-group col-md-6 mb-3">
-                                                        {{ Form::label('password', __('Password') . '<span class="text-danger"> *</span>', ['class' => 'form-label'], false) }}
-                                                        {{ Form::password('password', ['class' => 'form-control', 'placeholder' => __('Enter password'), 'required' => 'required']) }}
-                                                    </div>
-                                                    <div class="form-group col-md-6 mb-3">
-                                                        {{ Form::label('phone_number', __('Phone Number') . '<span class="text-danger"> *</span>', ['class' => 'form-label'], false) }}
-                                                        {{ Form::number('phone_number', null, ['class' => 'form-control', 'placeholder' => __('Enter phone number'), 'required' => 'required', 'pattern' => '[0-9]*', 'inputmode' => 'numeric', 'oninput' => 'this.value = this.value.replace(/[^0-9]/g, "")', 'maxlength' => 15, 'minlength' => 10]) }}
-                                                    </div>
-                                                    <div class="form-group col-md-6 mb-3">
-                                                        {{ Form::label('dob', __('Date of Birth') . '<span class="text-danger"> *</span>', ['class' => 'form-label'], false) }}
-                                                        {{ Form::date('dob', null, ['class' => 'form-control', 'placeholder' => 'Select Date of Birth', 'required' => 'required', 'onchange' => 'calculateAge(this.value)']) }}
-                                                    </div>
-                                                    <div class="form-group col-md-6 mb-3">
-                                                        {{ Form::label('age', __('Age'), ['class' => 'form-label']) }}
-                                                        {{ Form::number('age', null, ['class' => 'form-control', 'placeholder' => __('Enter age'), 'required' => 'required', 'readonly' => true, 'id' => 'age']) }}
-                                                    </div>
-                                                    <div class="form-group col-md-6 mb-3">
-                                                        {{ Form::label('gender', __('Gender'), ['class' => 'form-label']) }}
-                                                        {!! Form::select('gender', $gender, null, [
-                                                            'class' => 'form-control select2 select2',
-                                                            'required' => 'required',
-                                                        ]) !!}
-                                                    </div>
-                                                    <div class="form-group col-md-6 mb-3">
-                                                        {{ Form::label('profile', __('Profile'), ['class' => 'form-label']) }}
-                                                        {{ Form::file('profile', ['class' => 'form-control', 'accept' => '.jpg,.png,.jpeg']) }}
-                                                    </div>
-                                                    <div class="form-group col-md-6 mb-3">
-                                                        {{ Form::label('document', __('Document  (Adhar card, Pancard, Passport, Driving license)' ), ['class' => 'form-label']) }}
-                                                        {{ Form::file('document', ['class' => 'form-control', 'accept' => '.jpg,.png,.jpeg,.pdf']) }}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="tab-pane" id="addressDetail">
-                                    <div id='addressDetailForm'>
-                                        <div class="row mt-4">
-                                            <div class="form-group col-md-6 mb-3">
-                                                {{ Form::label('country', __('Country'), ['class' => 'form-label']) }}
-                                                {{ Form::text('country', null, ['class' => 'form-control', 'placeholder' => __('Enter country')]) }}
-                                            </div>
-                                            <div class="form-group col-md-6 mb-3">
-                                                {{ Form::label('state', __('State'), ['class' => 'form-label']) }}
-                                                {{ Form::text('state', null, ['class' => 'form-control', 'placeholder' => __('Enter state')]) }}
-                                            </div>
-                                            <div class="form-group col-md-6 mb-3">
-                                                {{ Form::label('city', __('City'), ['class' => 'form-label']) }}
-                                                {{ Form::text('city', null, ['class' => 'form-control', 'placeholder' => __('Enter city')]) }}
-                                            </div>
-                                            <div class="form-group col-md-6 mb-3">
-                                                {{ Form::label('zip_code', __('Zipcode'), ['class' => 'form-label']) }}
-                                                {{ Form::text('zip_code', null, ['class' => 'form-control', 'placeholder' => __('Enter zip code')]) }}
-                                            </div>
-                                            <div class="form-group col-md-6 mb-3">
-                                                {{ Form::label('address', __('Address'), ['class' => 'form-label']) }}
-                                                {{ Form::textarea('address', null, ['class' => 'form-control', 'rows' => 1, 'placeholder' => __('Enter address')]) }}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="tab-pane" id="additionalDetail">
-                                    <div id='additionalDetailForm'>
-                                        <div class="row mt-4">
-                                            <div class="form-group col-md-6 mb-3">
-                                                {{ Form::label('fitness_goal', __('Fitness Goal') . '<span class="text-danger"> *</span>', ['class' => 'form-label'], false) }}
-                                                {{ Form::text('fitness_goal', null, ['class' => 'form-control', 'placeholder' => __('Enter fitness goal')]) }}
-                                            </div>
-                                            <div class="form-group col-md-6 mb-3">
-                                                {{ Form::label('category', __('Category') . '<span class="text-danger"> *</span>', ['class' => 'form-label'], false) }}
-                                                {!! Form::select('category', $category, null, [
-                                                    'class' => 'form-control select2 select2',
-                                                    'required' => 'required',
-                                                ]) !!}
-                                            </div>
-                                            <div class="form-group col-md-6 mb-3">
-                                                {{ Form::label('membership_plan', __('Membership') . '<span class="text-danger"> *</span>', ['class' => 'form-label'], false) }}
-                                                {!! Form::select('membership_plan', $membership, null, [
-                                                    'class' => 'form-control select2 select2',
-                                                    'required' => 'required',
-                                                ]) !!}
-                                            </div>
-                                            <div class="form-group col-md-6 mb-3">
-                                                {{ Form::label('membership_start_date', __('Membership Start Date') . '<span class="text-danger"> *</span>', ['class' => 'form-label'], false) }}
-                                                {{ Form::date('membership_start_date', null, ['class' => 'form-control', 'required' => 'required']) }}
-                                            </div>
-                                            <div class="form-group col-md-6 mb-3">
-                                                {{ Form::label('trainer_assign', __('Coach Assign'), ['class' => 'form-label']) }}
-                                                {!! Form::select('trainer_assign', $trainer, null, ['class' => 'form-control select2 select2']) !!}
-                                            </div>
-                                            <div class="form-group col-md-6 mb-3">
-                                                {{ Form::label('assign_class', __('Classes'), ['class' => 'form-label']) }}
-                                                {!! Form::select('assign_class', $classes, null, ['class' => 'form-control select2 select2']) !!}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
+            {{-- Gym Assignment & Training Context (Optional + Inline Quick Create) --}}
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h5 class="mb-0">{{ __('3. Outlet, Coach & Class Assignment (Optional)') }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                {{ Form::label('outlet_id', __('Outlet / Branch'), ['class' => 'form-label mb-0']) }}
+                                <a href="#" class="small text-primary text-decoration-none"
+                                    data-gm-quick-create="outlet" data-target-select="#memberOutletSelect">
+                                    + {{ __('Add Outlet') }}
+                                </a>
+                            </div>
+                            {!! Form::select('outlet_id', $outlets, null, ['class' => 'form-control select2', 'id' => 'memberOutletSelect']) !!}
+                        </div>
 
-                                <div class="d-flex wizard justify-content-between flex-wrap gap-2 mt-3">
-                                    <div class="first">
-                                        <a href="#" class="btn btn-secondary">First</a>
-                                    </div>
-                                    <div class="d-flex">
-                                        <div class="previous me-2">
-                                            <a href="#" class="btn btn-secondary">Back To Previous</a>
-                                        </div>
-                                        <div class="next">
-                                            <a href="#" class="btn btn-secondary">Next Step</a>
-                                        </div>
-                                    </div>
-                                    <div class="last">
-                                        <a href="#" class="">
-                                            {{ Form::submit(__('Finish'), ['class' => 'btn btn-secondary', 'id' => 'finishBtn']) }}
-                                        </a>
-                                    </div>
-                                </div>
+                        <div class="col-md-6">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                {{ Form::label('trainer_assign', __('Assigned Coach'), ['class' => 'form-label mb-0']) }}
+                                <a href="#" class="small text-primary text-decoration-none"
+                                    data-gm-quick-create="coach" data-target-select="#memberCoachSelect">
+                                    + {{ __('Add Coach') }}
+                                </a>
+                            </div>
+                            {!! Form::select('trainer_assign', $trainer, null, ['class' => 'form-control select2', 'id' => 'memberCoachSelect']) !!}
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                {{ Form::label('category', __('Training Category'), ['class' => 'form-label mb-0']) }}
+                                <a href="#" class="small text-primary text-decoration-none"
+                                    data-gm-quick-create="category" data-target-select="#memberCategorySelect">
+                                    + {{ __('Add Category') }}
+                                </a>
+                            </div>
+                            {!! Form::select('category', $category, null, ['class' => 'form-control select2', 'id' => 'memberCategorySelect']) !!}
+                        </div>
+
+                        <div class="col-md-4">
+                            {{ Form::label('assign_class', __('Enrol in Initial Class'), ['class' => 'form-label']) }}
+                            {!! Form::select('assign_class', $classes, null, ['class' => 'form-control select2']) !!}
+                        </div>
+
+                        <div class="col-md-4">
+                            {{ Form::label('fitness_goal', __('Primary Fitness Goal'), ['class' => 'form-label']) }}
+                            {{ Form::text('fitness_goal', null, ['class' => 'form-control', 'placeholder' => __('e.g. Strength, Fat Loss, Mobility')]) }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Progressive Disclosure: Personal Profile, Address & Documents --}}
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center" style="cursor:pointer;"
+                    data-bs-toggle="collapse" data-bs-target="#memberExtraDetails" aria-expanded="false">
+                    <div>
+                        <h5 class="mb-0">{{ __('4. Personal Profile, Address & ID Documents (Optional)') }}</h5>
+                        <small class="text-muted">{{ __('Click to expand DOB, gender, address, avatar and KYC upload.') }}</small>
+                    </div>
+                    <i class="ti ti-chevron-down fs-5"></i>
+                </div>
+                <div id="memberExtraDetails" class="collapse">
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                {{ Form::label('dob', __('Date of Birth'), ['class' => 'form-label']) }}
+                                {{ Form::date('dob', null, ['class' => 'form-control', 'onchange' => 'calculateAge(this.value)']) }}
+                            </div>
+                            <div class="col-md-4">
+                                {{ Form::label('age', __('Age'), ['class' => 'form-label']) }}
+                                {{ Form::number('age', null, ['class' => 'form-control', 'placeholder' => __('Auto-calculated'), 'id' => 'age']) }}
+                            </div>
+                            <div class="col-md-4">
+                                {{ Form::label('gender', __('Gender'), ['class' => 'form-label']) }}
+                                {!! Form::select('gender', $gender, null, ['class' => 'form-control select2']) !!}
+                            </div>
+                            <div class="col-md-6">
+                                {{ Form::label('profile', __('Profile Photo'), ['class' => 'form-label']) }}
+                                {{ Form::file('profile', ['class' => 'form-control', 'accept' => '.jpg,.png,.jpeg']) }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ Form::label('document', __('ID Document (Passport, Driving License, National ID)'), ['class' => 'form-label']) }}
+                                {{ Form::file('document', ['class' => 'form-control', 'accept' => '.jpg,.png,.jpeg,.pdf']) }}
+                            </div>
+                            <div class="col-md-3">
+                                {{ Form::label('country', __('Country'), ['class' => 'form-label']) }}
+                                {{ Form::text('country', null, ['class' => 'form-control', 'placeholder' => __('Country')]) }}
+                            </div>
+                            <div class="col-md-3">
+                                {{ Form::label('state', __('State'), ['class' => 'form-label']) }}
+                                {{ Form::text('state', null, ['class' => 'form-control', 'placeholder' => __('State')]) }}
+                            </div>
+                            <div class="col-md-3">
+                                {{ Form::label('city', __('City'), ['class' => 'form-label']) }}
+                                {{ Form::text('city', null, ['class' => 'form-control', 'placeholder' => __('City')]) }}
+                            </div>
+                            <div class="col-md-3">
+                                {{ Form::label('zip_code', __('Zip / Postal Code'), ['class' => 'form-label']) }}
+                                {{ Form::text('zip_code', null, ['class' => 'form-control', 'placeholder' => __('Postal code')]) }}
+                            </div>
+                            <div class="col-12">
+                                {{ Form::label('address', __('Street Address'), ['class' => 'form-label']) }}
+                                {{ Form::textarea('address', null, ['class' => 'form-control', 'rows' => 2, 'placeholder' => __('Enter residential address')]) }}
                             </div>
                         </div>
                     </div>
-                    {{ Form::close() }}
                 </div>
             </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <a href="{{ route('trainees.index') }}" class="btn btn-outline-secondary">{{ __('Cancel') }}</a>
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="ti ti-user-check me-1"></i> {{ __('Register Member') }}
+                </button>
+            </div>
+
+            {{ Form::close() }}
         </div>
-        <style>
-            .select2-container {
-                width: 100% !important;
-            }
-
-            input[type=number]::-webkit-inner-spin-button,
-            input[type=number]::-webkit-outer-spin-button {
-                -webkit-appearance: none;
-                margin: 0;
-            }
-
-            input[type=number] {
-                -moz-appearance: textfield;
-            }
-
-            .bar {
-                transition: width 0.4s ease;
-            }
-
-            .form-control.is-invalid {
-                border-color: #dc3545;
-                padding-right: calc(1.5em + 0.75rem);
-                background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23dc3545'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23dc3545' stroke='none'/%3e%3c/svg%3e");
-                background-repeat: no-repeat;
-                background-position: right calc(0.375em + 0.1875rem) center;
-                background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
-            }
-
-            .error-message {
-                display: block;
-                margin-top: 0.25rem;
-            }
-        </style>
     </div>
 @endsection

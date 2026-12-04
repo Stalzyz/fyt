@@ -1,399 +1,114 @@
 @extends('layouts.app')
 @section('page-title')
-    {{ __('Business') }}
+    {{ __('Edit Coach') }} — {{ $trainer->name }}
 @endsection
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a></li>
-    <li class="breadcrumb-item"><a href="{{ route('trainees.index') }}">{{ __('Coaches') }}</a></li>
-    <li class="breadcrumb-item" aria-current="Create"> {{ __('Create') }}</li>
+    <li class="breadcrumb-item"><a href="{{ route('trainers.index') }}">{{ __('Coaches') }}</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ __('Edit Coach') }}</li>
 @endsection
 
-@push('script-page')
-    <script>
-        const totalTabs = $(".nav-pills li").length;
-
-        function updateProgressBar() {
-            const currentIndex = $(".nav-pills li a.active").closest('li').index() + 1;
-            const percent = (currentIndex / totalTabs) * 100;
-            $(".bar").css("width", percent + "%");
-            $(".next").toggle(currentIndex !== totalTabs);
-        }
-        updateProgressBar();
-        function showError(element, message) {
-            const $element = $(element);
-            const $parent = $element.closest('.mb-3');
-            $parent.find('.error-message').remove();
-            $parent.append(`<span class="error-message text-danger" style="font-size: 0.875rem;">${message}</span>`);
-            if ($element.hasClass('select2-hidden-accessible')) {
-                $element.next('.select2-container').find('.select2-selection').css({
-                    'border': '1px solid red',
-                    'border-radius': '4px'
-                });
-            } else {
-                $element.css({
-                    'border': '1px solid red',
-                    'border-radius': '4px'
-                });
-            }
-        }
-
-        function clearError(element) {
-            const $element = $(element);
-            const $parent = $element.closest('.mb-3');
-            $parent.find('.error-message').remove();
-            if ($element.hasClass('select2-hidden-accessible')) {
-                $element.next('.select2-container').find('.select2-selection').css('border', '');
-            } else {
-                $element.css('border', '');
-            }
-        }
-
-        function validateElement(element) {
-            const $element = $(element);
-            let isValid = true;
-            let errorMessage = 'This field is required';
-
-            if (!element.checkValidity()) {
-                isValid = false;
-            } else {
-                if ($element.attr('name') === 'email') {
-                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-                    if (!emailRegex.test($element.val())) {
-                        isValid = false;
-                        errorMessage = 'Please enter a valid email address';
-                    }
-                } else if ($element.attr('name') === 'phone_number') {
-                    const phoneRegex = /^\d{10,15}$/;
-                    if (!phoneRegex.test($element.val())) {
-                        isValid = false;
-                        errorMessage = 'Please enter a valid phone number (10-15 digits)';
-                    }
-                } else if ($element.attr('name') === 'password') {
-                    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
-                    if (!passwordRegex.test($element.val())) {
-                        isValid = false;
-                        errorMessage =
-                            'Password must be at least 8 characters long and include uppercase, lowercase, number, and special character';
-                    }
-                } else if ($element.attr('name') === 'dob') {
-                    const dob = new Date($element.val());
-                    const today = new Date();
-                    if (dob >= today) {
-                        isValid = false;
-                        errorMessage = 'Date of birth must be in the past';
-                    }
-                } else if ($element.attr('name') === 'qualification') {
-                    if ($element.val().trim().length < 3) {
-                        isValid = false;
-                        errorMessage = 'Qualification must be at least 3 characters long';
-                    }
-                } else if ($element.attr('name') === 'assign_class[]') {
-                    if (!$element.val() || $element.val().length === 0) {
-                        isValid = false;
-                        errorMessage = 'Please select at least one class';
-                    }
-                }
-            }
-
-            if (!isValid) {
-                showError(element, errorMessage);
-            } else {
-                clearError(element);
-            }
-            return isValid;
-        }
-
-        function validateTab(tabId) {
-            const currentTab = $(`#${tabId}`);
-            const inputs = currentTab.find("input[required], select[required], textarea[required]");
-            let valid = true;
-
-            inputs.each(function() {
-                if (!validateElement(this)) {
-                    valid = false;
-                }
-            });
-            return valid;
-        }
-
-        // Real-time validation
-        $('input[required], select[required].select2, textarea[required]').on('input change keyup', function() {
-            validateElement(this);
-        });
-
-        // File input validation
-        $('input[type="file"]').on('change', function() {
-            const $element = $(this);
-            const file = this.files[0];
-            if (file) {
-                const validTypes = $element.attr('accept').split(',');
-                const fileType = file.type;
-                if (!validTypes.some(type => fileType.includes(type.replace('.', '')))) {
-                    showError(this, `Invalid file type. Allowed types: ${$element.attr('accept')}`);
-                    $element.val('');
-                } else if (file.size > 5 * 1024 * 1024) { // 5MB limit
-                    showError(this, 'File size must be less than 5MB');
-                    $element.val('');
-                } else {
-                    clearError(this);
-                }
-            }
-        });
-
-        // Navigation handlers
-        $(".next a").click(function(e) {
-            e.preventDefault();
-            const currentTab = $(".tab-pane.active");
-            if (validateTab(currentTab.attr('id'))) {
-                const nextTabLink = $(".nav-pills .nav-link.active").closest('li').next().find("a");
-                if (nextTabLink.length) {
-                    nextTabLink.tab('show');
-                    updateProgressBar();
-                }
-            }
-        });
-
-        $(".previous a").click(function(e) {
-            e.preventDefault();
-            const prevTabLink = $(".nav-pills .nav-link.active").closest('li').prev().find("a");
-            if (prevTabLink.length) {
-                prevTabLink.tab('show');
-                updateProgressBar();
-            }
-        });
-
-        $(".first a").click(function(e) {
-            e.preventDefault();
-            $(".nav-pills li:first-child a").tab('show');
-            updateProgressBar();
-        });
-
-        $(".last a").click(function(e) {
-            e.preventDefault();
-            if (validateAllTabs()) {
-                $(".nav-pills li:last-child a").tab('show');
-                updateProgressBar();
-            }
-        });
-
-        function validateAllTabs() {
-            let valid = true;
-            $('.tab-pane').each(function() {
-                if (!validateTab($(this).attr('id'))) {
-                    valid = false;
-                }
-            });
-            return valid;
-        }
-
-        document.getElementById('finishBtn').addEventListener('click', function(e) {
-            e.preventDefault();
-            if (validateAllTabs()) {
-                document.getElementById('businessForm').submit();
-            }
-        });
-
-        $('.nav-pills a[data-bs-toggle="tab"]').on('shown.bs.tab', function(e) {
-            updateProgressBar();
-        });
-
-        function calculateAge(dob) {
-            const birthDate = new Date(dob);
-            const today = new Date();
-            let age = today.getFullYear() - birthDate.getFullYear();
-            const m = today.getMonth() - birthDate.getMonth();
-
-            if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
-                age--;
-            }
-
-            const ageInput = document.getElementById('age');
-            if (ageInput) {
-                ageInput.value = age;
-                validateElement(ageInput);
-            }
-        }
-
-        // Initialize Select2 for multiple select
-        $(document).ready(function() {
-            $('.basic-select').select2({
-                placeholder: 'Select classes',
-                allowClear: true
-            });
-        });
-    </script>
-@endpush
-
 @section('content')
-    <div class="row">
-        <div class="col-sm-12">
-            <div id="basicwizard" class="form-wizard row justify-content-center">
-                <div class="col-12">
-                    <div class="card">
-                        <div class="card-body p-3">
-                            <ul class="nav nav-pills nav-justified">
-                                <li class="nav-item" data-target-form="#basicDetailForm">
-                                    <a href="#basicDetail" data-bs-toggle="tab" data-toggle="tab" class="nav-link active">
-                                        <i class="ph-duotone ph-user-circle"></i>
-                                        <span class="d-none d-sm-inline">{{ __('Basic Information') }}</span>
-                                    </a>
-                                </li>
-                                <li class="nav-item" data-target-form="#addressDetailForm">
-                                    <a href="#addressDetail" data-bs-toggle="tab" data-toggle="tab"
-                                        class="nav-link icon-btn">
-                                        <i class="ph-duotone ph-map-pin"></i>
-                                        <span class="d-none d-sm-inline">{{ __('Address') }}</span>
-                                    </a>
-                                </li>
-                            </ul>
+    <div class="row justify-content-center">
+        <div class="col-xl-10 col-lg-12">
+            {{ Form::model($trainer, ['route' => ['trainers.update', $trainer->id], 'method' => 'PUT', 'enctype' => 'multipart/form-data']) }}
+
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h5 class="mb-0">{{ __('Coach Identity & Operational Details') }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            {{ Form::label('name', __('Full Name') . ' <span class="text-danger">*</span>', ['class' => 'form-label'], false) }}
+                            {{ Form::text('name', null, ['class' => 'form-control', 'required' => 'required']) }}
                         </div>
-                    </div>
-                    {{ Form::model($trainer, ['route' => ['trainers.update', $trainer->id], 'method' => 'PUT', 'id' => 'businessForm','enctype' => 'multipart/form-data']) }}
-                    <div class="card">
-                        <div class="card-body">
-                            <div class="tab-content">
-                                <div id="bar" class="progress mb-3" style="height: 7px">
-                                    <div class="bar progress-bar progress-bar-striped progress-bar-animated bg-success">
-                                    </div>
-                                </div>
-
-                                <div class="tab-pane show active" id="basicDetail">
-                                    <div id='basicDetailForm'>
-                                        <div class="row mt-4">
-                                            <div class="col">
-                                                <div class="row">
-                                                    <div class="form-group col-md-6">
-                                                        {{ Form::label('name', __('Name'), ['class' => 'form-label']) }}
-                                                        {{ Form::text('name', null, ['class' => 'form-control', 'placeholder' => __('Enter name'), 'required' => 'required']) }}
-                                                    </div>
-                                                    <div class="form-group col-md-6">
-                                                        {{ Form::label('email', __('Email'), ['class' => 'form-label']) }}
-                                                        {{ Form::text('email', null, ['class' => 'form-control', 'placeholder' => __('Enter email'), 'required' => 'required']) }}
-                                                    </div>
-
-                                                    <div class="form-group col-md-6">
-                                                        {{ Form::label('phone_number', __('Phone Number'), ['class' => 'form-label']) }}
-                                                        {{ Form::text('phone_number', null, ['class' => 'form-control', 'placeholder' => __('Enter phone number'), 'required' => 'required']) }}
-                                                    </div>
-                                                    <div class="form-group col-md-6">
-                                                        {{ Form::label('dob', __('Date of Birth'), ['class' => 'form-label']) }}
-                                                        {{ Form::date('dob', !empty($trainer->trainerDetail) ? $trainer->trainerDetail->dob : null, ['class' => 'form-control', 'required' => 'required']) }}
-                                                    </div>
-                                                    <div class="form-group col-md-6">
-                                                        {{ Form::label('gender', __('Gender'), ['class' => 'form-label']) }}
-                                                        {!! Form::select('gender', $gender, !empty($trainer->trainerDetail) ? $trainer->trainerDetail->gender : null, [
-                                                            'class' => 'form-control select2',
-                                                            'required' => 'required',
-                                                        ]) !!}
-                                                    </div>
-                                                    <div class="form-group col-md-6">
-                                                        {{ Form::label('qualification', __('Qualification'), ['class' => 'form-label']) }}
-                                                        {{ Form::text('qualification', !empty($trainer->trainerDetail) ? $trainer->trainerDetail->qualification : null, ['class' => 'form-control', 'placeholder' => __('Enter qualification')]) }}
-                                                    </div>
-                                                    <div class="form-group col-md-6 mb-3">
-                                                        {{ Form::label('profile', __('Profile'), ['class' => 'form-label']) }}
-                                                        {{ Form::file('profile', ['class' => 'form-control', 'accept' => '.jpg,.png,.jpeg']) }}
-                                                    </div>
-                                                    <div class="form-group col-md-6 mb-3">
-                                                        {{ Form::label('document', __('Document (Aadhar card, Pancard, Passport, Driving license)'), ['class' => 'form-label']) }}
-                                                        {{ Form::file('document', ['class' => 'form-control', 'accept' => '.jpg,.png,.jpeg,.pdf']) }}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="tab-pane" id="addressDetail">
-                                    <div id='addressDetailForm'>
-                                        <div class="row mt-4">
-                                            <div class="form-group col-md-6">
-                                                {{ Form::label('country', __('Country'), ['class' => 'form-label']) }}
-                                                {{ Form::text('country', !empty($trainer->trainerDetail) ? $trainer->trainerDetail->country : null, ['class' => 'form-control', 'placeholder' => __('Enter country')]) }}
-                                            </div>
-                                            <div class="form-group col-md-6">
-                                                {{ Form::label('state', __('State'), ['class' => 'form-label']) }}
-                                                {{ Form::text('state', !empty($trainer->trainerDetail) ? $trainer->trainerDetail->state : null, ['class' => 'form-control', 'placeholder' => __('Enter state')]) }}
-                                            </div>
-                                            <div class="form-group col-md-6">
-                                                {{ Form::label('city', __('City'), ['class' => 'form-label']) }}
-                                                {{ Form::text('city', !empty($trainer->trainerDetail) ? $trainer->trainerDetail->city : null, ['class' => 'form-control', 'placeholder' => __('Enter city')]) }}
-                                            </div>
-                                            <div class="form-group col-md-6">
-                                                {{ Form::label('zip_code', __('Zip Code'), ['class' => 'form-label']) }}
-                                                {{ Form::text('zip_code', !empty($trainer->trainerDetail) ? $trainer->trainerDetail->zip_code : null, ['class' => 'form-control', 'placeholder' => __('Enter zip code')]) }}
-                                            </div>
-
-                                            <div class="form-group col-md-6">
-                                                {{ Form::label('address', __('Address'), ['class' => 'form-label']) }}
-                                                {{ Form::textarea('address', !empty($trainer->trainerDetail) ? $trainer->trainerDetail->address : null, ['class' => 'form-control', 'rows' => 2, 'placeholder' => __('Enter address')]) }}
-                                            </div>
-                                            <div class="form-group col-md-6">
-                                                {{ Form::label('status', __('Status'), ['class' => 'form-label']) }}
-                                                {!! Form::select('status', $status, !empty($trainer->trainerDetail) ? $trainer->trainerDetail->status : null, [
-                                                    'class' => 'form-control select2',
-                                                    'required' => 'required',
-                                                ]) !!}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="d-flex wizard justify-content-between flex-wrap gap-2 mt-3">
-                                    <div class="first">
-                                        <a href="#" class="btn btn-secondary">First</a>
-                                    </div>
-                                    <div class="d-flex">
-                                        <div class="previous me-2">
-                                            <a href="#" class="btn btn-secondary">Back To Previous</a>
-                                        </div>
-                                        <div class="next">
-                                            <a href="#" class="btn btn-secondary">Next Step</a>
-                                        </div>
-                                    </div>
-                                    <div class="last">
-                                        <a href="#" class="">
-                                            {{ Form::submit(__('Finish'), ['class' => 'btn btn-secondary', 'id' => 'finishBtn']) }}
-                                        </a>
-                                    </div>
-                                </div>
+                        <div class="col-md-6">
+                            {{ Form::label('email', __('Email Address') . ' <span class="text-danger">*</span>', ['class' => 'form-label'], false) }}
+                            {{ Form::email('email', null, ['class' => 'form-control', 'required' => 'required']) }}
+                        </div>
+                        <div class="col-md-4">
+                            {{ Form::label('phone_number', __('Phone Number'), ['class' => 'form-label']) }}
+                            {{ Form::text('phone_number', null, ['class' => 'form-control']) }}
+                        </div>
+                        <div class="col-md-4">
+                            {{ Form::label('qualification', __('Specialisation / Qualification'), ['class' => 'form-label']) }}
+                            {{ Form::text('qualification', optional($trainer->trainerDetail)->qualification, ['class' => 'form-control']) }}
+                        </div>
+                        <div class="col-md-4">
+                            {{ Form::label('availability', __('Availability / Shift'), ['class' => 'form-label']) }}
+                            {{ Form::text('availability', optional($trainer->trainerDetail)->availability, ['class' => 'form-control']) }}
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                {{ Form::label('outlet_id', __('Assigned Outlet'), ['class' => 'form-label mb-0']) }}
+                                <a href="#" class="small text-primary text-decoration-none"
+                                    data-gm-quick-create="outlet" data-target-select="#editCoachOutlet">
+                                    + {{ __('Add Outlet') }}
+                                </a>
                             </div>
+                            {!! Form::select('outlet_id', $outlets, optional($trainer->trainerDetail)->outlet_id, ['class' => 'form-control select2', 'id' => 'editCoachOutlet']) !!}
+                        </div>
+                        <div class="col-md-6">
+                            {{ Form::label('status', __('Status'), ['class' => 'form-label']) }}
+                            {!! Form::select('status', $status, optional($trainer->trainerDetail)->status ?? 1, ['class' => 'form-control select2']) !!}
                         </div>
                     </div>
-                    {{ Form::close() }}
                 </div>
             </div>
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">{{ __('Personal Details & Address') }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            {{ Form::label('dob', __('Date of Birth'), ['class' => 'form-label']) }}
+                            {{ Form::date('dob', optional($trainer->trainerDetail)->dob, ['class' => 'form-control']) }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ Form::label('gender', __('Gender'), ['class' => 'form-label']) }}
+                            {!! Form::select('gender', $gender, optional($trainer->trainerDetail)->gender, ['class' => 'form-control select2']) !!}
+                        </div>
+                        <div class="col-md-6">
+                            {{ Form::label('profile', __('Profile Photo'), ['class' => 'form-label']) }}
+                            {{ Form::file('profile', ['class' => 'form-control', 'accept' => '.jpg,.png,.jpeg']) }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ Form::label('document', __('Certifications / ID Document'), ['class' => 'form-label']) }}
+                            {{ Form::file('document', ['class' => 'form-control', 'accept' => '.jpg,.png,.jpeg,.pdf']) }}
+                        </div>
+                        <div class="col-md-3">
+                            {{ Form::label('country', __('Country'), ['class' => 'form-label']) }}
+                            {{ Form::text('country', optional($trainer->trainerDetail)->country, ['class' => 'form-control']) }}
+                        </div>
+                        <div class="col-md-3">
+                            {{ Form::label('state', __('State'), ['class' => 'form-label']) }}
+                            {{ Form::text('state', optional($trainer->trainerDetail)->state, ['class' => 'form-control']) }}
+                        </div>
+                        <div class="col-md-3">
+                            {{ Form::label('city', __('City'), ['class' => 'form-label']) }}
+                            {{ Form::text('city', optional($trainer->trainerDetail)->city, ['class' => 'form-control']) }}
+                        </div>
+                        <div class="col-md-3">
+                            {{ Form::label('zip_code', __('Zip Code'), ['class' => 'form-label']) }}
+                            {{ Form::text('zip_code', optional($trainer->trainerDetail)->zip_code, ['class' => 'form-control']) }}
+                        </div>
+                        <div class="col-12">
+                            {{ Form::label('address', __('Address'), ['class' => 'form-label']) }}
+                            {{ Form::textarea('address', optional($trainer->trainerDetail)->address, ['class' => 'form-control', 'rows' => 2]) }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <a href="{{ route('trainers.index') }}" class="btn btn-outline-secondary">{{ __('Cancel') }}</a>
+                <button type="submit" class="btn btn-primary px-4">{{ __('Save Changes') }}</button>
+            </div>
+
+            {{ Form::close() }}
         </div>
-        <style>
-            .select2-container {
-                width: 100% !important;
-            }
-
-            input[type=number]::-webkit-inner-spin-button,
-            input[type=number]::-webkit-outer-spin-button {
-                -webkit-appearance: none;
-                margin: 0;
-            }
-
-            input[type=number] {
-                -moz-appearance: textfield;
-            }
-
-            .bar {
-                transition: width 0.4s ease;
-            }
-
-            .form-control.is-invalid {
-                border-color: #dc3545;
-                padding-right: calc(1.5em + 0.75rem);
-                background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23dc3545'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23dc3545' stroke='none'/%3e%3c/svg%3e");
-                background-repeat: no-repeat;
-                background-position: right calc(0.375em + 0.1875rem) center;
-                background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
-            }
-
-            .error-message {
-                display: block;
-                margin-top: 0.25rem;
-            }
-        </style>
     </div>
 @endsection

@@ -1,7 +1,5 @@
 @php
     $users = \Auth::user();
-    $languages = \App\Models\Custom::languages();
-    $userLang = \Auth::user()->lang;
     $profile = asset(Storage::url('upload/profile'));
 @endphp
 
@@ -31,6 +29,51 @@
         <!-- [Mobile Media Block end] -->
         <div class="ms-auto">
             <ul class="list-unstyled">
+                @if (\Auth::user()->type !== 'super admin' && \Auth::user()->type !== 'trainee')
+                    <li class="dropdown pc-h-item me-2">
+                        <a class="btn btn-sm btn-primary dropdown-toggle arrow-none d-inline-flex align-items-center gap-1"
+                           data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false">
+                            <i class="ti ti-plus"></i>
+                            <span class="d-none d-sm-inline">{{ __('Quick Create') }}</span>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end pc-h-dropdown">
+                            @if (Gate::check('create trainee') || Gate::check('create user'))
+                                <a class="dropdown-item" href="{{ route('trainees.create') }}">
+                                    <i class="ti ti-user-plus me-2"></i>{{ __('Add Member') }}
+                                </a>
+                            @endif
+                            @if (Gate::check('create trainer') || Gate::check('create user'))
+                                <a class="dropdown-item" href="{{ route('trainers.create') }}">
+                                    <i class="ti ti-award me-2"></i>{{ __('Add Coach') }}
+                                </a>
+                            @endif
+                            @if (Gate::check('create class'))
+                                <a class="dropdown-item customModal" href="#" data-size="lg" data-url="{{ route('classes.create') }}" data-title="{{ __('Create Class') }}">
+                                    <i class="ti ti-calendar me-2"></i>{{ __('Create Class') }}
+                                </a>
+                            @endif
+                            @if (Gate::check('create membership'))
+                                <a class="dropdown-item customModal" href="#" data-size="lg" data-url="{{ route('membership.create') }}" data-title="{{ __('Create Membership Plan') }}">
+                                    <i class="ti ti-id me-2"></i>{{ __('Create Membership Plan') }}
+                                </a>
+                            @endif
+                            @if (Gate::check('create contact'))
+                                <a class="dropdown-item customModal" href="#" data-size="md" data-url="{{ route('contact.create') }}" data-title="{{ __('Log New Enquiry') }}">
+                                    <i class="ti ti-phone me-2"></i>{{ __('Add Enquiry') }}
+                                </a>
+                            @endif
+                            @if (Gate::check('create invoice'))
+                                <a class="dropdown-item" href="{{ route('invoices.create') }}">
+                                    <i class="ti ti-file-invoice me-2"></i>{{ __('Create Invoice') }}
+                                </a>
+                            @endif
+                            <hr class="my-1" />
+                            <a class="dropdown-item" href="{{ route('onboarding.index') }}">
+                                <i class="ti ti-list-check me-2"></i>{{ __('Guided Setup Wizard') }}
+                            </a>
+                        </div>
+                    </li>
+                @endif
                 @if (Gate::check('manage automation'))
                     <li class="pc-h-item d-none d-lg-inline-flex align-items-center me-2">
                         <a href="{{ route('automation.index') }}" class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1">
@@ -40,23 +83,6 @@
                     </li>
                 @endif
 
-                <li class="dropdown pc-h-item" data-bs-toggle="tooltip" data-bs-original-title="{{__('Language')}}" data-bs-placement="bottom">
-                    <a class="pc-head-link head-link-primary dropdown-toggle arrow-none me-0" data-bs-toggle="dropdown"
-                        href="#" role="button" aria-haspopup="false" aria-expanded="false" >
-                        <i class="ti ti-language"></i>
-                    </a>
-                    <div class="dropdown-menu dropdown-menu-end pc-h-dropdown">
-                        @foreach($languages as $language)
-                            @if($language!='en')
-                                <a href="{{route('language.change',$language)}}" class="dropdown-item {{ $userLang==$language?'active':'' }}">
-                                    <span class="align-middle">{{ucfirst( $language)}}</span>
-                                </a>
-                            @endif
-                        @endforeach
-
-
-                    </div>
-                </li>
                 @if (\Auth::user()->type == 'super admin' || \Auth::user()->type == 'owner')
                     <li class="dropdown pc-h-item pc-mega-menu" data-bs-toggle="tooltip" data-bs-original-title="{{__('Color Theme')}}" data-bs-placement="bottom">
                         <a href="#" class="pc-head-link head-link-secondary dropdown-toggle arrow-none me-0"
@@ -75,19 +101,29 @@
                     </a>
                     <div class="dropdown-menu dropdown-user-profile dropdown-menu-end pc-h-dropdown">
                         <div class="dropdown-header">
-                            <h4>
-                                {{ __('Good Morning') }},
-                                <span class="small text-muted">{{\Auth::user()->name}}</span>
-                            </h4>
-                            <p class="text-muted">{{\Auth::user()->type}}</p>
+                            @php
+                                $hour = (int) now()->format('G');
+                                $greeting = $hour < 12 ? __('Good Morning') : ($hour < 17 ? __('Good Afternoon') : __('Good Evening'));
+                            @endphp
+                            <h5 class="mb-0">
+                                {{ $greeting }},
+                                <span class="text-white">{{ \Auth::user()->name }}</span>
+                            </h5>
+                            <p class="text-muted small mb-2 text-capitalize">{{ \Auth::user()->type }}</p>
 
                             <div class="profile-notification-scroll position-relative"
                                 style="max-height: calc(100vh - 280px)">
-                                <hr />
+                                <hr class="my-2" />
+                                @if (Gate::check('manage account settings') || Gate::check('manage password settings') || Gate::check('manage general settings'))
+                                    <a href="{{ route('setting.index') }}" class="dropdown-item">
+                                        <i class="ti ti-settings"></i>
+                                        <span>{{ __('Account & Settings') }}</span>
+                                    </a>
+                                @endif
                                 {!! Form::open(['method' => 'DELETE', 'route' => ['setting.account.delete']]) !!}
                                 <a href="#" class="dropdown-item common_confirm_dialog" data-actions="Account">
                                     <i class="ti ti-user-x"></i>
-                                    <span>{{ __('Account Delete') }}</span>
+                                    <span>{{ __('Delete Account') }}</span>
                                 </a>
                                 {!! Form::close() !!}
                                 @impersonating()

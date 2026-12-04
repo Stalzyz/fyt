@@ -33,14 +33,18 @@ class Membership extends Model
 
     public static function calculateExpiryDate($startDate, $id)
     {
+        if (empty($id) || empty($startDate)) {
+            return null;
+        }
 
-        $memberShip=Membership::find($id);
+        $memberShip = Membership::find($id);
+        if (! $memberShip) {
+            return null;
+        }
 
-        $duration=$memberShip->package;
-        // Create a DateTime object from the start date
+        $duration = $memberShip->package;
         $startDate = new \DateTime($startDate);
 
-        // Add the specified duration to the start date
         switch ($duration) {
             case 'monthly':
                 $expiryDate = $startDate->modify('+1 month');
@@ -55,11 +59,10 @@ class Membership extends Model
                 $expiryDate = $startDate->modify('+1 year');
                 break;
             default:
-                $expiryDate=null;
+                $expiryDate = null;
         }
 
-        // Format the expiry date as a string
-        return !empty($expiryDate)?$expiryDate->format('Y-m-d'):null;
+        return ! empty($expiryDate) ? $expiryDate->format('Y-m-d') : null;
     }
 
 }

@@ -22,7 +22,14 @@ class TrainerDetail extends Model
         'document',
         'status',
         'parent_id',
+        'outlet_id',
+        'availability',
     ];
+
+    public function outlet()
+    {
+        return $this->belongsTo(Outlet::class, 'outlet_id');
+    }
 
     public static $status = [
         1=>'Active',

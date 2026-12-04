@@ -1,93 +1,81 @@
 @extends('layouts.auth')
 @php
     $settings = settings();
+    $registerPage = getSettingsValByName('register_page');
 @endphp
 @section('tab-title')
-    {{ __('Login') }}
+    {{ __('Sign In') }}
 @endsection
 @push('script-page')
-    @if ($settings['google_recaptcha'] == 'on')
+    @if (($settings['google_recaptcha'] ?? 'off') == 'on')
         {!! NoCaptcha::renderJs() !!}
     @endif
 @endpush
-@section('content')
-    @php
-        $registerPage = getSettingsValByName('register_page');
-    @endphp
-    <div class="card">
-        <div class="card-body">
-            <div class="row">
-                <div class="d-flex justify-content-center">
-                    <div class="auth-header">
-                        <h2 class="text-secondary"><b>{{ __('Hi, Welcome Back') }} </b></h2>
-                        <p class="f-16 mt-2">{{ __('Enter your credentials to continue') }}</p>
-                    </div>
-                </div>
-            </div>
 
-            {{ Form::open(['route' => 'login', 'method' => 'post', 'id' => 'loginForm', 'class' => 'login-form']) }}
-            @if (session('error'))
-                <div class="alert alert-danger" role="alert">{{ session('error') }}</div>
-            @endif
-            @if (session('success'))
-                <div class="alert alert-success" role="alert">{{ session('success') }}</div>
-            @endif
-            <div class="form-floating mb-3">
-                <input type="email" class="form-control" id="email" name="email"
-                    placeholder="{{ __('Email address') }}" />
-                <label for="email">{{ __('Email address') }}</label>
-                @error('email')
-                    <span class="invalid-email text-danger" role="alert">
-                        <strong>{{ $message }}</strong>
-                    </span>
-                @enderror
-            </div>
-            <div class="form-floating mb-3">
-                <input type="password" class="form-control" id="password" name="password"
-                    placeholder="{{ __('Password') }}" />
-                <label for="password">{{ __('Password') }}</label>
-                @error('password')
-                    <span class="invalid-password text-danger" role="alert">
-                        <strong>{{ $message }}</strong>
-                    </span>
-                @enderror
-            </div>
-            <div class="d-flex mt-1 justify-content-between">
-                <div class="form-check">
-                    <input class="form-check-input input-primary" type="checkbox" id="agree"
-                        {{ old('remember') ? 'checked' : '' }} />
-                    <label class="form-check-label text-muted" for="agree">{{ __('Remember me') }}</label>
-                </div>
-                @if (Route::has('password.request'))
-                    <a href="{{ route('password.request') }}" class="text-secondary">{{ __('Forgot Password?') }}</a>
-                @endif
-            </div>
-            @if ($settings['google_recaptcha'] == 'on')
-                <div class="form-group">
-                    <label for="email" class="form-label"></label>
-                    {!! NoCaptcha::display() !!}
-                    @error('g-recaptcha-response')
-                        <span class="small text-danger" role="alert">
-                            <strong>{{ $message }}</strong>
-                        </span>
-                    @enderror
-                </div>
-                @if ($errors->has('g-recaptcha-response'))
-                    <span class="help-block">
-                        <strong>{{ $errors->first('g-recaptcha-response') }}</strong>
-                    </span>
-                @endif
-            @endif
-            <div class="d-grid mt-4">
-                <button type="submit" class="btn btn-secondary p-2">{{ __('Sign In') }}</button>
-            </div>
-            @if ($registerPage == 'on')
-                <hr />
-                <h5 class="d-flex justify-content-center">{{ __("Don't Have An Account?") }} <a class="ms-1 text-secondary"
-                        href="{{ route('register') }}">{{ __('Create an account') }}</a>
-                </h5>
-            @endif
-            {{ Form::close() }}
+@section('content')
+    <div class="gm-auth-card">
+        <div class="text-center mb-4">
+            <h2 class="h4 mb-1">{{ __('Welcome back') }}</h2>
+            <p class="text-muted small mb-0">{{ __('Sign in to access your GYMIT workspace') }}</p>
         </div>
+
+        <x-gymit.alert type="error" :message="session('error')" />
+        <x-gymit.alert type="success" :message="session('success') ?: session('status')" />
+
+        {{ Form::open(['route' => 'login', 'method' => 'post', 'id' => 'loginForm', 'class' => 'login-form']) }}
+        <div class="mb-3">
+            <label for="email" class="form-label">{{ __('Email Address') }}</label>
+            <input type="email" class="form-control @error('email') is-invalid @enderror" id="email" name="email"
+                value="{{ old('email') }}" placeholder="owner@yourgym.com" autocomplete="email" required autofocus />
+            @error('email')
+                <div class="invalid-feedback d-block">{{ $message }}</div>
+            @enderror
+        </div>
+
+        <div class="mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <label for="password" class="form-label mb-0">{{ __('Password') }}</label>
+                @if (Route::has('password.request'))
+                    <a href="{{ route('password.request') }}" class="small text-primary text-decoration-none">{{ __('Forgot password?') }}</a>
+                @endif
+            </div>
+            <div class="gm-password-wrap">
+                <input type="password" class="form-control pe-5 @error('password') is-invalid @enderror" id="password" name="password"
+                    placeholder="••••••••" autocomplete="current-password" required />
+                <button type="button" class="gm-password-toggle" data-gm-toggle-pw="password" aria-label="{{ __('Show password') }}">
+                    <i class="ti ti-eye"></i>
+                </button>
+            </div>
+            @error('password')
+                <div class="invalid-feedback d-block">{{ $message }}</div>
+            @enderror
+        </div>
+
+        <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" id="remember" name="remember" {{ old('remember') ? 'checked' : '' }} />
+            <label class="form-check-label text-muted small" for="remember">{{ __('Keep me signed in') }}</label>
+        </div>
+
+        @if (($settings['google_recaptcha'] ?? 'off') == 'on')
+            <div class="mb-3">
+                {!! NoCaptcha::display() !!}
+                @error('g-recaptcha-response')
+                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                @enderror
+            </div>
+        @endif
+
+        <div class="d-grid mt-4">
+            <button type="submit" class="btn btn-primary" data-loading-text="{{ __('Signing in...') }}">{{ __('Sign In') }}</button>
+        </div>
+
+        @if ($registerPage == 'on')
+            <hr class="my-4" />
+            <p class="text-center text-muted small mb-0">
+                {{ __("Don't have an account yet?") }}
+                <a class="text-primary fw-semibold text-decoration-none ms-1" href="{{ route('register') }}">{{ __('Create gym account') }}</a>
+            </p>
+        @endif
+        {{ Form::close() }}
     </div>
 @endsection

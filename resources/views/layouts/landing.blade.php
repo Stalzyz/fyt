@@ -2,8 +2,7 @@
     $settings = settings();
     $paymentSettings = subscriptionPaymentSettings();
     $currencySymbol = $paymentSettings['CURRENCY_SYMBOL'] ?? '$';
-    $user = \App\Models\User::find(1);
-    \App::setLocale($user->lang ?? 'en');
+    \App::setLocale('english');
 
     $appName = !empty($settings['app_name']) ? $settings['app_name'] : 'GYMIT';
     $seoTitle = !empty($settings['meta_seo_title'])
@@ -202,6 +201,9 @@
         <div class="gm-mobile-menu__actions">
             <a href="{{ route('login') }}" class="gm-btn gm-btn--secondary">Login</a>
             <a href="{{ route('register') }}" class="gm-btn gm-btn--primary">Get Started</a>
+            <a href="https://wa.me/919843199556?text=Hi%20GYMIT%2C%20I%20would%20like%20to%20know%20more%20about%20GYMIT%20OS" target="_blank" rel="noopener noreferrer" class="gm-btn gm-btn--whatsapp">
+                WhatsApp: +91 98431 99556
+            </a>
         </div>
     </div>
 
@@ -823,6 +825,19 @@
                         <div class="gm-btn-group" style="justify-content: center; margin-top: 28px;">
                             <a href="{{ route('register') }}" class="gm-btn gm-btn--primary gm-btn--lg">Get Started</a>
                             <button type="button" class="gm-btn gm-btn--secondary gm-btn--lg" data-open-demo>Book a Demo</button>
+                            <a href="https://wa.me/919843199556?text=Hi%20GYMIT%2C%20I%20would%20like%20a%20demo%20of%20GYMIT%20OS" target="_blank" rel="noopener noreferrer" class="gm-btn gm-btn--whatsapp gm-btn--lg">
+                                Chat on WhatsApp
+                            </a>
+                        </div>
+                        <div class="gm-contact-strip">
+                            <a href="tel:+919843199556" class="gm-contact-chip">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                                <span>Call: +91 98431 99556</span>
+                            </a>
+                            <a href="https://wa.me/919843199556?text=Hi%20GYMIT%2C%20I%20would%20like%20to%20know%20more%20about%20GYMIT%20OS" target="_blank" rel="noopener noreferrer" class="gm-contact-chip gm-contact-chip--wa">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                                <span>WhatsApp: +91 98431 99556</span>
+                            </a>
                         </div>
                         <div class="gm-cta-banner__tagline">
                             GYMIT &mdash; The operating system for modern fitness businesses.
@@ -852,6 +867,10 @@
                         The complete gym management platform built to simplify operations, connect members and help fitness businesses grow.
                     </p>
                     <div class="gm-footer__tagline">Run smarter. Grow stronger. Go further.</div>
+                    <div class="gm-footer__contact">
+                        <a href="tel:+919843199556">Call: +91 98431 99556</a>
+                        <a href="https://wa.me/919843199556?text=Hi%20GYMIT%2C%20I%20would%20like%20to%20know%20more%20about%20GYMIT%20OS" target="_blank" rel="noopener noreferrer">WhatsApp: +91 98431 99556</a>
+                    </div>
                 </div>
 
                 <div class="gm-footer__col">
@@ -901,7 +920,8 @@
 
             <div class="gm-footer__bottom">
                 <div>
-                    &copy; {{ date('Y') }} GYMIT. All rights reserved.
+                    &copy; {{ date('Y') }} GYMIT. All rights reserved. &middot;
+                    A product of <a href="https://www.grekam.in" target="_blank" rel="noopener noreferrer" class="gm-grekam-link">Grekam</a>
                 </div>
                 <div>
                     Feature and integration availability (including WhatsApp Cloud API, payment gateways, custom domains and optional device check-in) depends on active subscription tier and workspace configuration.
@@ -909,6 +929,18 @@
             </div>
         </div>
     </footer>
+
+    {{-- Floating WhatsApp Quick Contact Button --}}
+    <a href="https://wa.me/919843199556?text=Hi%20GYMIT%2C%20I%20would%20like%20to%20know%20more%20about%20GYMIT%20OS"
+       target="_blank"
+       rel="noopener noreferrer"
+       class="gm-wa-fab"
+       aria-label="Chat with GYMIT on WhatsApp (+91 98431 99556)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+        </svg>
+        <span>WhatsApp</span>
+    </a>
 
     {{-- =====================================================================
          INTERACTIVE BOOK A FREE DEMO MODAL
@@ -923,28 +955,40 @@
             <h3 class="gm-h3" id="gmDemoModalTitle" style="font-size: 1.5rem; margin-bottom: 8px;">See GYMIT Run Your Gym</h3>
             <p class="gm-lead" style="font-size: 0.92rem; margin-bottom: 20px;">Walk through members, memberships, billing, WhatsApp automation and multi-outlet control tailored to your fitness business.</p>
 
-            <form id="gmDemoForm">
+            <form id="gmDemoForm"
+                  data-grekam-api="https://garage.grekam.in/api/public/demo-lead"
+                  data-tenant-id="ws_default_admin"
+                  data-workspace-id="cmuwlv81q0001l5cnzek4kzme">
                 <div class="gm-form-group">
-                    <label for="gmDemoName">Your Name</label>
-                    <input type="text" id="gmDemoName" class="gm-input" placeholder="e.g. Arjun Mehta" required>
+                    <label for="gmDemoName">Your Name <span style="color:#F06464;">*</span></label>
+                    <input type="text" id="gmDemoName" name="name" class="gm-input" placeholder="e.g. Arjun Mehta" autocomplete="name" required>
                 </div>
                 <div class="gm-form-group">
-                    <label for="gmDemoGym">Gym / Studio Name</label>
-                    <input type="text" id="gmDemoGym" class="gm-input" placeholder="e.g. Ironhouse Fitness" required>
+                    <label for="gmDemoGym">Gym / Studio Name <span style="color:#F06464;">*</span></label>
+                    <input type="text" id="gmDemoGym" name="company" class="gm-input" placeholder="e.g. Ironhouse Fitness" autocomplete="organization" required>
                 </div>
                 <div class="gm-form-group">
-                    <label for="gmDemoEmail">Work Email</label>
-                    <input type="email" id="gmDemoEmail" class="gm-input" placeholder="you@yourgym.com" required>
+                    <label for="gmDemoPhone">WhatsApp / Phone Number <span style="color:#F06464;">*</span></label>
+                    <input type="tel" id="gmDemoPhone" name="phone" class="gm-input" placeholder="e.g. +91 98431 99556" autocomplete="tel" required>
+                </div>
+                <div class="gm-form-group">
+                    <label for="gmDemoEmail">Work Email <span style="color:#F06464;">*</span></label>
+                    <input type="email" id="gmDemoEmail" name="email" class="gm-input" placeholder="you@yourgym.com" autocomplete="email" required>
                 </div>
                 <div class="gm-form-group">
                     <label for="gmDemoOutlets">Number of Outlets</label>
-                    <select id="gmDemoOutlets" class="gm-input">
+                    <select id="gmDemoOutlets" name="outlets" class="gm-input">
                         <option value="1">1 Outlet (Independent Gym / Studio)</option>
                         <option value="2-5">2 &ndash; 5 Outlets</option>
                         <option value="6+">6+ Outlets (Gym Chain / Enterprise)</option>
                     </select>
                 </div>
-                <button type="submit" class="gm-btn gm-btn--primary" style="width: 100%; margin-top: 6px;">Request Free Demo</button>
+                <div class="gm-form-group">
+                    <label for="gmDemoNotes">Requirements / Notes (Optional)</label>
+                    <input type="text" id="gmDemoNotes" name="notes" class="gm-input" placeholder="e.g. WhatsApp automation, member migration">
+                </div>
+                <div id="gmDemoError" style="display:none; padding:10px 12px; margin-bottom:12px; border-radius:8px; background:rgba(240,100,100,0.14); border:1px solid rgba(240,100,100,0.35); color:#FCA5A5; font-size:0.84rem;" role="alert"></div>
+                <button type="submit" id="gmDemoSubmitBtn" class="gm-btn gm-btn--primary" style="width: 100%; margin-top: 6px;">Request Free Demo</button>
             </form>
 
             <div class="gm-modal-success" id="gmDemoSuccess">
@@ -952,7 +996,7 @@
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
                 </div>
                 <h4 class="gm-h3">Demo Request Received</h4>
-                <p class="gm-lead" style="font-size: 0.92rem;">Thanks for your interest in GYMIT. You can also create your workspace immediately to explore the platform right away.</p>
+                <p class="gm-lead" style="font-size: 0.92rem;">Thanks for your interest in GYMIT. Your enquiry has been sent to our onboarding team and we will reach out shortly.</p>
                 <div class="gm-btn-group" style="justify-content: center; margin-top: 18px;">
                     <a href="{{ route('register') }}" class="gm-btn gm-btn--primary gm-btn--sm">Create Workspace Now</a>
                     <button type="button" class="gm-btn gm-btn--secondary gm-btn--sm" data-close-demo>Close</button>
@@ -961,6 +1005,7 @@
         </div>
     </div>
 
+    <script src="https://garage.grekam.in/api/public/embed/packages.js" data-tenant-id="ws_default_admin" data-workspace-id="cmuwlv81q0001l5cnzek4kzme" defer></script>
     <script src="{{ asset('assets/js/gymit-landing.js') }}?v={{ @filemtime(public_path('assets/js/gymit-landing.js')) }}"></script>
 </body>
 </html>

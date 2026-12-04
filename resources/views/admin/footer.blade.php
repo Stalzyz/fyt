@@ -8,7 +8,8 @@
         <div class="row">
             <div class="col-sm-6 my-1">
                 <p class="m-0">
-                    {{ __('Copyright') }} {{ date('Y') }} © {{ env('APP_NAME') }} {{ __('All rights reserved') }}.
+                    &copy; {{ date('Y') }} {{ env('APP_NAME') ?: 'GYMIT' }}. All rights reserved. &middot;
+                    A product of <a href="https://www.grekam.in" target="_blank" rel="noopener noreferrer" class="text-primary fw-semibold">Grekam</a>
                 </p>
             </div>
             <div class="col-sm-6 ms-auto my-1">
@@ -195,6 +196,7 @@
     var errorImg = '{{ asset('assets/images/notification/high_priority-48.png') }}';
 </script>
 <script src="{{ asset('js/theme-color.js') }}?v={{ @filemtime(public_path('js/theme-color.js')) }}"></script>
+<script src="{{ asset('assets/js/gymit-quick-create.js') }}?v={{ @filemtime(public_path('assets/js/gymit-quick-create.js')) }}"></script>
 <script src="{{ asset('js/custom.js?') }}{{time() }}"></script>
 @if ($statusMessage = Session::get('success'))
     <script>

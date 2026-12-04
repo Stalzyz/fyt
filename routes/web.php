@@ -504,6 +504,28 @@ Route::get('product-detail/{id}', [ProductBookingController::class, 'productDeta
 
 
 
+// ------------------------------- GYMIT Guided Setup, Quick-Create & Connected Workflows -------------------------------
+Route::middleware(['auth', 'XSS'])->group(function () {
+    Route::get('onboarding', [\App\Http\Controllers\OnboardingController::class, 'index'])->name('onboarding.index');
+    Route::post('onboarding/profile', [\App\Http\Controllers\OnboardingController::class, 'saveProfile'])->name('onboarding.profile');
+    Route::post('onboarding/outlet', [\App\Http\Controllers\OnboardingController::class, 'saveOutlet'])->name('onboarding.outlet');
+    Route::post('onboarding/plan', [\App\Http\Controllers\OnboardingController::class, 'savePlan'])->name('onboarding.plan');
+    Route::post('onboarding/team', [\App\Http\Controllers\OnboardingController::class, 'saveTeamMember'])->name('onboarding.team');
+    Route::post('onboarding/member', [\App\Http\Controllers\OnboardingController::class, 'saveMember'])->name('onboarding.member');
+    Route::post('onboarding/class', [\App\Http\Controllers\OnboardingController::class, 'saveClass'])->name('onboarding.class');
+    Route::post('onboarding/dismiss-recommendation', [\App\Http\Controllers\OnboardingController::class, 'dismissRecommendation'])->name('onboarding.dismiss_recommendation');
+
+    Route::post('quick-create/{entity}', [\App\Http\Controllers\QuickCreateController::class, 'store'])->name('quick-create.store');
+
+    Route::get('outlets', [\App\Http\Controllers\OutletController::class, 'index'])->name('outlets.index');
+    Route::post('outlets', [\App\Http\Controllers\OutletController::class, 'store'])->name('outlets.store');
+    Route::put('outlets/{id}', [\App\Http\Controllers\OutletController::class, 'update'])->name('outlets.update');
+    Route::delete('outlets/{id}', [\App\Http\Controllers\OutletController::class, 'destroy'])->name('outlets.destroy');
+
+    Route::post('trainees-import-csv', [\App\Http\Controllers\TraineeController::class, 'importCsv'])->name('trainees.import');
+    Route::post('contact/{id}/convert', [\App\Http\Controllers\ContactController::class, 'convertToMember'])->name('contact.convert');
+});
+
 // ------------------------------- mygym Email & WhatsApp Automation Centre -------------------------------
 Route::prefix('app')->middleware(['auth', 'XSS'])->group(function () {
     Route::prefix('communication')->group(function () {

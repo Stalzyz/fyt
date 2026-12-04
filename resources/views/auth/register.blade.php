@@ -3,106 +3,97 @@
     $settings = settings();
 @endphp
 @section('tab-title')
-    {{ __('Register') }}
+    {{ __('Create Account') }}
 @endsection
 @push('script-page')
-    @if ($settings['google_recaptcha'] == 'on')
+    @if (($settings['google_recaptcha'] ?? 'off') == 'on')
         {!! NoCaptcha::renderJs() !!}
     @endif
 @endpush
+
 @section('content')
-    <div class="card">
-        <div class="card-body">
-            <div class="row">
-                <div class="d-flex justify-content-center">
-                    <div class="auth-header">
-                        <h2 class="text-secondary"><b>{{ __('Sign up') }} </b></h2>
-                        <p class="f-16 mt-2">{{ __('Enter your details and create account') }}</p>
-                    </div>
-                </div>
-            </div>
-
-            {{ Form::open(['route' => 'register', 'method' => 'post', 'id' => 'register-Form']) }}
-            @if (session('error'))
-                <div class="alert alert-danger" role="alert">{{ session('error') }}</div>
-            @endif
-            @if (session('success'))
-                <div class="alert alert-success" role="alert">{{ session('success') }}</div>
-            @endif
-            <div class="form-floating mb-3">
-                <input type="text" class="form-control" id="name" name="name" placeholder="{{ __('Name') }}" />
-                <label for="name">{{ __('Name') }}</label>
-                @error('name')
-                    <span class="invalid-name text-danger" role="alert">
-                        <strong>{{ $message }}</strong>
-                    </span>
-                @enderror
-            </div>
-            <div class="form-floating mb-3">
-                <input type="email" class="form-control" id="email" name="email"
-                    placeholder="{{ __('Email address') }}" />
-                <label for="email">{{ __('Email address') }}</label>
-                @error('email')
-                    <span class="invalid-email text-danger" role="alert">
-                        <strong>{{ $message }}</strong>
-                    </span>
-                @enderror
-            </div>
-            <div class="form-floating mb-3">
-                <input type="password" class="form-control" id="password" name="password"
-                    placeholder="{{ __('Password') }}" />
-                <label for="password">{{ __('Password') }}</label>
-                @error('password')
-                    <span class="invalid-password text-danger" role="alert">
-                        <strong>{{ $message }}</strong>
-                    </span>
-                @enderror
-            </div>
-            <div class="form-floating mb-3">
-                <input type="password" class="form-control" id="password_confirmation" name="password_confirmation"
-                    placeholder="{{ __('Password Confirmation') }}" />
-                <label for="password_confirmation">{{ __('Password Confirmation') }}</label>
-                @error('password_confirmation')
-                    <span class="invalid-password_confirmation text-danger" role="alert">
-                        <strong>{{ $message }}</strong>
-                    </span>
-                @enderror
-            </div>
-            <div class="form-check mt-3">
-                <input class="form-check-input input-primary" type="checkbox" id="agree" name="agree" />
-                <label class="form-check-label" for="agree">
-                    <span class="h5 mb-0">
-                        {{ __('Agree with') }}
-                        <span><a
-                                href="{{ !empty($menu->slug) ? route('page', $menu->slug) : '#' }}">{{ __('Terms and conditions') }}</a>.</span>
-                    </span>
-
-                </label>
-            </div>
-            @if ($settings['google_recaptcha'] == 'on')
-                <div class="form-group">
-                    <label for="email" class="form-label"></label>
-                    {!! NoCaptcha::display() !!}
-                    @error('g-recaptcha-response')
-                        <span class="small text-danger" role="alert">
-                            <strong>{{ $message }}</strong>
-                        </span>
-                    @enderror
-                </div>
-                @if ($errors->has('g-recaptcha-response'))
-                    <span class="help-block">
-                        <strong>{{ $errors->first('g-recaptcha-response') }}</strong>
-                    </span>
-                @endif
-            @endif
-            <div class="d-grid mt-4">
-                <button type="submit" class="btn btn-secondary p-2">{{ __('Sign Up') }}</button>
-            </div>
-            <hr />
-            <h5 class="d-flex justify-content-center">{{__('Already have an account?')}} <a class="ms-1 text-secondary"
-                    href="{{ route('login') }}">{{ __('Login in here') }}</a>
-            </h5>
-            {{ Form::close() }}
+    <div class="gm-auth-card">
+        <div class="text-center mb-4">
+            <h2 class="h4 mb-1">{{ __('Create your GYMIT account') }}</h2>
+            <p class="text-muted small mb-0">{{ __('Start setting up your gym in minutes with our guided workspace') }}</p>
         </div>
+
+        <x-gymit.alert type="error" :message="session('error')" />
+        <x-gymit.alert type="success" :message="session('success')" />
+
+        {{ Form::open(['route' => 'register', 'method' => 'post', 'id' => 'register-Form']) }}
+        <div class="mb-3">
+            <label for="name" class="form-label">{{ __('Full Name') }}</label>
+            <input type="text" class="form-control @error('name') is-invalid @enderror" id="name" name="name"
+                value="{{ old('name') }}" placeholder="{{ __('e.g. Alex Rivera') }}" autocomplete="name" required autofocus />
+            @error('name')
+                <div class="invalid-feedback d-block">{{ $message }}</div>
+            @enderror
+        </div>
+
+        <div class="mb-3">
+            <label for="email" class="form-label">{{ __('Work Email Address') }}</label>
+            <input type="email" class="form-control @error('email') is-invalid @enderror" id="email" name="email"
+                value="{{ old('email') }}" placeholder="owner@yourgym.com" autocomplete="email" required />
+            @error('email')
+                <div class="invalid-feedback d-block">{{ $message }}</div>
+            @enderror
+        </div>
+
+        <div class="mb-3">
+            <label for="password" class="form-label">{{ __('Password') }}</label>
+            <div class="gm-password-wrap">
+                <input type="password" class="form-control pe-5 @error('password') is-invalid @enderror" id="password" name="password"
+                    placeholder="{{ __('Create a strong password') }}" autocomplete="new-password" required />
+                <button type="button" class="gm-password-toggle" data-gm-toggle-pw="password" aria-label="{{ __('Show password') }}">
+                    <i class="ti ti-eye"></i>
+                </button>
+            </div>
+            @error('password')
+                <div class="invalid-feedback d-block">{{ $message }}</div>
+            @enderror
+        </div>
+
+        <div class="mb-3">
+            <label for="password_confirmation" class="form-label">{{ __('Confirm Password') }}</label>
+            <div class="gm-password-wrap">
+                <input type="password" class="form-control pe-5 @error('password_confirmation') is-invalid @enderror" id="password_confirmation" name="password_confirmation"
+                    placeholder="{{ __('Re-enter your password') }}" autocomplete="new-password" required />
+                <button type="button" class="gm-password-toggle" data-gm-toggle-pw="password_confirmation" aria-label="{{ __('Show password') }}">
+                    <i class="ti ti-eye"></i>
+                </button>
+            </div>
+            @error('password_confirmation')
+                <div class="invalid-feedback d-block">{{ $message }}</div>
+            @enderror
+        </div>
+
+        <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" id="agree" name="agree" required />
+            <label class="form-check-label text-muted small" for="agree">
+                {{ __('I agree to the') }}
+                <a class="text-primary text-decoration-none" href="{{ !empty($menu->slug) ? route('page', $menu->slug) : '#' }}">{{ __('Terms and Conditions') }}</a>.
+            </label>
+        </div>
+
+        @if (($settings['google_recaptcha'] ?? 'off') == 'on')
+            <div class="mb-3">
+                {!! NoCaptcha::display() !!}
+                @error('g-recaptcha-response')
+                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                @enderror
+            </div>
+        @endif
+
+        <div class="d-grid mt-4">
+            <button type="submit" class="btn btn-primary" data-loading-text="{{ __('Creating account...') }}">{{ __('Create Account') }}</button>
+        </div>
+
+        <hr class="my-4" />
+        <p class="text-center text-muted small mb-0">
+            {{ __('Already have an account?') }}
+            <a class="text-primary fw-semibold text-decoration-none ms-1" href="{{ route('login') }}">{{ __('Sign in') }}</a>
+        </p>
+        {{ Form::close() }}
     </div>
 @endsection

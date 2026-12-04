@@ -20,4 +20,9 @@ class ClassAssign extends Model
         return $this->hasOne('App\Models\User', 'id', 'assign_id');
     }
 
+    public function classDetail()
+    {
+        return $this->belongsTo(Classes::class, 'classes_id');
+    }
+
 }

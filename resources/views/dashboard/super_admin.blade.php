@@ -75,15 +75,13 @@
     </script>
 @endpush
 @section('content')
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-        <div>
-            <div class="d-flex align-items-center gap-2 mb-1">
-                <h2 class="mb-0">{{ __('Super Admin Control') }}</h2>
-                <span class="gm-badge gm-badge--primary">{{ __('Platform Level') }}</span>
-            </div>
-            <p class="text-muted mb-0">{{ now()->format('l, F j, Y') }} &middot; {{ __('Multi-tenant organisations, subscriptions and billing overview') }}</p>
-        </div>
-        <div class="d-flex flex-wrap gap-2">
+    <x-gymit.page-header
+        :title="__('Super Admin Control')"
+        :subtitle="now()->format('l, F j, Y') . ' · ' . __('Multi-tenant organisations, subscriptions and billing overview')"
+        :badge="__('Platform Level')"
+        badgeTone="primary"
+    >
+        <x-slot:actions>
             @if (Gate::check('manage user'))
                 <a href="{{ route('users.index') }}" class="btn btn-primary d-inline-flex align-items-center gap-1">
                     <i class="ti ti-building"></i> {{ __('Manage Tenants') }}
@@ -94,8 +92,8 @@
                     <i class="ti ti-package"></i> {{ __('Subscription Plans') }}
                 </a>
             @endif
-        </div>
-    </div>
+        </x-slot:actions>
+    </x-gymit.page-header>
 
     <div class="row g-3 mb-4">
         <div class="col-lg-3 col-md-6">

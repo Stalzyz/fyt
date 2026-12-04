@@ -36,35 +36,52 @@ class HomeController extends Controller
 
                 return view('dashboard.super_admin', compact('result'));
             } elseif (\Auth::user()->type == 'trainer') {
+                $orgId = parentId();
+                $coachId = \Auth::user()->id;
+                $assignedClassIds = \App\Models\ClassAssign::where('assign_type', 'trainer')
+                    ->where('assign_id', $coachId)
+                    ->pluck('classes_id');
+                $assignedClasses = Classes::where('parent_id', $orgId)->whereIn('id', $assignedClassIds)->get();
 
-                $result['totalTrainee'] = TraineeDetail::where('trainer_assign', \Auth::user()->id)->count();
-                $result['totalClass'] = Classes::where('parent_id', parentId())->count();
-                $result['totalNote'] = NoticeBoard::where('parent_id', \Auth::user()->id)->count();
-                $result['totalContact'] = Contact::where('parent_id', \Auth::user()->id)->count();
-                return view('dashboard.trainer', compact('result'));
+                $result['totalTrainee'] = TraineeDetail::where('parent_id', $orgId)->where('trainer_assign', $coachId)->count();
+                $result['totalClass'] = $assignedClasses->count();
+                $result['totalNote'] = NoticeBoard::where('parent_id', $orgId)->count();
+                $result['totalContact'] = Contact::where('parent_id', $orgId)->count();
+                return view('dashboard.trainer', compact('result', 'assignedClasses'));
             } elseif (\Auth::user()->type == 'trainee') {
+                $orgId = parentId();
+                $memberId = \Auth::user()->id;
                 $traineeDetail = \Auth::user()->traineeDetail;
+                $coachUser = (! empty($traineeDetail) && ! empty($traineeDetail->trainer_assign))
+                    ? User::where('parent_id', $orgId)->find($traineeDetail->trainer_assign)
+                    : null;
+                $enrolledClassIds = \App\Models\ClassAssign::where('assign_type', 'trainee')
+                    ->where('assign_id', $memberId)
+                    ->pluck('classes_id');
+                $enrolledClasses = Classes::where('parent_id', $orgId)->whereIn('id', $enrolledClassIds)->get();
 
-                $result['assignTrainer'] = !empty($traineeDetail) ? User::find($traineeDetail->trainer_assign)->name : '';
-
-                $result['totalClass'] = Classes::where('parent_id', parentId())->count();
-                $result['totalNote'] = NoticeBoard::where('parent_id', \Auth::user()->id)->count();
-                $result['totalContact'] = Contact::where('parent_id', \Auth::user()->id)->count();
-                return view('dashboard.trainee', compact('result'));
+                $result['assignTrainer'] = $coachUser ? $coachUser->name : __('Unassigned');
+                $result['totalClass'] = $enrolledClasses->count();
+                $result['attendanceCount'] = \App\Models\Attendance::where('parent_id', $orgId)->where('user_id', $memberId)->count();
+                $result['openInvoicesCount'] = \App\Models\Invoice::where('parent_id', $orgId)
+                    ->where('user_id', $memberId)
+                    ->whereIn('status', ['unpaid', 'partial_paid'])
+                    ->count();
+                $result['totalNote'] = NoticeBoard::where('parent_id', $orgId)->count();
+                $result['totalContact'] = Contact::where('parent_id', $orgId)->count();
+                return view('dashboard.trainee', compact('result', 'traineeDetail', 'enrolledClasses'));
             } else {
                 $result['totalTrainer'] = User::where('parent_id', parentId())->where('type', 'trainer')->count();
                 $result['totalTrainee'] = User::where('parent_id', parentId())->where('type', 'trainee')->count();
                 $result['todayIncome'] = InvoicePayment::where('parent_id', parentId())->where('payment_date', date('Y-m-d'))->sum('amount');
-                $result['todayExpense'] = Expense::where('date', date('Y-m-d'))->sum('amount');
+                $result['todayExpense'] = Expense::where('parent_id', parentId())->where('date', date('Y-m-d'))->sum('amount');
 
                 // Fetch monthly data
                 $result['organizationByMonth'] = $this->incomeByMonth();
                 $result['paymentByMonth'] = $this->paymentByMonth();
+                $setupChecklist = app(\App\Services\SetupChecklistService::class)->evaluate((int) parentId());
 
-                return view('dashboard.index', compact('result'));
-                $result['settings'] = settings();
-                $result['incomeExpenseByMonth'] = $this->incomeByMonth();
-                return view('dashboard.index', compact('result'));
+                return view('dashboard.index', compact('result', 'setupChecklist'));
             }
         } else {
             if (!file_exists(setup())) {
