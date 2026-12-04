@@ -142,7 +142,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('assets/css/gymit-landing.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/gymit-landing.css') }}?v={{ @filemtime(public_path('assets/css/gymit-landing.css')) }}">
 </head>
 <body class="gymit-landing">
 
@@ -961,6 +961,6 @@
         </div>
     </div>
 
-    <script src="{{ asset('assets/js/gymit-landing.js') }}"></script>
+    <script src="{{ asset('assets/js/gymit-landing.js') }}?v={{ @filemtime(public_path('assets/js/gymit-landing.js')) }}"></script>
 </body>
 </html>

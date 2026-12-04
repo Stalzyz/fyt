@@ -194,7 +194,7 @@
     var successImg = '{{ asset('assets/images/notification/ok-48.png') }}';
     var errorImg = '{{ asset('assets/images/notification/high_priority-48.png') }}';
 </script>
-<script src="{{ asset('js/theme-color.js') }}"></script>
+<script src="{{ asset('js/theme-color.js') }}?v={{ @filemtime(public_path('js/theme-color.js')) }}"></script>
 <script src="{{ asset('js/custom.js?') }}{{time() }}"></script>
 @if ($statusMessage = Session::get('success'))
     <script>

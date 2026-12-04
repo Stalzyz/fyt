@@ -57,8 +57,8 @@
 
     @stack('css-page')
     <link href="{{ asset('css/custom.css') }}" rel="stylesheet">
-    <link href="{{ asset('assets/css/gymit-tokens.css') }}" rel="stylesheet">
-    <link href="{{ asset('assets/css/gymit-system.css') }}" rel="stylesheet">
+    <link href="{{ asset('assets/css/gymit-tokens.css') }}?v={{ @filemtime(public_path('assets/css/gymit-tokens.css')) }}" rel="stylesheet">
+    <link href="{{ asset('assets/css/gymit-system.css') }}?v={{ @filemtime(public_path('assets/css/gymit-system.css')) }}" rel="stylesheet">
     @include('admin.theme_vars')
 
 

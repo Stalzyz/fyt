@@ -6,11 +6,11 @@
 @endsection
 
 @push('css-page')
-    <link href="{{ asset('assets/css/gymit-workflow.css') }}" rel="stylesheet">
+    <link href="{{ asset('assets/css/gymit-workflow.css') }}?v={{ @filemtime(public_path('assets/css/gymit-workflow.css')) }}" rel="stylesheet">
 @endpush
 
 @push('script-page')
-    <script src="{{ asset('assets/js/gymit-workflow.js') }}"></script>
+    <script src="{{ asset('assets/js/gymit-workflow.js') }}?v={{ @filemtime(public_path('assets/js/gymit-workflow.js')) }}"></script>
 @endpush
 
 @section('content')
