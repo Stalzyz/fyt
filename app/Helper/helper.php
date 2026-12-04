@@ -39,8 +39,12 @@ if (!function_exists('settingsKeys')) {
     {
         return $settingsKeys = [
             "app_name" => "",
-            "theme_mode" => "light",
-            "layout_font" => "Roboto",
+            "theme_mode" => "dark",
+            "theme_bg_color" => "#10131B",
+            "theme_primary_color" => "#39E600",
+            "theme_secondary_color" => "#191F2B",
+            "theme_accent_color" => "#559BFF",
+            "layout_font" => "Inter",
             "accent_color" => "preset-6",
             "sidebar_caption" => "true",
             "color_type" => "preset",

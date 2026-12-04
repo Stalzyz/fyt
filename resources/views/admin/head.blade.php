@@ -53,18 +53,13 @@
     <link rel="stylesheet" href="{{ asset('assets/fonts/fontawesome.css') }}" />
     <link rel="stylesheet" href="{{ asset('assets/fonts/material.css') }}" />
     <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}" id="main-style-link" />
-    @if (!empty($settings['custom_color']) && $settings['color_type'] == 'custom')
-        <link rel="stylesheet" id="Pstylesheet" href="{{ asset('assets/css/custom-color.css') }}" />
-        <script src="{{ asset('js/theme-pre-color.js') }}"></script>
-    @else
-        <link rel="stylesheet" id="Pstylesheet" href="{{ asset('assets/css/style-preset.css') }}" />
-    @endif
-
+    <link rel="stylesheet" id="Pstylesheet" href="{{ asset('assets/css/style-preset.css') }}" />
 
     @stack('css-page')
     <link href="{{ asset('css/custom.css') }}" rel="stylesheet">
     <link href="{{ asset('assets/css/gymit-tokens.css') }}" rel="stylesheet">
     <link href="{{ asset('assets/css/gymit-system.css') }}" rel="stylesheet">
+    @include('admin.theme_vars')
 
 
 </head>

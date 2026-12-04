@@ -47,13 +47,6 @@
 <script src="{{ asset('assets/js/plugins/vfs_fonts.js') }}"></script>
 <script src="{{ asset('assets/js/plugins/buttons.html5.min.js') }}"></script>
 <script src="{{ asset('assets/js/plugins/buttons.bootstrap5.min.js') }}"></script>
-<script>
-    font_change("{{ $settings['layout_font'] }}");
-</script>
-
-<script>
-    change_box_container("{{ $settings['layout_width'] }}");
-</script>
 
 
 <!-- [Page Specific JS] start -->
@@ -68,319 +61,129 @@
 <script src="{{ asset('assets/js/plugins/ckeditor/classic/ckeditor.js') }}"></script>
 
 <!-- [Page Specific JS] end -->
-<form method="post" action="{{ route('theme.settings') }}">
-    {{ csrf_field() }}
-    <input type="hidden" name="theme_mode" id="theme_mode" value="{{ $settings['theme_mode'] }}">
-    <input type="hidden" name="layout_font" id="layout_font" value="{{ $settings['layout_font'] }}">
-    <input type="hidden" name="accent_color" id="accent_color" value="{{ $settings['accent_color'] }}">
-    <input type="hidden" name="sidebar_caption" id="sidebar_caption" value="{{ $settings['sidebar_caption'] }}">
-    <input type="hidden" name="theme_layout" id="theme_layout" value="{{ $settings['theme_layout'] }}">
-
-    <input type="hidden" name="custom_color" id="custom_color" value="{{ $settings['custom_color'] }}">
-    <input type="hidden" name="custom_color_code" id="custom_color_code" value="{{ $settings['custom_color_code'] }}">
-    <input type="hidden" name="color_type" id="color_type" value="{{ $settings['color_type'] ?? 'preset' }}"> <input
-        type="hidden" name="layout_width" id="layout_width" value="{{ $settings['layout_width'] }}">
-    <div class="offcanvas border-0 pct-offcanvas offcanvas-end" tabindex="-1" id="offcanvas_pc_layout">
-        <div class="offcanvas-header justify-content-between">
-            <h5 class="offcanvas-title">{{ __('Theme Settings') }}</h5>
-            <div class="d-inline-flex align-items-center gap-2">
-
-                <a type="button" class="avtar avtar-s btn-link-danger btn-pc-default" data-bs-dismiss="offcanvas"
-                    aria-label="Close">
-                    <i class="ti ti-x f-20"></i>
-                </a>
+@php
+    $gmThemeBg = !empty($settings['theme_bg_color']) ? $settings['theme_bg_color'] : '#10131B';
+    $gmThemePrimary = !empty($settings['theme_primary_color']) ? $settings['theme_primary_color'] : '#39E600';
+    $gmThemeSecondary = !empty($settings['theme_secondary_color']) ? $settings['theme_secondary_color'] : '#191F2B';
+    $gmThemeAccent = !empty($settings['theme_accent_color']) ? $settings['theme_accent_color'] : '#559BFF';
+@endphp
+<form method="post" action="{{ route('theme.settings') }}" id="gmColorThemeForm">
+    @csrf
+    <div class="offcanvas border-0 pct-offcanvas offcanvas-end gm-theme-drawer" tabindex="-1" id="offcanvas_pc_layout" aria-labelledby="gmThemeDrawerTitle">
+        <div class="offcanvas-header justify-content-between align-items-center">
+            <div>
+                <h5 class="offcanvas-title mb-0" id="gmThemeDrawerTitle">{{ __('Color Theme Settings') }}</h5>
+                <div class="small text-muted">{{ __('Customise your workspace palette') }}</div>
             </div>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ __('Close') }}"></button>
         </div>
-        <ul class="nav nav-tabs nav-fill pct-tabs" id="myTab" role="tablist">
-            <li class="nav-item" role="presentation" data-bs-toggle="tooltip" title="Layout Settings">
-                <button class="nav-link active" id="pct-1-tab" data-bs-toggle="tab" data-bs-target="#pct-1-tab-pane"
-                    type="button" role="tab" aria-controls="pct-1-tab-pane" aria-selected="true">
-                    <i class="ti ti-color-swatch"></i>
-                </button>
-            </li>
-            <li class="nav-item" role="presentation" data-bs-toggle="tooltip" title="Font Settings">
-                <button class="nav-link" id="pct-2-tab" data-bs-toggle="tab" data-bs-target="#pct-2-tab-pane"
-                    type="button" role="tab" aria-controls="pct-2-tab-pane" aria-selected="false">
-                    <i class="ti ti-typography"></i>
-                </button>
-            </li>
-        </ul>
-        <div class="pct-body customizer-body">
-            <div class="offcanvas-body p-0">
-                <div class="tab-content" id="myTabContent">
-                    <div class="tab-pane fade show active" id="pct-1-tab-pane" role="tabpanel"
-                        aria-labelledby="pct-1-tab" tabindex="0">
-                        <ul class="list-group list-group-flush">
-                            <li class="list-group-item">
-                                <div class="pc-dark">
-                                    <div class="d-flex align-items-center">
-                                        <div class="flex-grow-1 me-3">
-                                            <h5 class="mb-1">{{ __('Theme Mode') }}</h5>
-                                            <p class="text-muted text-sm mb-0">{{ __('Light / Dark / System') }}</p>
-                                        </div>
-                                        <div class="flex-shrink-0">
-                                            <div class="row g-2 theme-color theme-layout">
-                                                <div class="col-4">
-                                                    <div class="d-grid">
-                                                        <button type="button"
-                                                            class="preset-btn btn {{ $settings['theme_mode'] == 'light' ? 'active' : '' }}"
-                                                            data-value="true" onclick="layout_change('light');"
-                                                            data-bs-toggle="tooltip" title="Light">
-                                                            <span class="pc-lay-icon">
-                                                                <span></span>
-                                                                <span></span>
-                                                                <span></span>
-                                                                <span></span>
-                                                            </span>
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                                <div class="col-4">
-                                                    <div class="d-grid">
-                                                        <button type="button"
-                                                            class="preset-btn btn {{ $settings['theme_mode'] == 'dark' ? 'active' : '' }}"
-                                                            data-value="false" onclick="layout_change('dark');"
-                                                            data-bs-toggle="tooltip" title="Dark">
-                                                            <span class="pc-lay-icon">
-                                                                <span></span>
-                                                                <span></span>
-                                                                <span></span>
-                                                                <span></span>
-                                                            </span>
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                                <div class="col-4">
-                                                    <div class="d-grid">
-                                                        <button type="button" class="preset-btn btn "
-                                                            data-value="default" onclick="layout_change_default();"
-                                                            data-bs-toggle="tooltip"
-                                                            title="{{ __("Automatically sets the theme based on user's operating system's color scheme.") }}">
-                                                            <span
-                                                                class="pc-lay-icon d-flex align-items-center justify-content-center">
-                                                                <i class="ph-duotone ph-cpu"></i>
-                                                            </span>
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </li>
-                            <li class="list-group-item">
-                                <h5 class="mb-1">{{ __('Accent color') }}</h5>
-                                <p class="text-muted text-sm mb-2">{{ __('Choose your primary theme color') }}</p>
-                                <div class="theme-color preset-color">
-                                    <a href="#!"  data-color-type="preset"
-                                        data-value="preset-1"
-                                        class="color_type {{ $settings['color_type'] == 'preset' && $settings['accent_color'] == 'preset-1' ? 'active' : '' }}"><i
-                                            class="ti ti-check"></i></a>
-                                    <a href="#!"  data-color-type="preset"
-                                        data-value="preset-2"
-                                        class="color_type {{ $settings['color_type'] == 'preset' && $settings['accent_color'] == 'preset-2' ? 'active' : '' }}"><i
-                                            class="ti ti-check"></i></a>
-                                    <a href="#!"  data-color-type="preset"
-                                        data-value="preset-3"
-                                        class="color_type {{ $settings['color_type'] == 'preset' && $settings['accent_color'] == 'preset-3' ? 'active' : '' }}"><i
-                                            class="ti ti-check"></i></a>
-                                    <a href="#!"  data-color-type="preset"
-                                        data-value="preset-4"
-                                        class="color_type {{ $settings['color_type'] == 'preset' && $settings['accent_color'] == 'preset-4' ? 'active' : '' }}"><i
-                                            class="ti ti-check"></i></a>
-                                    <a href="#!"  data-color-type="preset"
-                                        data-value="preset-5"
-                                        class="color_type {{ $settings['color_type'] == 'preset' && $settings['accent_color'] == 'preset-5' ? 'active' : '' }}"><i
-                                            class="ti ti-check"></i></a>
-                                    <a href="#!"  data-color-type="preset"
-                                        data-value="preset-6"
-                                        class="color_type {{ $settings['color_type'] == 'preset' && $settings['accent_color'] == 'preset-6' ? 'active' : '' }}"><i
-                                            class="ti ti-check"></i></a>
-                                   <input class="color_type cutom_colorr {{ $settings['color_type'] == 'custom' ? 'active' : ''  }}" data-color-type="custom" data-value="preset-8"
-                                        value="{{ $settings['custom_color'] }}" id="colorChange" type="color" style="border-color: {{ $settings['custom_color_code'] }}; padding:0">
-                                </div>
-                            </li>
 
-                            <li class="list-group-item">
-                                <div class="d-flex align-items-center">
-                                    <div class="flex-grow-1 me-3">
-                                        <h5 class="mb-1">{{ __('Sidebar Caption') }}</h5>
-                                        <p class="text-muted text-sm mb-0">{{ __('Caption Hide / Show') }}</p>
-                                    </div>
-                                    <div class="flex-shrink-0">
-                                        <div class="row g-2 theme-color theme-nav-caption">
-                                            <div class="col-6">
-                                                <div class="d-grid">
-                                                    <button type="button"
-                                                        class="preset-btn btn {{ $settings['sidebar_caption'] == 'true' ? 'active' : '' }}"
-                                                        data-value="true" onclick="layout_caption_change('true');"
-                                                        data-bs-toggle="tooltip" title="Caption Show">
-                                                        <span class="pc-lay-icon">
-                                                            <span></span>
-                                                            <span></span>
-                                                            <span>
-                                                                <span></span>
-                                                                <span></span>
-                                                            </span>
-                                                            <span></span>
-                                                        </span>
-                                                    </button>
-                                                </div>
-                                            </div>
-                                            <div class="col-6">
-                                                <div class="d-grid">
-                                                    <button type="button"
-                                                        class="preset-btn btn {{ $settings['sidebar_caption'] == 'false' ? 'active' : '' }}"
-                                                        data-value="false" onclick="layout_caption_change('false');"
-                                                        data-bs-toggle="tooltip" title="Caption Hide">
-                                                        <span class="pc-lay-icon">
-                                                            <span></span>
-                                                            <span></span>
-                                                            <span>
-                                                                <span></span>
-                                                                <span></span>
-                                                            </span>
-                                                            <span></span>
-                                                        </span>
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </li>
-                            <li class="list-group-item">
-                                <div class="pc-rtl">
-                                    <div class="d-flex align-items-center">
-                                        <div class="flex-grow-1 me-3">
-                                            <h5 class="mb-1">{{ __('Theme Layout') }}</h5>
-                                            <p class="text-muted text-sm">{{ __('LTR/RTL') }}</p>
-                                        </div>
-                                        <div class="flex-shrink-0">
-                                            <div class="row g-2 theme-color theme-direction">
-                                                <div class="col-6">
-                                                    <div class="d-grid">
-                                                        <button type="button"
-                                                            class="preset-btn btn {{ $settings['theme_layout'] == 'ltr' ? 'active' : '' }}"
-                                                            data-value="false" onclick="layout_rtl_change('false');"
-                                                            data-bs-toggle="tooltip" title="LTR">
-                                                            <span class="pc-lay-icon">
-                                                                <span></span>
-                                                                <span></span>
-                                                                <span></span>
-                                                                <span></span>
-                                                            </span>
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                                <div class="col-6">
-                                                    <div class="d-grid">
-                                                        <button type="button"
-                                                            class="preset-btn btn {{ $settings['theme_layout'] == 'rtl' ? 'active' : '' }}"
-                                                            data-value="true" onclick="layout_rtl_change('true');"
-                                                            data-bs-toggle="tooltip" title="RTL">
-                                                            <span class="pc-lay-icon">
-                                                                <span></span>
-                                                                <span></span>
-                                                                <span></span>
-                                                                <span></span>
-                                                            </span>
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </li>
-                            <li class="list-group-item">
-                                <div class="pc-container-width">
-                                    <div class="d-flex align-items-center">
-                                        <div class="flex-grow-1 me-3">
-                                            <h5 class="mb-1">{{ __('Layout Width') }}</h5>
-                                            <p class="text-muted text-sm">{{ __('Full / Fixed width') }}</p>
-                                        </div>
-                                        <div class="flex-shrink-0">
-                                            <div class="row g-2 theme-color theme-container">
-                                                <div class="col-6">
-                                                    <div class="d-grid">
-                                                        <button type="button"
-                                                            class="preset-btn btn {{ $settings['layout_width'] == 'false' ? 'active' : '' }}"
-                                                            data-value="false" onclick="change_box_container('false')"
-                                                            data-bs-toggle="tooltip" title="Full Width">
-                                                            <span class="pc-lay-icon">
-                                                                <span></span>
-                                                                <span></span>
-                                                                <span></span>
-                                                                <span><span></span></span>
-                                                            </span>
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                                <div class="col-6">
-                                                    <div class="d-grid">
-                                                        <button type="button"
-                                                            class="preset-btn btn {{ $settings['layout_width'] == 'true' ? 'active' : '' }}"
-                                                            data-value="true" onclick="change_box_container('true')"
-                                                            data-bs-toggle="tooltip" title="Fixed Width">
-                                                            <span class="pc-lay-icon">
-                                                                <span></span>
-                                                                <span></span>
-                                                                <span></span>
-                                                                <span>
-                                                                    <span></span>
-                                                                </span>
-                                                            </span>
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </li>
-                        </ul>
+        <div class="offcanvas-body d-flex flex-column gap-4">
+            {{-- Curated Palettes --}}
+            <div>
+                <div class="gm-theme-section-label">{{ __('Quick Palettes') }}</div>
+                <div class="gm-theme-presets">
+                    <button type="button" class="gm-theme-preset" data-preset-bg="#10131B" data-preset-primary="#39E600" data-preset-secondary="#191F2B" data-preset-accent="#559BFF">
+                        <span class="gm-theme-preset__dots">
+                            <span style="background:#10131B"></span><span style="background:#39E600"></span><span style="background:#191F2B"></span><span style="background:#559BFF"></span>
+                        </span>
+                        <span>GYMIT Neon</span>
+                    </button>
+                    <button type="button" class="gm-theme-preset" data-preset-bg="#0B1120" data-preset-primary="#38BDF8" data-preset-secondary="#131C31" data-preset-accent="#818CF8">
+                        <span class="gm-theme-preset__dots">
+                            <span style="background:#0B1120"></span><span style="background:#38BDF8"></span><span style="background:#131C31"></span><span style="background:#818CF8"></span>
+                        </span>
+                        <span>Electric Slate</span>
+                    </button>
+                    <button type="button" class="gm-theme-preset" data-preset-bg="#121010" data-preset-primary="#F97316" data-preset-secondary="#1E1A19" data-preset-accent="#FBBF24">
+                        <span class="gm-theme-preset__dots">
+                            <span style="background:#121010"></span><span style="background:#F97316"></span><span style="background:#1E1A19"></span><span style="background:#FBBF24"></span>
+                        </span>
+                        <span>Ember Iron</span>
+                    </button>
+                    <button type="button" class="gm-theme-preset" data-preset-bg="#0B1412" data-preset-primary="#10B981" data-preset-secondary="#13201D" data-preset-accent="#34D399">
+                        <span class="gm-theme-preset__dots">
+                            <span style="background:#0B1412"></span><span style="background:#10B981"></span><span style="background:#13201D"></span><span style="background:#34D399"></span>
+                        </span>
+                        <span>Emerald Carbon</span>
+                    </button>
+                    <button type="button" class="gm-theme-preset" data-preset-bg="#110F1A" data-preset-primary="#A855F7" data-preset-secondary="#1A1628" data-preset-accent="#38BDF8">
+                        <span class="gm-theme-preset__dots">
+                            <span style="background:#110F1A"></span><span style="background:#A855F7"></span><span style="background:#1A1628"></span><span style="background:#38BDF8"></span>
+                        </span>
+                        <span>Violet Studio</span>
+                    </button>
+                </div>
+            </div>
+
+            {{-- 4 Core Theme Color Pickers --}}
+            <div class="d-flex flex-column gap-3">
+                <div class="gm-theme-section-label mb-0">{{ __('Custom Colors') }}</div>
+
+                <div class="gm-color-row">
+                    <div>
+                        <label for="gmThemeBgPicker" class="form-label mb-0">{{ __('Background') }}</label>
+                        <div class="small text-muted">{{ __('Main application canvas') }}</div>
                     </div>
-                    <div class="tab-pane fade" id="pct-2-tab-pane" role="tabpanel" aria-labelledby="pct-2-tab"
-                        tabindex="0">
-                        <ul class="list-group list-group-flush">
-                            <li class="list-group-item">
-                                <h5 class="mb-1">{{ __('Font Style') }}</h5>
-                                <p class="text-muted text-sm">{{ __('Choose theme font') }}</p>
-                                <div class="theme-color theme-font-style">
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="radio" name="layout_font"
-                                            id="layoutfontRoboto"
-                                            {{ $settings['layout_font'] == 'Roboto' ? 'checked' : '' }} value="Roboto"
-                                            onclick="font_change('Roboto')" />
-                                        <label class="form-check-label"
-                                            for="layoutfontRoboto">{{ __('Roboto') }}</label>
-                                    </div>
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="radio" name="layout_font"
-                                            id="layoutfontPoppins"
-                                            {{ $settings['layout_font'] == 'Poppins' ? 'checked' : '' }}
-                                            value="Poppins" onclick="font_change('Poppins')" />
-                                        <label class="form-check-label"
-                                            for="layoutfontPoppins">{{ __('Poppins') }}</label>
-                                    </div>
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="radio" name="layout_font"
-                                            id="layoutfontInter"
-                                            {{ $settings['layout_font'] == 'Inter' ? 'checked' : '' }} value="Inter"
-                                            onclick="font_change('Inter')" />
-                                        <label class="form-check-label"
-                                            for="layoutfontInter">{{ __('Inter') }}</label>
-                                    </div>
-                                </div>
-                            </li>
-                        </ul>
+                    <div class="gm-color-input-group">
+                        <input type="color" id="gmThemeBgPicker" class="gm-color-swatch" value="{{ $gmThemeBg }}" data-gm-color-picker="bg">
+                        <input type="text" name="theme_bg_color" id="gmThemeBgHex" class="form-control gm-color-hex" value="{{ $gmThemeBg }}" maxlength="7" pattern="^#[A-Fa-f0-9]{6}$" required data-gm-color-hex="bg">
                     </div>
                 </div>
 
+                <div class="gm-color-row">
+                    <div>
+                        <label for="gmThemePrimaryPicker" class="form-label mb-0">{{ __('Primary') }}</label>
+                        <div class="small text-muted">{{ __('Primary buttons & active states') }}</div>
+                    </div>
+                    <div class="gm-color-input-group">
+                        <input type="color" id="gmThemePrimaryPicker" class="gm-color-swatch" value="{{ $gmThemePrimary }}" data-gm-color-picker="primary">
+                        <input type="text" name="theme_primary_color" id="gmThemePrimaryHex" class="form-control gm-color-hex" value="{{ $gmThemePrimary }}" maxlength="7" pattern="^#[A-Fa-f0-9]{6}$" required data-gm-color-hex="primary">
+                    </div>
+                </div>
+
+                <div class="gm-color-row">
+                    <div>
+                        <label for="gmThemeSecondaryPicker" class="form-label mb-0">{{ __('Secondary') }}</label>
+                        <div class="small text-muted">{{ __('Sidebar, cards & surfaces') }}</div>
+                    </div>
+                    <div class="gm-color-input-group">
+                        <input type="color" id="gmThemeSecondaryPicker" class="gm-color-swatch" value="{{ $gmThemeSecondary }}" data-gm-color-picker="secondary">
+                        <input type="text" name="theme_secondary_color" id="gmThemeSecondaryHex" class="form-control gm-color-hex" value="{{ $gmThemeSecondary }}" maxlength="7" pattern="^#[A-Fa-f0-9]{6}$" required data-gm-color-hex="secondary">
+                    </div>
+                </div>
+
+                <div class="gm-color-row">
+                    <div>
+                        <label for="gmThemeAccentPicker" class="form-label mb-0">{{ __('Accent') }}</label>
+                        <div class="small text-muted">{{ __('Links, badges & highlights') }}</div>
+                    </div>
+                    <div class="gm-color-input-group">
+                        <input type="color" id="gmThemeAccentPicker" class="gm-color-swatch" value="{{ $gmThemeAccent }}" data-gm-color-picker="accent">
+                        <input type="text" name="theme_accent_color" id="gmThemeAccentHex" class="form-control gm-color-hex" value="{{ $gmThemeAccent }}" maxlength="7" pattern="^#[A-Fa-f0-9]{6}$" required data-gm-color-hex="accent">
+                    </div>
+                </div>
             </div>
-            <div class="d-grid">
-                <button class="btn btn-secondary">{{ __('Save Settings') }}</button>
+
+            {{-- Live Mini Preview --}}
+            <div class="gm-theme-preview">
+                <div class="gm-theme-preview__top">
+                    <span class="gm-theme-preview__brand">GYMIT OS</span>
+                    <span class="gm-theme-preview__accent">Live Preview</span>
+                </div>
+                <div class="gm-theme-preview__card">
+                    <div class="small text-muted mb-2">{{ __('Sample Workspace Card') }}</div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="gm-theme-preview__btn">{{ __('Primary Action') }}</span>
+                        <span class="gm-theme-preview__link">{{ __('Accent Link') }}</span>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Drawer Actions --}}
+            <div class="mt-auto pt-3 d-flex flex-column gap-2" style="border-top: 1px solid var(--gm-border);">
+                <button type="submit" class="btn btn-primary w-100">{{ __('Save Theme Colors') }}</button>
+                <button type="button" class="btn btn-secondary w-100" id="gmThemeResetBtn">{{ __('Reset to Defaults') }}</button>
             </div>
         </div>
     </div>
@@ -390,8 +193,6 @@
 <script>
     var successImg = '{{ asset('assets/images/notification/ok-48.png') }}';
     var errorImg = '{{ asset('assets/images/notification/high_priority-48.png') }}';
-    var custom_color='{{ asset("assets/css/custom-color.css") }}';
-    var style_preset='{{ asset("assets/css/style-preset.css") }}';
 </script>
 <script src="{{ asset('js/theme-color.js') }}"></script>
 <script src="{{ asset('js/custom.js?') }}{{time() }}"></script>

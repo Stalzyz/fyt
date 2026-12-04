@@ -702,9 +702,25 @@ class SettingController extends Controller
 
     public function themeSettings(Request $request)
     {
-        // dd($request);
-        $themeSettings = $request->all();
-        unset($themeSettings['_token']);
+        $hexRule = ['required', 'regex:/^#([A-Fa-f0-9]{6})$/'];
+        $validator = \Validator::make($request->all(), [
+            'theme_bg_color' => $hexRule,
+            'theme_primary_color' => $hexRule,
+            'theme_secondary_color' => $hexRule,
+            'theme_accent_color' => $hexRule,
+        ]);
+
+        if ($validator->fails()) {
+            return redirect()->back()->with('error', $validator->getMessageBag()->first());
+        }
+
+        $themeSettings = [
+            'theme_bg_color' => strtoupper($request->theme_bg_color),
+            'theme_primary_color' => strtoupper($request->theme_primary_color),
+            'theme_secondary_color' => strtoupper($request->theme_secondary_color),
+            'theme_accent_color' => strtoupper($request->theme_accent_color),
+            'theme_mode' => 'dark',
+        ];
 
         foreach ($themeSettings as $key => $val) {
             \DB::insert(
@@ -718,7 +734,7 @@ class SettingController extends Controller
             );
         }
 
-        return redirect()->back()->with('success', __('Theme settings save successfully.'));
+        return redirect()->back()->with('success', __('Theme color settings saved successfully.'));
     }
 
     //    ---------------------- SEO Settings --------------------------------------------------------

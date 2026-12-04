@@ -229,7 +229,7 @@ body.gymit-app .pc-sidebar .pc-submenu .pc-link {
    Topbar Header
    ========================================================================== */
 body.gymit-app .pc-header {
-    background: rgba(16, 19, 27, 0.88) !important;
+    background: rgba(var(--gm-bg-rgb, 16, 19, 27), 0.9) !important;
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border-bottom: 1px solid var(--gm-border) !important;
@@ -916,6 +916,143 @@ body.gymit-app .pc-footer {
     border-top: 1px solid var(--gm-border-subtle);
     color: var(--gm-text-muted) !important;
     font-size: 12.5px;
+}
+
+/* Color Theme Settings Drawer */
+.gm-theme-drawer {
+    width: 360px !important;
+}
+
+.gm-theme-section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gm-text-muted);
+    margin-bottom: 10px;
+}
+
+.gm-theme-presets {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+}
+
+.gm-theme-preset {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    background: var(--gm-surface);
+    border: 1px solid var(--gm-border);
+    border-radius: var(--gm-radius-sm);
+    color: var(--gm-text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color var(--gm-dur-fast) var(--gm-ease), background-color var(--gm-dur-fast) var(--gm-ease);
+}
+
+.gm-theme-preset:hover {
+    border-color: var(--gm-primary);
+    background: var(--gm-surface-hover);
+    color: var(--gm-text-primary);
+}
+
+.gm-theme-preset__dots {
+    display: inline-flex;
+    gap: 3px;
+}
+
+.gm-theme-preset__dots span {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.gm-color-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    background: var(--gm-surface);
+    border: 1px solid var(--gm-border);
+    border-radius: var(--gm-radius-sm);
+}
+
+.gm-color-input-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.gm-color-swatch {
+    width: 34px;
+    height: 34px;
+    padding: 2px;
+    border-radius: var(--gm-radius-xs);
+    border: 1px solid var(--gm-border-strong);
+    background: var(--gm-surface-elevated);
+    cursor: pointer;
+}
+
+.gm-color-hex {
+    width: 88px !important;
+    min-height: 34px !important;
+    padding: 5px 8px !important;
+    font-family: var(--gm-font-mono);
+    font-size: 12px !important;
+    text-transform: uppercase;
+}
+
+.gm-theme-preview {
+    background: var(--gm-bg);
+    border: 1px solid var(--gm-border);
+    border-radius: var(--gm-radius-md);
+    padding: 12px;
+}
+
+.gm-theme-preview__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-size: 12px;
+}
+
+.gm-theme-preview__brand {
+    font-weight: 700;
+    color: var(--gm-text-primary);
+}
+
+.gm-theme-preview__accent {
+    color: var(--gm-accent, var(--gm-info));
+    font-weight: 600;
+}
+
+.gm-theme-preview__card {
+    background: var(--gm-surface);
+    border: 1px solid var(--gm-border);
+    border-radius: var(--gm-radius-sm);
+    padding: 10px 12px;
+}
+
+.gm-theme-preview__btn {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: var(--gm-radius-xs);
+    background: var(--gm-primary);
+    color: var(--gm-primary-ink);
+    font-size: 11.5px;
+    font-weight: 600;
+}
+
+.gm-theme-preview__link {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--gm-accent, var(--gm-info));
 }
 
 /* Responsive */

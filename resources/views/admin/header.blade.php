@@ -58,10 +58,10 @@
                     </div>
                 </li>
                 @if (\Auth::user()->type == 'super admin' || \Auth::user()->type == 'owner')
-                    <li class="dropdown pc-h-item pc-mega-menu" data-bs-toggle="tooltip" data-bs-original-title="{{__('Theme Settings')}}" data-bs-placement="bottom">
+                    <li class="dropdown pc-h-item pc-mega-menu" data-bs-toggle="tooltip" data-bs-original-title="{{__('Color Theme')}}" data-bs-placement="bottom">
                         <a href="#" class="pc-head-link head-link-secondary dropdown-toggle arrow-none me-0"
-                            data-bs-toggle="offcanvas" data-bs-target="#offcanvas_pc_layout">
-                            <i class="ti ti-settings"></i>
+                            data-bs-toggle="offcanvas" data-bs-target="#offcanvas_pc_layout" aria-label="{{__('Color Theme')}}">
+                            <i class="ti ti-palette"></i>
                         </a>
                     </li>
                 @endif
