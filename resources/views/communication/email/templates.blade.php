@@ -200,11 +200,12 @@
                             </label>
                             <div class="d-flex flex-wrap gap-1">
                                 @foreach ($templateVariables as $varKey => $varLabel)
+                                    @php $varToken = '{' . '{' . $varKey . '}' . '}'; @endphp
                                     <button type="button" class="btn btn-sm btn-outline-secondary gm-var-chip"
-                                        data-var="{{ '{{' . $varKey . '}}' }}"
+                                        data-var="{{ $varToken }}"
                                         title="{{ $varLabel }}"
                                         style="font-family: 'JetBrains Mono', monospace; font-size: 11.5px;">
-                                        {{ '{{' . $varKey . '}}' }}
+                                        {{ $varToken }}
                                     </button>
                                 @endforeach
                             </div>
@@ -243,14 +244,29 @@
 </div>
 @endsection
 
+@php
+    $tplJsConfig = [
+        'storeUrl' => route('communication.email.templates.store'),
+        'baseUrl' => route('communication.email.templates'),
+        'loginUrl' => route('login'),
+        'presets' => $defaultPresets,
+        'gymName' => !empty(getSettingsValByName('company_name'))
+            ? getSettingsValByName('company_name')
+            : (!empty(getSettingsValByName('app_name')) ? getSettingsValByName('app_name') : 'Bengrid'),
+        'createTitle' => __('Create Email Template'),
+        'editTitle' => __('Edit Email Template'),
+        'archiveConfirm' => __('Archive this email template?'),
+    ];
+@endphp
 @push('script-page')
 <script>
 (function () {
+    const cfg = @json($tplJsConfig);
     const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-    const storeUrl = @json(route('communication.email.templates.store'));
-    const baseUrl = @json(url('communication/email/templates'));
-    const presets = @json($defaultPresets);
-    const gymName = @json(!empty(getSettingsValByName('company_name')) ? getSettingsValByName('company_name') : (!empty(getSettingsValByName('app_name')) ? getSettingsValByName('app_name') : 'Bengrid'));
+    const storeUrl = cfg.storeUrl;
+    const baseUrl = cfg.baseUrl;
+    const presets = cfg.presets || [];
+    const gymName = cfg.gymName || 'Bengrid';
 
     const modalEl = document.getElementById('gmEmailTplModal');
     const previewEl = document.getElementById('gmEmailPreviewModal');
@@ -286,7 +302,7 @@
 
     function openCreateModal() {
         clearError();
-        document.getElementById('gmEmailTplModalTitle').textContent = @json(__('Create Email Template'));
+        document.getElementById('gmEmailTplModalTitle').textContent = cfg.createTitle;
         document.getElementById('gmTplPresetBar').classList.remove('d-none');
         fields.id.value = '';
         fields.name.value = '';
@@ -301,7 +317,7 @@
 
     function openEditModal(tpl) {
         clearError();
-        document.getElementById('gmEmailTplModalTitle').textContent = @json(__('Edit Email Template'));
+        document.getElementById('gmEmailTplModalTitle').textContent = cfg.editTitle;
         document.getElementById('gmTplPresetBar').classList.add('d-none');
         fields.id.value = tpl.id || '';
         fields.name.value = tpl.name || '';
@@ -367,7 +383,7 @@
                         offer_title: '20% Off Annual Renewal',
                         discount_code: 'FIT20',
                         valid_until: new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10),
-                        login_url: @json(route('login')),
+                        login_url: cfg.loginUrl,
                     }
                 })
             });
@@ -391,7 +407,7 @@
 
     document.querySelectorAll('.gm-tpl-archive').forEach(btn => {
         btn.addEventListener('click', async () => {
-            if (!confirm(@json(__('Archive this email template?')))) return;
+            if (!confirm(cfg.archiveConfirm)) return;
             const id = btn.getAttribute('data-id');
             const res = await fetch(`${baseUrl}/${id}/archive`, {
                 method: 'POST',

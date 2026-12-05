@@ -1414,3 +1414,79 @@ body.gymit-app .pc-sidebar .pc-submenu .pc-item.active > .pc-link .pc-micon {
 .gm-avatar-md { width: 42px; height: 42px; }
 .gm-avatar-lg { width: 64px; height: 64px; }
 .gm-avatar-xl { width: 88px; height: 88px; }
+
+/* ============================================================================
+   MOBILE HEADER LOGO & BENGRID YELLOW HEADER CONTROLS (NO PURPLE)
+   ============================================================================ */
+.gm-mobile-header-logo {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+}
+
+.gm-mobile-header-logo img {
+    height: 38px;
+    width: auto;
+    max-width: 145px;
+    object-fit: contain;
+    display: block;
+}
+
+body.gymit-app .pc-header .pc-head-link.head-link-secondary,
+body.gymit-app .pc-header #sidebar-hide,
+body.gymit-app .pc-header #mobile-collapse,
+body.gymit-app .pc-header [data-bs-target="#offcanvas_pc_layout"] {
+    background: rgba(247, 172, 43, 0.14) !important;
+    color: var(--gm-primary, #F7AC2B) !important;
+    border: 1px solid rgba(247, 172, 43, 0.34) !important;
+    border-radius: 10px !important;
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease !important;
+}
+
+body.gymit-app .pc-header .pc-head-link.head-link-secondary i,
+body.gymit-app .pc-header #sidebar-hide i,
+body.gymit-app .pc-header #mobile-collapse i,
+body.gymit-app .pc-header [data-bs-target="#offcanvas_pc_layout"] i {
+    color: var(--gm-primary, #F7AC2B) !important;
+}
+
+body.gymit-app .pc-header .pc-head-link.head-link-secondary:hover,
+body.gymit-app .pc-header #sidebar-hide:hover,
+body.gymit-app .pc-header #mobile-collapse:hover,
+body.gymit-app .pc-header [data-bs-target="#offcanvas_pc_layout"]:hover {
+    background: var(--gm-primary, #F7AC2B) !important;
+    color: var(--gm-primary-ink, #141517) !important;
+    border-color: var(--gm-primary, #F7AC2B) !important;
+}
+
+body.gymit-app .pc-header .pc-head-link.head-link-secondary:hover i,
+body.gymit-app .pc-header #sidebar-hide:hover i,
+body.gymit-app .pc-header #mobile-collapse:hover i,
+body.gymit-app .pc-header [data-bs-target="#offcanvas_pc_layout"]:hover i {
+    color: var(--gm-primary-ink, #141517) !important;
+}
+
+body.gymit-app .pc-header .header-user-profile .pc-head-link.head-link-primary {
+    background: rgba(247, 172, 43, 0.10) !important;
+    border: 1px solid rgba(247, 172, 43, 0.28) !important;
+    color: var(--gm-primary, #F7AC2B) !important;
+}
+
+body.gymit-app .pc-header .header-user-profile .pc-head-link.head-link-primary:hover {
+    background: rgba(247, 172, 43, 0.22) !important;
+    border-color: var(--gm-primary, #F7AC2B) !important;
+}
+
+body.gymit-auth .btn-outline-secondary,
+body.gymit-app .btn-outline-secondary {
+    color: var(--gm-text-secondary, #D1D5DB) !important;
+    border-color: var(--gm-border-strong, #454954) !important;
+    background: transparent !important;
+}
+
+body.gymit-auth .btn-outline-secondary:hover,
+body.gymit-app .btn-outline-secondary:hover {
+    color: #FFFFFF !important;
+    border-color: var(--gm-primary, #F7AC2B) !important;
+    background: rgba(247, 172, 43, 0.12) !important;
+}

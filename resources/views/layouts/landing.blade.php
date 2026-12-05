@@ -728,6 +728,7 @@
                     </p>
                     <div class="gm-footer__tagline">Run smarter. Grow stronger. Go further.</div>
                     <div class="gm-footer__contact">
+                        <a href="mailto:admin@grekam.in">Email: admin@grekam.in</a>
                         <a href="tel:+919843199556">Call: +91 98431 99556</a>
                         <a href="https://wa.me/919843199556?text=Hi%20Bengrid%2C%20I%20would%20like%20to%20know%20more%20about%20Bengrid" target="_blank" rel="noopener noreferrer">WhatsApp: +91 98431 99556</a>
                     </div>

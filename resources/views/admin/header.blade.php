@@ -17,6 +17,19 @@
                         <i class="ti ti-menu-2"></i>
                     </a>
                 </li>
+                @php
+                    $mobileLogoUrl = gymLogoUrl(true);
+                    $mobileAppName = !empty(getSettingsValByName('app_name')) ? getSettingsValByName('app_name') : 'Bengrid';
+                @endphp
+                <li class="pc-h-item d-inline-flex d-lg-none align-items-center ms-2">
+                    <a href="{{ route('dashboard') }}" class="gm-mobile-header-logo" aria-label="{{ $mobileAppName }}">
+                        @if ($mobileLogoUrl)
+                            <img src="{{ $mobileLogoUrl }}" alt="{{ $mobileAppName }}" />
+                        @else
+                            <span class="fw-bold text-white">{{ $mobileAppName }}</span>
+                        @endif
+                    </a>
+                </li>
                 <li class="pc-h-item d-none d-md-inline-flex align-items-center ms-2">
                     <span class="gm-topbar-env">
                         <span class="gm-topbar-env__dot" aria-hidden="true"></span>
