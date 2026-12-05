@@ -521,6 +521,15 @@ Route::middleware(['auth', 'XSS'])->group(function () {
     Route::post('outlets', [\App\Http\Controllers\OutletController::class, 'store'])->name('outlets.store');
     Route::put('outlets/{id}', [\App\Http\Controllers\OutletController::class, 'update'])->name('outlets.update');
     Route::delete('outlets/{id}', [\App\Http\Controllers\OutletController::class, 'destroy'])->name('outlets.destroy');
+    Route::get('outlets/{id}/qr', [\App\Http\Controllers\OutletCheckinController::class, 'poster'])->name('outlets.qr.poster');
+    Route::get('outlets/{id}/qr/download', [\App\Http\Controllers\OutletCheckinController::class, 'downloadSvg'])->name('outlets.qr.download');
+    Route::post('outlets/{id}/qr/toggle', [\App\Http\Controllers\OutletCheckinController::class, 'toggleActive'])->name('outlets.qr.toggle');
+    Route::post('outlets/{id}/qr/regenerate', [\App\Http\Controllers\OutletCheckinController::class, 'regenerate'])->name('outlets.qr.regenerate');
+
+    // White-Label Settings, Website Login Embed & CRM Webhooks
+    Route::get('whitelabel', [\App\Http\Controllers\WhiteLabelController::class, 'index'])->name('whitelabel.index');
+    Route::post('whitelabel', [\App\Http\Controllers\WhiteLabelController::class, 'update'])->name('whitelabel.update');
+    Route::post('whitelabel/webhook-token/regenerate', [\App\Http\Controllers\WhiteLabelController::class, 'regenerateWebhookToken'])->name('whitelabel.webhook.regenerate');
 
     Route::post('trainees-import-csv', [\App\Http\Controllers\TraineeController::class, 'importCsv'])->name('trainees.import');
     Route::post('contact/{id}/convert', [\App\Http\Controllers\ContactController::class, 'convertToMember'])->name('contact.convert');
@@ -571,7 +580,7 @@ Route::prefix('app')->middleware(['auth', 'XSS'])->group(function () {
     });
 });
 
-// ------------------------------- mygym QR Attendance -------------------------------
+// ------------------------------- QR Attendance -------------------------------
 Route::prefix('app')->middleware(['auth', 'XSS'])->group(function () {
     Route::prefix('qr-attendance')->group(function () {
         Route::get('/', [\App\Http\Controllers\QrAttendanceController::class, 'index'])->name('qr.attendance.index');
@@ -580,3 +589,8 @@ Route::prefix('app')->middleware(['auth', 'XSS'])->group(function () {
         Route::get('{user}/download', [\App\Http\Controllers\QrAttendanceController::class, 'download'])->name('qr.attendance.download');
     });
 });
+
+// Public Outlet Common QR Check-In & White-Label Branded Portal Login
+Route::get('/checkin/{outlet}/{sig}', [\App\Http\Controllers\OutletCheckinController::class, 'show'])->name('outlet.checkin.show');
+Route::post('/checkin/{outlet}/{sig}', [\App\Http\Controllers\OutletCheckinController::class, 'submit'])->name('outlet.checkin.submit');
+Route::get('/portal/{slug}/login', [\App\Http\Controllers\WhiteLabelController::class, 'portalLogin'])->name('whitelabel.portal.login');

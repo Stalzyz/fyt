@@ -87,7 +87,16 @@
                                 <td>{{ trim( implode(', ', array_filter([$o->address, $o->city, $o->country])) ) ?: '—' }}</td>
                                 <td class="small">{{ $o->operating_hours ?: '—' }}</td>
                                 <td><x-gymit.status-badge :status="($o->is_active ?? true) ? 'active' : 'disabled'" /></td>
-                                <td class="text-end">
+                                <td class="text-end text-nowrap">
+                                    <a href="{{ route('outlets.qr.poster', $o->id) }}" class="btn btn-sm btn-primary me-1" title="{{ __('Common Check-In QR Poster') }}">
+                                        <i class="ti ti-qrcode me-1"></i>{{ __('Check-In QR') }}
+                                    </a>
+                                    <form method="POST" action="{{ route('outlets.qr.toggle', $o->id) }}" class="d-inline me-1">
+                                        @csrf
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                            {{ ($o->is_active ?? true) ? __('Pause') : __('Enable') }}
+                                        </button>
+                                    </form>
                                     <form method="POST" action="{{ route('outlets.destroy', $o->id) }}" class="d-inline" onsubmit="return confirm('Delete this outlet?');">
                                         @csrf
                                         @method('DELETE')

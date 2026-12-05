@@ -1490,3 +1490,90 @@ body.gymit-app .btn-outline-secondary:hover {
     border-color: var(--gm-primary, #F7AC2B) !important;
     background: rgba(247, 172, 43, 0.12) !important;
 }
+
+/* ============================================================================
+   HIGH-CONTRAST SELECT2 & DROPDOWN MENUS (DARK CHARCOAL + BENGRID AMBER)
+   ============================================================================ */
+.select2-container--default .select2-dropdown,
+body.gymit-app .select2-dropdown {
+    background-color: var(--gm-surface, #202226) !important;
+    border: 1px solid var(--gm-border-strong, #454954) !important;
+    border-radius: 10px !important;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55) !important;
+    color: #FFFFFF !important;
+    overflow: hidden;
+}
+
+.select2-container--default .select2-search--dropdown {
+    background-color: var(--gm-surface-subtle, #1A1B1E) !important;
+    padding: 8px !important;
+    border-bottom: 1px solid var(--gm-border, #32353E) !important;
+}
+
+.select2-container--default .select2-search--dropdown .select2-search__field {
+    background-color: var(--gm-bg, #141517) !important;
+    border: 1px solid var(--gm-border-strong, #454954) !important;
+    border-radius: 7px !important;
+    color: #FFFFFF !important;
+    padding: 7px 10px !important;
+    outline: none !important;
+}
+
+.select2-container--default .select2-search--dropdown .select2-search__field:focus {
+    border-color: var(--gm-primary, #F7AC2B) !important;
+}
+
+.select2-container--default .select2-results__option {
+    background-color: var(--gm-surface, #202226) !important;
+    color: #E5E7EB !important;
+    padding: 9px 12px !important;
+    font-size: 13.5px !important;
+}
+
+.select2-container--default .select2-results__option[aria-selected="true"],
+.select2-container--default .select2-results__option--selected {
+    background-color: rgba(247, 172, 43, 0.18) !important;
+    color: var(--gm-primary, #F7AC2B) !important;
+    font-weight: 600 !important;
+}
+
+.select2-container--default .select2-results__option--highlighted[aria-selected],
+.select2-container--default .select2-results__option--highlighted {
+    background-color: var(--gm-primary, #F7AC2B) !important;
+    color: var(--gm-primary-ink, #141517) !important;
+    font-weight: 600 !important;
+}
+
+.select2-container--default .select2-selection--single,
+.select2-container--default .select2-selection--multiple {
+    background-color: var(--gm-bg, #141517) !important;
+    border: 1px solid var(--gm-border, #32353E) !important;
+    color: #FFFFFF !important;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+    color: #FFFFFF !important;
+}
+
+body.gymit-app select.form-select option,
+body.gymit-app select.form-control option {
+    background-color: #202226;
+    color: #FFFFFF;
+}
+
+body.gymit-app .dropdown-menu {
+    background-color: var(--gm-surface, #202226) !important;
+    border: 1px solid var(--gm-border-strong, #454954) !important;
+    color: #FFFFFF !important;
+}
+
+body.gymit-app .dropdown-item {
+    color: #E5E7EB !important;
+}
+
+body.gymit-app .dropdown-item:hover,
+body.gymit-app .dropdown-item:focus,
+body.gymit-app .dropdown-item.active {
+    background-color: rgba(247, 172, 43, 0.15) !important;
+    color: var(--gm-primary, #F7AC2B) !important;
+}

@@ -6,10 +6,10 @@
     'use strict';
 
     const DEFAULTS = {
-        bg: '#10131B',
-        primary: '#39E600',
-        secondary: '#191F2B',
-        accent: '#559BFF',
+        bg: '#141517',
+        primary: '#F7AC2B',
+        secondary: '#202226',
+        accent: '#F7AC2B',
     };
 
     const HEX_RE = /^#[A-Fa-f0-9]{6}$/;
@@ -32,7 +32,7 @@
     function contrastInk(hex) {
         const [r, g, b] = hexToRgb(hex);
         const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-        return lum > 0.56 ? '#081205' : '#FFFFFF';
+        return lum > 0.56 ? '#141517' : '#FFFFFF';
     }
 
     function applyThemeColors(colors) {

@@ -12,7 +12,7 @@
     $facilityRoutes = ['locker.index', 'event.index', 'product.index', 'product-booking.index'];
     $commsRoutes = ['note.index'];
     $teamRoutes = ['outlets.index', 'users.index', 'logged.history', 'role.index', 'role.create', 'role.edit'];
-    $settingsRoutes = ['setting.index', 'category.index', 'event-type.index', 'notification.index', 'subscriptions.index'];
+    $settingsRoutes = ['setting.index', 'whitelabel.index', 'category.index', 'event-type.index', 'notification.index', 'subscriptions.index'];
     $cmsRoutes = ['homepage.index', 'FAQ.index', 'pages.index', 'footerSetting', 'authPage.index'];
     $couponRoutes = ['coupons.index', 'coupons.history'];
 @endphp
@@ -523,6 +523,11 @@
                                         <li class="pc-item {{ $routeName === 'setting.index' ? 'active' : '' }}">
                                             <a class="pc-link" href="{{ route('setting.index') }}"><span class="pc-micon"><i class="ti ti-adjustments"></i></span>{{ __('Organisation Settings') }}</a>
                                         </li>
+                                        @if (\Auth::user()->type === 'owner')
+                                            <li class="pc-item {{ $routeName === 'whitelabel.index' ? 'active' : '' }}">
+                                                <a class="pc-link" href="{{ route('whitelabel.index') }}"><span class="pc-micon"><i class="ti ti-world"></i></span>{{ __('White-Label & CRM Webhooks') }}</a>
+                                            </li>
+                                        @endif
                                     @endif
                                     @if (Gate::check('manage category'))
                                         <li class="pc-item {{ $routeName === 'category.index' ? 'active' : '' }}">

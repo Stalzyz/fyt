@@ -49,7 +49,7 @@ class OutletController extends Controller
             'city' => $data['city'] ?? null,
             'country' => $data['country'] ?? null,
             'phone' => $data['phone'] ?? null,
-            'timezone' => $data['timezone'] ?: 'UTC',
+            'timezone' => ($data['timezone'] ?? null) ?: 'Asia/Kolkata',
             'operating_hours' => $data['operating_hours'] ?? null,
             'manager_id' => $managerId,
             'is_active' => true,
@@ -80,7 +80,7 @@ class OutletController extends Controller
             'city' => $data['city'] ?? null,
             'country' => $data['country'] ?? null,
             'phone' => $data['phone'] ?? null,
-            'timezone' => $data['timezone'] ?: ($outlet->timezone ?: 'UTC'),
+            'timezone' => ($data['timezone'] ?? null) ?: ($outlet->timezone ?: 'Asia/Kolkata'),
             'operating_hours' => $data['operating_hours'] ?? null,
             'manager_id' => ! empty($data['manager_id'])
                 ? User::where('parent_id', $orgId)->where('id', $data['manager_id'])->value('id')
