@@ -300,74 +300,39 @@ if (!function_exists('parentId')) {
     }
 }
 if (!function_exists('assignSubscription')) {
-    function assignSubscription($id)
+    function assignSubscription($id, bool $useTrial = false)
     {
-        $subscription = Subscription::find($id);
-        if ($subscription) {
-            Auth::user()->subscription = $subscription->id;
-            if ($subscription->interval == 'Monthly') {
-                uth::user()->subscription_expire_date = Carbon::now()->addMonths(1)->isoFormat('YYYY-MM-DD');
-            } elseif ($subscription->interval == 'Quarterly') {
-                Auth::user()->subscription_expire_date = Carbon::now()->addMonths(3)->isoFormat('YYYY-MM-DD');
-            } elseif ($subscription->interval == 'Yearly') {
-                Auth::user()->subscription_expire_date = Carbon::now()->addYears(1)->isoFormat('YYYY-MM-DD');
-            } else {
-                Auth::user()->subscription_expire_date = Carbon::now()->addMonths(1)->isoFormat('YYYY-MM-DD');
-            }
-            Auth::user()->save();
-
-            $users = User::where('parent_id', '=', parentId())->whereNotIn('type', ['super admin', 'owner'])->get();
-
-            if ($subscription->user_limit == 0) {
-                foreach ($users as $user) {
-                    $user->is_active = 1;
-                    $user->save();
-                }
-            } else {
-                $userCount = 0;
-                foreach ($users as $user) {
-                    $userCount++;
-                    if ($userCount <= $subscription->user_limit) {
-                        $user->is_active = 1;
-                        $user->save();
-                    } else {
-                        $user->is_active = 0;
-                        $user->save();
-                    }
-                }
-            }
-            return [
-                'is_success' => true,
-            ];
-        } else {
-            return [
-                'is_success' => false,
-                'error' => 'Subscription is deleted.',
-            ];
+        $owner = Auth::user();
+        if (! $owner) {
+            return ['is_success' => false, 'error' => 'Not authenticated.'];
         }
+
+        return assignManuallySubscription($id, $owner->id, $useTrial);
     }
 }
 if (!function_exists('assignManuallySubscription')) {
-    function assignManuallySubscription($id, $userId)
+    function assignManuallySubscription($id, $userId, bool $useTrial = false)
     {
         $owner = User::find($userId);
         $subscription = Subscription::find($id);
+        if (! $owner) {
+            return [
+                'is_success' => false,
+                'error' => 'Organisation user not found.',
+            ];
+        }
         if ($subscription) {
             $owner->subscription = $subscription->id;
-            if ($subscription->interval == 'Monthly') {
-                $owner->subscription_expire_date = Carbon::now()->addMonths(1)->isoFormat('YYYY-MM-DD');
-            } elseif ($subscription->interval == 'Quarterly') {
-                $owner->subscription_expire_date = Carbon::now()->addMonths(3)->isoFormat('YYYY-MM-DD');
-            } elseif ($subscription->interval == 'Yearly') {
-                $owner->subscription_expire_date = Carbon::now()->addYears(1)->isoFormat('YYYY-MM-DD');
-            } else {
-                $owner->subscription_expire_date = Carbon::now()->addMonths(1)->isoFormat('YYYY-MM-DD');
-            }
+            $owner->subscription_expire_date = $subscription->calculateExpiryDate(Carbon::today(), $useTrial);
+            $owner->is_active = 1;
             $owner->save();
 
-            $users = User::where('parent_id', '=', parentId())->whereNotIn('type', ['super admin', 'owner'])->get();
+            // Always scope to THIS owner's workspace ($owner->id), never Super Admin's parentId()!
+            $users = User::where('parent_id', '=', $owner->id)
+                ->whereNotIn('type', ['super admin', 'owner', 'trainee', 'trainer'])
+                ->get();
 
-            if ($subscription->user_limit == 0) {
+            if ((int) $subscription->user_limit <= 0) {
                 foreach ($users as $user) {
                     $user->is_active = 1;
                     $user->save();
@@ -376,17 +341,14 @@ if (!function_exists('assignManuallySubscription')) {
                 $userCount = 0;
                 foreach ($users as $user) {
                     $userCount++;
-                    if ($userCount <= $subscription->user_limit) {
-                        $user->is_active = 1;
-                        $user->save();
-                    } else {
-                        $user->is_active = 0;
-                        $user->save();
-                    }
+                    $user->is_active = $userCount <= (int) $subscription->user_limit ? 1 : 0;
+                    $user->save();
                 }
             }
+
             return [
                 'is_success' => true,
+                'expire_date' => $owner->subscription_expire_date,
             ];
         } else {
             return [

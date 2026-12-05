@@ -20,6 +20,16 @@ class OutletController extends Controller
     public function store(Request $request)
     {
         $orgId = parentId();
+        $owner = User::find($orgId);
+        if ($owner && $owner->isSubscriptionExpired()) {
+            return redirect()->back()->withInput()->with('error', __('Your trial or subscription plan has ended. Please renew or upgrade your plan to add outlets.'));
+        }
+        $subscription = $owner ? \App\Models\Subscription::find($owner->subscription) : null;
+        $outletLimit = (int) ($subscription->outlet_limit ?? 0);
+        if ($subscription && $outletLimit > 0 && Outlet::forOrganization($orgId)->count() >= $outletLimit) {
+            return redirect()->back()->withInput()->with('error', __('Your outlet limit is reached. Please upgrade your subscription.'));
+        }
+
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'address' => 'nullable|string|max:255',

@@ -235,12 +235,13 @@
                                                         {{-- <ul class="d-flex flex-column gap-2 mt-3"> --}}
                                                         <ul class="gap-2 mt-3 plan_change_info customCheckdef{{ $subscription_key }}"
                                                             style="display:{{ $subscription->id == $user->subscription ? 'block' : 'none' }}">
-                                                            <li>{{ __('User Limit') }} {{ $subscription->user_limit }}
-                                                            </li>
-                                                            <li>{{ __('Coach Limit') }} {{ $subscription->trainer_limit }}
-                                                            </li>
-                                                            <li>{{ __('Member Limit') }} {{ $subscription->trainee_limit }}
-                                                            </li>
+                                                            <li>{{ __('User Limit:') }} {{ \App\Models\Subscription::formatLimit($subscription->user_limit) }}</li>
+                                                            <li>{{ __('Coach Limit:') }} {{ \App\Models\Subscription::formatLimit($subscription->trainer_limit) }}</li>
+                                                            <li>{{ __('Member Limit:') }} {{ \App\Models\Subscription::formatLimit($subscription->trainee_limit) }}</li>
+                                                            <li>{{ __('Outlet Limit:') }} {{ \App\Models\Subscription::formatLimit($subscription->outlet_limit ?? 0) }}</li>
+                                                            @if ((int) ($subscription->trial_days ?? 0) > 0)
+                                                                <li>{{ __('Trial Period:') }} {{ (int) $subscription->trial_days }} {{ __('Days') }}</li>
+                                                            @endif
                                                             @if ($subscription->enabled_logged_history)
                                                                 <li>{{ __('Enabled') }} {{ __('Logged History') }}</li>
                                                             @else
@@ -250,50 +251,40 @@
                                                     @endforeach
                                                 </div>
                                                 <div class="col-sm-7">
-                                                    <div class="course-price">
+                                                    <div class="d-flex flex-column gap-3">
                                                         @foreach ($subscriptions as $sitem_key => $item)
-                                                            <div class="form-check p-0">
-                                                                <input type="radio" name="radio1"
-                                                                    class="form-check-input input-primary plan_change"
-                                                                    {{ $item->id == $user->subscription ? 'checked' : '' }}
-                                                                    id="customCheckdef{{ $sitem_key }}" />
-                                                                <label class="form-check-label d-block"
-                                                                    for="customCheckdef{{ $sitem_key }}">
-                                                                    <span class="d-flex align-items-center">
-                                                                        <span class="flex-grow-1 me-3">
-                                                                            <span
-                                                                                class="h5 d-block">{{ $item->title }}</span>
-                                                                            @if ($item->id == $user->subscription)
-                                                                                <span
-                                                                                    class="badge">{{ $item->id == $user->subscription ? __('Active') : __('Click to Select') }}</span>
-                                                                            @else
-                                                                                {!! Form::open([
-                                                                                    'method' => 'POST',
-                                                                                    'route' => [
-                                                                                        'subscription.manual_assign_package',
-                                                                                        [\Illuminate\Support\Facades\Crypt::encrypt($item->id), $user->id],
-                                                                                    ],
-                                                                                ]) !!}
-                                                                                <a class="text-danger confirm_dialog"
-                                                                                    data-dialog-title="{{ __('Are you sure want to Change Package?') }}"
-                                                                                    data-dialog-text="{{ __('This record can not be restore after change. Do you want to confirm?') }}"
-                                                                                    data-bs-toggle="tooltip"
-                                                                                    data-bs-original-title="{{ __('Select') }}"
-                                                                                    href="#"> <span
-                                                                                        class="badge">{{ $item->id == $user->subscription ? __('Active') : __('Click to Select') }}</span>
-                                                                                </a>
-                                                                                {!! Form::close() !!}
-                                                                            @endif
-                                                                        </span>
-                                                                        <span class="flex-shrink-0">
-                                                                            <span class="h3 mb-0">
-                                                                                {{ $item->package_amount }}{{ subscriptionPaymentSettings()['CURRENCY_SYMBOL'] }}/
-                                                                                <span
-                                                                                    class="text-sm">{{ $item->interval }}</span>
+                                                            @php
+                                                                $isCurrent = (int) $item->id === (int) $user->subscription;
+                                                                $userSubStatus = $user->subscriptionStatus();
+                                                            @endphp
+                                                            <div class="p-3 rounded border d-flex flex-wrap align-items-center justify-content-between gap-2"
+                                                                style="border-color: {{ $isCurrent ? 'var(--gm-primary, #F7AC2B)' : 'var(--gm-border, #32353E)' }} !important; background: {{ $isCurrent ? 'rgba(247,172,43,0.08)' : 'var(--gm-surface-elevated, #282A30)' }};">
+                                                                <div>
+                                                                    <div class="d-flex align-items-center gap-2">
+                                                                        <span class="h5 mb-0 text-white">{{ $item->title }}</span>
+                                                                        @if ($isCurrent)
+                                                                            <span class="badge {{ $userSubStatus['is_expired'] ? 'text-bg-danger' : 'text-bg-success' }}">
+                                                                                {{ $userSubStatus['is_expired'] ? __('Expired') : __('Current Plan') }}
                                                                             </span>
-                                                                        </span>
-                                                                    </span>
-                                                                </label>
+                                                                        @endif
+                                                                    </div>
+                                                                    <div class="small text-muted mt-1">
+                                                                        {{ subscriptionPaymentSettings()['CURRENCY_SYMBOL'] }}{{ $item->package_amount }} / {{ $item->interval }}
+                                                                        @if ((int) ($item->trial_days ?? 0) > 0)
+                                                                            &middot; {{ (int) $item->trial_days }}d {{ __('Trial') }}
+                                                                        @endif
+                                                                    </div>
+                                                                </div>
+                                                                <div>
+                                                                    <form method="POST"
+                                                                        action="{{ route('subscription.manual_assign_package', [\Illuminate\Support\Facades\Crypt::encrypt($item->id), $user->id]) }}"
+                                                                        onsubmit="return confirm('{{ __('Activate') }} {{ addslashes($item->title) }} {{ __('for') }} {{ addslashes($user->name) }}?');">
+                                                                        @csrf
+                                                                        <button type="submit" class="btn btn-sm {{ $isCurrent ? 'btn-outline-primary' : 'btn-primary' }}">
+                                                                            {{ $isCurrent ? __('Renew / Re-Enable') : __('Activate Plan') }}
+                                                                        </button>
+                                                                    </form>
+                                                                </div>
                                                             </div>
                                                         @endforeach
                                                     </div>

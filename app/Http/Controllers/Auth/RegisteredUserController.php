@@ -60,14 +60,19 @@ class RegisteredUserController extends Controller
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
+        $defaultPlan = \App\Models\Subscription::where('interval', 'Trial')->first()
+            ?? \App\Models\Subscription::find(1)
+            ?? \App\Models\Subscription::first();
         $userData = [
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
             'type' => 'owner',
             'lang' => 'english',
-            'subscription' => 1,
-            'subscription_expire_date' => Carbon::now()->addMonths(1)->isoFormat('YYYY-MM-DD'),
+            'subscription' => $defaultPlan ? $defaultPlan->id : 1,
+            'subscription_expire_date' => $defaultPlan
+                ? $defaultPlan->calculateExpiryDate(Carbon::today(), true)
+                : Carbon::today()->addDays(14)->toDateString(),
             'parent_id' => 1,
         ];
         $owner_email_verification = getSettingsValByName('owner_email_verification');

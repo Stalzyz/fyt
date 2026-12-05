@@ -106,8 +106,11 @@ class TraineeController extends Controller
         }
 
         $authUser = User::find($orgId);
+        if ($authUser && $authUser->isSubscriptionExpired()) {
+            return redirect()->back()->withInput()->with('error', __('Your trial or subscription plan has ended. Please renew or upgrade your plan to add members.'));
+        }
         $subscription = $authUser ? Subscription::find($authUser->subscription) : null;
-        if ($authUser && $subscription && $subscription->trainee_limit != 0 && $authUser->totalTrainee() >= $subscription->trainee_limit) {
+        if ($authUser && $subscription && (int) $subscription->trainee_limit > 0 && $authUser->totalTrainee() >= (int) $subscription->trainee_limit) {
             return redirect()->back()->withInput()->with('error', __('Your member limit is reached. Please upgrade your subscription.'));
         }
 

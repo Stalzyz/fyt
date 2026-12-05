@@ -63,58 +63,85 @@ class InvoiceController extends Controller
                     'invoice_id' => 'required',
                     'invoice_date' => 'required',
                     'invoice_due_date' => 'required',
+                    'types' => 'required|array|min:1',
                 ]
             );
             if ($validator->fails()) {
                 $messages = $validator->getMessageBag();
 
-                return redirect()->back()->with('error', $messages->first());
+                return redirect()->back()->withInput()->with('error', $messages->first());
             }
 
-            $invoice = new Invoice();
-            $invoice->invoice_id = $request->invoice_id;
-            $invoice->user_id = $request->user_id;
-            $invoice->invoice_date = $request->invoice_date;
-            $invoice->invoice_due_date = $request->invoice_due_date;
-            $invoice->status = 'unpaid';
-            $invoice->parent_id = parentId();
-            $invoice->save();
-            $types = $request->types;
-
-            for ($i = 0; $i < count($types); $i++) {
-                $invoiceItem = new InvoiceItem();
-                $invoiceItem->invoice_id = $invoice->id;
-                $invoiceItem->type_id = $types[$i]['type_id'];
-                $invoiceItem->title = $types[$i]['title'];
-                $invoiceItem->amount = $types[$i]['amount'];
-                $invoiceItem->description = $types[$i]['description'];
-                $invoiceItem->save();
+            $rawTypes = array_values(is_array($request->types) ? $request->types : []);
+            $validItems = [];
+            foreach ($rawTypes as $row) {
+                if (! is_array($row)) {
+                    continue;
+                }
+                $hasAny = ! empty($row['type_id']) || ! empty($row['title']) || (isset($row['amount']) && $row['amount'] !== '' && $row['amount'] !== null);
+                if (! $hasAny) {
+                    continue;
+                }
+                if (! isset($row['amount']) || $row['amount'] === '' || $row['amount'] === null || ! is_numeric($row['amount'])) {
+                    return redirect()->back()->withInput()->with('error', __('Please enter a valid numeric amount for every invoice item.'));
+                }
+                $validItems[] = [
+                    'type_id' => ! empty($row['type_id']) ? (int) $row['type_id'] : 0,
+                    'title' => trim((string) ($row['title'] ?? '')) ?: __('Invoice Item'),
+                    'amount' => (float) $row['amount'],
+                    'description' => trim((string) ($row['description'] ?? '')),
+                ];
             }
+
+            if (empty($validItems)) {
+                return redirect()->back()->withInput()->with('error', __('Please add at least one invoice line item with an amount.'));
+            }
+
+            $invoice = \DB::transaction(function () use ($request, $validItems) {
+                $invoice = new Invoice();
+                $invoice->invoice_id = $request->invoice_id;
+                $invoice->user_id = $request->user_id;
+                $invoice->invoice_date = $request->invoice_date;
+                $invoice->invoice_due_date = $request->invoice_due_date;
+                $invoice->status = 'unpaid';
+                $invoice->parent_id = parentId();
+                $invoice->save();
+
+                foreach ($validItems as $item) {
+                    $invoiceItem = new InvoiceItem();
+                    $invoiceItem->invoice_id = $invoice->id;
+                    $invoiceItem->type_id = $item['type_id'];
+                    $invoiceItem->title = $item['title'];
+                    $invoiceItem->amount = $item['amount'];
+                    $invoiceItem->description = $item['description'];
+                    $invoiceItem->save();
+                }
+
+                return $invoice;
+            });
 
             $module = 'invoice_create';
             $notification = Notification::where('parent_id', parentId())->where('module', $module)->first();
             $setting = settings();
             $errorMessage = '';
 
-            if (!empty($notification) && $notification->enabled_email == 1) {
+            if (!empty($notification) && $notification->enabled_email == 1 && !empty(optional($invoice->users)->email)) {
                 $notificationResponse = MessageReplace($notification, $invoice->id);
 
                 $data['subject'] = $notificationResponse['subject'];
                 $data['message'] = $notificationResponse['message'];
                 $data['module'] = $module;
-                $data['logo'] = $setting['company_logo'];
+                $data['logo'] = $setting['company_logo'] ?? 'bengrid-logo.png';
                 $to = $invoice->users->email;
 
                 $response = commonEmailSend($to, $data);
 
-                if ($response['status'] == 'error') {
-                    $errorMessage = $response['message'];
+                if (($response['status'] ?? '') == 'error') {
+                    $errorMessage = $response['message'] ?? '';
                 }
             }
 
-
-
-            return redirect()->route('invoices.index')->with('success', __('Invoice successfully created.') . '</br>' . $errorMessage);
+            return redirect()->route('invoices.index')->with('success', __('Invoice successfully created.') . ($errorMessage ? ' ' . $errorMessage : ''));
         } else {
             return redirect()->back()->with('error', __('Permission Denied!'));
         }
@@ -173,19 +200,25 @@ class InvoiceController extends Controller
             $invoice->invoice_date = $request->invoice_date;
             $invoice->invoice_due_date = $request->invoice_due_date;
             $invoice->save();
-            $types = $request->types;
+            $types = array_values(is_array($request->types) ? $request->types : []);
 
-            for ($i = 0; $i < count($types); $i++) {
-                $invoiceItem = InvoiceItem::find($types[$i]['id']);
+            foreach ($types as $row) {
+                if (! is_array($row)) {
+                    continue;
+                }
+                if (! isset($row['amount']) || $row['amount'] === '' || $row['amount'] === null || ! is_numeric($row['amount'])) {
+                    continue;
+                }
+                $invoiceItem = ! empty($row['id']) ? InvoiceItem::find($row['id']) : null;
                 if ($invoiceItem == null) {
                     $invoiceItem = new InvoiceItem();
                     $invoiceItem->invoice_id = $invoice->id;
                 }
 
-                $invoiceItem->type_id = $types[$i]['type_id'];
-                $invoiceItem->title = $types[$i]['title'];
-                $invoiceItem->amount = $types[$i]['amount'];
-                $invoiceItem->description = $types[$i]['description'];
+                $invoiceItem->type_id = ! empty($row['type_id']) ? (int) $row['type_id'] : 0;
+                $invoiceItem->title = trim((string) ($row['title'] ?? '')) ?: __('Invoice Item');
+                $invoiceItem->amount = (float) $row['amount'];
+                $invoiceItem->description = trim((string) ($row['description'] ?? ''));
                 $invoiceItem->save();
             }
 

@@ -63,11 +63,10 @@ class AuthenticatedSessionController extends Controller
             return redirect()->route('login')->with('error', __('Verification required: Please check your email to verify your account before continuing.'));
         }
         userLoggedHistory();
-        if( $loginUser->type=='owner'){
-
-            if($loginUser->subscription_expire_date!=null && date('Y-m-d') > $loginUser->subscription_expire_date){
-                assignSubscription(1);
-                 return redirect()->intended(RouteServiceProvider::HOME)->with('error', __('Your subscription has ended, and access to premium features is now restricted. To continue using our services without interruption, please renew your plan or upgrade to a higher-tier package.'));
+        if ($loginUser->type == 'owner') {
+            $subStatus = $loginUser->subscriptionStatus();
+            if ($subStatus['is_expired']) {
+                return redirect()->intended(RouteServiceProvider::HOME)->with('error', __('Your trial or subscription plan has ended. Please renew or upgrade your plan to continue adding members and outlets.'));
             }
         }
         return redirect()->intended(RouteServiceProvider::HOME);

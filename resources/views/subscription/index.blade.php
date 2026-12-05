@@ -30,7 +30,17 @@
                 <div class="table-responsive">
                     <div class="price-card2">
                         @php
-                            $features = [__('User Limit'),__('Coach Limit'),__('Member Limit'), __('Enabled Logged History'), __('Coupon Applicable')];
+                            $features = [
+                                __('Trial Period'),
+                                __('User Limit'),
+                                __('Coach Limit'),
+                                __('Member Limit'),
+                                __('Outlet Limit'),
+                                __('Enabled Logged History'),
+                                __('White-Label Portal'),
+                                __('CRM & Automation'),
+                                __('Coupon Applicable'),
+                            ];
                         @endphp
                         <table class="table table-striped m-0">
                             <thead>
@@ -59,18 +69,54 @@
                                         @foreach ($subscriptions as $subscription)
                                             <td class="text-center">
                                                 @switch($feature)
+                                                    @case(__('Trial Period'))
+                                                        @if ((int) ($subscription->trial_days ?? 0) > 0)
+                                                            <span class="badge text-bg-warning">{{ (int) $subscription->trial_days }} {{ __('Days') }}</span>
+                                                        @elseif ($subscription->interval === 'Trial')
+                                                            <span class="badge text-bg-warning">14 {{ __('Days') }}</span>
+                                                        @else
+                                                            <span class="text-muted">{{ __('None') }}</span>
+                                                        @endif
+                                                    @break
                                                     @case(__('User Limit'))
-                                                        {{ $subscription->user_limit }}
+                                                        {{ \App\Models\Subscription::formatLimit($subscription->user_limit) }}
                                                     @break
                                                     @case(__('Coach Limit'))
-                                                    {{$subscription->trainer_limit}}
+                                                        {{ \App\Models\Subscription::formatLimit($subscription->trainer_limit) }}
                                                     @break
                                                     @case(__('Member Limit'))
-                                                    {{$subscription->trainee_limit}}
+                                                        {{ \App\Models\Subscription::formatLimit($subscription->trainee_limit) }}
+                                                    @break
+                                                    @case(__('Outlet Limit'))
+                                                        {{ \App\Models\Subscription::formatLimit($subscription->outlet_limit ?? 0) }}
                                                     @break
 
                                                     @case(__('Enabled Logged History'))
                                                         @if ($subscription->enabled_logged_history)
+                                                            <div class="bg-success text-white avtar avtar-xs icon">
+                                                                <i class="ti ti-check f-20"></i>
+                                                            </div>
+                                                        @else
+                                                            <div class="bg-danger text-white avtar avtar-xs icon">
+                                                                <i class="ti ti-x f-20"></i>
+                                                            </div>
+                                                        @endif
+                                                    @break
+
+                                                    @case(__('White-Label Portal'))
+                                                        @if (($subscription->enabled_whitelabel ?? 1) == 1)
+                                                            <div class="bg-success text-white avtar avtar-xs icon">
+                                                                <i class="ti ti-check f-20"></i>
+                                                            </div>
+                                                        @else
+                                                            <div class="bg-danger text-white avtar avtar-xs icon">
+                                                                <i class="ti ti-x f-20"></i>
+                                                            </div>
+                                                        @endif
+                                                    @break
+
+                                                    @case(__('CRM & Automation'))
+                                                        @if (($subscription->enabled_automation ?? 1) == 1)
                                                             <div class="bg-success text-white avtar avtar-xs icon">
                                                                 <i class="ti ti-check f-20"></i>
                                                             </div>

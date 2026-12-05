@@ -75,28 +75,54 @@ class PaymentController extends Controller
 
     public function subscriptionManualAssignPackage(Request $request, $id, $user_id)
     {
-        $subscriptionId = decrypt($id);
+        if (\Auth::user()->type !== 'super admin') {
+            return redirect()->back()->with('error', __('Permission denied.'));
+        }
+
+        try {
+            $subscriptionId = decrypt($id);
+        } catch (\Throwable $e) {
+            $subscriptionId = (int) $id;
+        }
+
+        $subscription = Subscription::find($subscriptionId);
+        $targetUser = \App\Models\User::find($user_id);
+
+        if (! $subscription || ! $targetUser) {
+            return redirect()->back()->with('error', __('Selected package or tenant account was not found.'));
+        }
 
         $coupon = $request->coupon;
-        $subscription = Subscription::find($subscriptionId);
+        $amount = ! empty($coupon) ? Coupon::couponApply($subscriptionId, $coupon) : (float) $subscription->package_amount;
+        $packageTransId = uniqid('MAN_', true);
 
-        $amount = Coupon::couponApply($subscriptionId, $coupon);
-        $packageTransId = uniqid('', true);
-
-        $data['user_id'] = $user_id;
-        $data['holder_name'] = $request->name;
+        $data['user_id'] = $targetUser->id;
+        $data['holder_name'] = $request->name ?: $targetUser->name;
         $data['subscription_id'] = $subscription->id;
         $data['amount'] = $amount;
         $data['subscription_transactions_id'] = $packageTransId;
-        $data['payment_type'] = 'Manually Assign By Super admin';
+        $data['payment_type'] = 'Manually Assigned By Super Admin';
         $data['status'] = 'Success';
         $data['receipt_url'] = '';
-        $order = PackageTransaction::transactionData($data);
-        $assignPlan = assignManuallySubscription($subscriptionId, $user_id);
+
+        PackageTransaction::transactionData($data);
+        $assignPlan = assignManuallySubscription($subscription->id, $targetUser->id, false);
+
+        if (! ($assignPlan['is_success'] ?? false)) {
+            return redirect()->back()->with('error', $assignPlan['error'] ?? __('Unable to assign package.'));
+        }
+
+        $expiryText = ! empty($assignPlan['expire_date'])
+            ? __('Valid until :date.', ['date' => $assignPlan['expire_date']])
+            : __('Unlimited validity.');
 
         return redirect()
             ->back()
-            ->with('success', __('Subscription payment successfully completed.'));
+            ->with('success', __(':plan activated for :user. :expiry', [
+                'plan' => $subscription->title,
+                'user' => $targetUser->name,
+                'expiry' => $expiryText,
+            ]));
     }
 
     public function subscriptionBankTransferAction($id, $status)

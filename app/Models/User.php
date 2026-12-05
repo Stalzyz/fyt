@@ -96,25 +96,139 @@ class User extends Authenticatable
     }
 
 
-    public function SubscriptionLeftDay()
+    public function subscriptionStatus(): array
     {
-        $Subscription = Subscription::find($this->subscription);
-        if ($Subscription->interval == 'Unlimited') {
-            $return = '<span class="text-success">'.__('Unlimited Days Left').'</span>';
-        } else {
-            $date1 = date_create(date('Y-m-d'));
-            $date2 = date_create($this->subscription_expire_date);
-            $diff = date_diff($date1, $date2);
-            $days = $diff->format("%R%a");
-            if($days > 0) {
-                $return = '<span class="text-success">'.$days.__(' Days Left').'</span>';
-            } else {
-                $return = '<span class="text-danger">'.$days.__(' Days Left').'</span>';
-            }
+        $subscription = Subscription::find($this->subscription);
+        if (! $subscription) {
+            return [
+                'has_plan' => false,
+                'plan_name' => __('No Active Plan'),
+                'interval' => null,
+                'is_unlimited' => false,
+                'is_trial' => false,
+                'is_expired' => true,
+                'days_left' => 0,
+                'expires_at' => null,
+                'badge' => 'danger',
+                'label' => __('No Plan Assigned'),
+            ];
         }
 
+        $isTrial = $subscription->isTrialPackage();
+        if ($subscription->interval === 'Unlimited') {
+            return [
+                'has_plan' => true,
+                'plan_name' => $subscription->title,
+                'interval' => $subscription->interval,
+                'is_unlimited' => true,
+                'is_trial' => false,
+                'is_expired' => false,
+                'days_left' => null,
+                'expires_at' => null,
+                'badge' => 'success',
+                'label' => __('Unlimited Plan'),
+            ];
+        }
 
-        return $return;
+        if (empty($this->subscription_expire_date)) {
+            return [
+                'has_plan' => true,
+                'plan_name' => $subscription->title,
+                'interval' => $subscription->interval,
+                'is_unlimited' => false,
+                'is_trial' => $isTrial,
+                'is_expired' => false,
+                'days_left' => null,
+                'expires_at' => null,
+                'badge' => 'info',
+                'label' => $subscription->title,
+            ];
+        }
+
+        $today = \Carbon\Carbon::today();
+        $expiry = \Carbon\Carbon::parse($this->subscription_expire_date)->startOfDay();
+        $diffDays = (int) $today->diffInDays($expiry, false);
+
+        if ($diffDays < 0) {
+            return [
+                'has_plan' => true,
+                'plan_name' => $subscription->title,
+                'interval' => $subscription->interval,
+                'is_unlimited' => false,
+                'is_trial' => $isTrial,
+                'is_expired' => true,
+                'days_left' => 0,
+                'expires_at' => $expiry->toDateString(),
+                'badge' => 'danger',
+                'label' => $isTrial ? __('Trial Ended') : __('Plan Expired'),
+            ];
+        }
+
+        if ($diffDays === 0) {
+            return [
+                'has_plan' => true,
+                'plan_name' => $subscription->title,
+                'interval' => $subscription->interval,
+                'is_unlimited' => false,
+                'is_trial' => $isTrial,
+                'is_expired' => false,
+                'days_left' => 0,
+                'expires_at' => $expiry->toDateString(),
+                'badge' => 'warning',
+                'label' => $isTrial ? __('Trial Ends Today') : __('Expires Today'),
+            ];
+        }
+
+        $badge = $diffDays <= 5 ? 'warning' : ($isTrial ? 'info' : 'success');
+
+        return [
+            'has_plan' => true,
+            'plan_name' => $subscription->title,
+            'interval' => $subscription->interval,
+            'is_unlimited' => false,
+            'is_trial' => $isTrial,
+            'is_expired' => false,
+            'days_left' => $diffDays,
+            'expires_at' => $expiry->toDateString(),
+            'badge' => $badge,
+            'label' => $isTrial
+                ? __(':days Days Left in Trial', ['days' => $diffDays])
+                : __(':days Days Left', ['days' => $diffDays]),
+        ];
+    }
+
+    public function isSubscriptionExpired(): bool
+    {
+        if ($this->type === 'super admin') {
+            return false;
+        }
+        $owner = $this->type === 'owner' ? $this : User::find($this->parent_id);
+        if (! $owner) {
+            return false;
+        }
+
+        return (bool) ($owner->subscriptionStatus()['is_expired'] ?? false);
+    }
+
+    public function SubscriptionLeftDay()
+    {
+        $st = $this->subscriptionStatus();
+        if ($st['is_unlimited']) {
+            return '<span class="text-success">' . __('Unlimited Days Left') . '</span>';
+        }
+        if ($st['is_expired']) {
+            return '<span class="text-danger">' . $st['label'] . '</span>';
+        }
+        if ($st['days_left'] === 0) {
+            return '<span class="text-warning">' . $st['label'] . '</span>';
+        }
+        if ($st['days_left'] === null) {
+            return '<span class="text-muted">' . __('Active') . '</span>';
+        }
+
+        $cls = $st['days_left'] <= 5 ? 'text-warning' : 'text-success';
+
+        return '<span class="' . $cls . '">' . $st['label'] . '</span>';
     }
 
     public static $gender=[

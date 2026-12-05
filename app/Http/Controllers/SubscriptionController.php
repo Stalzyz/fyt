@@ -39,12 +39,14 @@ class SubscriptionController extends Controller
             $validator = \Validator::make(
                 $request->all(),
                 [
-                    'title' => 'required',
-                    'package_amount' => 'required',
-                    'interval' => 'required',
-                    'user_limit' => 'required',
-                    'trainer_limit' => 'required',
-                    'trainee_limit' => 'required',
+                    'title' => 'required|string|max:255',
+                    'package_amount' => 'required|numeric|min:0',
+                    'interval' => 'required|string',
+                    'trial_days' => 'nullable|integer|min:0|max:365',
+                    'user_limit' => 'required|integer|min:0',
+                    'trainer_limit' => 'required|integer|min:0',
+                    'trainee_limit' => 'required|integer|min:0',
+                    'outlet_limit' => 'nullable|integer|min:0',
                 ]
             );
             if ($validator->fails()) {
@@ -56,11 +58,15 @@ class SubscriptionController extends Controller
             $subscription = new Subscription();
             $subscription->title = $request->title;
             $subscription->interval = $request->interval;
-            $subscription->package_amount = $request->package_amount;
-            $subscription->user_limit = $request->user_limit;
-            $subscription->trainer_limit = $request->trainer_limit;
-            $subscription->trainee_limit = $request->trainee_limit;
+            $subscription->trial_days = max(0, (int) ($request->trial_days ?? 0));
+            $subscription->package_amount = (float) $request->package_amount;
+            $subscription->user_limit = max(0, (int) $request->user_limit);
+            $subscription->trainer_limit = max(0, (int) $request->trainer_limit);
+            $subscription->trainee_limit = max(0, (int) $request->trainee_limit);
+            $subscription->outlet_limit = max(0, (int) ($request->outlet_limit ?? 0));
             $subscription->enabled_logged_history = isset($request->enabled_logged_history) ? 1 : 0;
+            $subscription->enabled_whitelabel = isset($request->enabled_whitelabel) ? 1 : 0;
+            $subscription->enabled_automation = isset($request->enabled_automation) ? 1 : 0;
             $subscription->save();
 
             return redirect()->route('subscriptions.index')->with('success', __('Subscription successfully created.'));
@@ -101,13 +107,14 @@ class SubscriptionController extends Controller
             $validator = \Validator::make(
                 $request->all(),
                 [
-                    'title' => 'required',
-                    'package_amount' => 'required',
-                    'interval' => 'required',
-                    'user_limit' => 'required',
-                    'trainer_limit' => 'required',
-                    'trainee_limit' => 'required',
-
+                    'title' => 'required|string|max:255',
+                    'package_amount' => 'required|numeric|min:0',
+                    'interval' => 'required|string',
+                    'trial_days' => 'nullable|integer|min:0|max:365',
+                    'user_limit' => 'required|integer|min:0',
+                    'trainer_limit' => 'required|integer|min:0',
+                    'trainee_limit' => 'required|integer|min:0',
+                    'outlet_limit' => 'nullable|integer|min:0',
                 ]
             );
             if ($validator->fails()) {
@@ -118,11 +125,15 @@ class SubscriptionController extends Controller
 
             $subscription->title = $request->title;
             $subscription->interval = $request->interval;
-            $subscription->package_amount = $request->package_amount;
-            $subscription->user_limit = $request->user_limit;
-            $subscription->trainer_limit = $request->trainer_limit;
-            $subscription->trainee_limit = $request->trainee_limit;
+            $subscription->trial_days = max(0, (int) ($request->trial_days ?? 0));
+            $subscription->package_amount = (float) $request->package_amount;
+            $subscription->user_limit = max(0, (int) $request->user_limit);
+            $subscription->trainer_limit = max(0, (int) $request->trainer_limit);
+            $subscription->trainee_limit = max(0, (int) $request->trainee_limit);
+            $subscription->outlet_limit = max(0, (int) ($request->outlet_limit ?? 0));
             $subscription->enabled_logged_history = isset($request->enabled_logged_history) ? 1 : 0;
+            $subscription->enabled_whitelabel = isset($request->enabled_whitelabel) ? 1 : 0;
+            $subscription->enabled_automation = isset($request->enabled_automation) ? 1 : 0;
             $subscription->save();
 
             return redirect()->route('subscriptions.index')->with('success', __('Subscription successfully updated.'));

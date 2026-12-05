@@ -16,7 +16,7 @@
             fontFamily: 'Inter, sans-serif'
         },
         theme: { mode: 'dark' },
-        colors: ['#39E600', '#F06464'],
+        colors: ['#F7AC2B', '#F06464'],
         dataLabels: { enabled: false },
         legend: {
             show: true,
@@ -26,7 +26,7 @@
         },
         markers: {
             size: 0,
-            strokeColors: ['#39E600', '#F06464'],
+            strokeColors: ['#F7AC2B', '#F06464'],
             strokeWidth: 2,
             hover: { size: 5 }
         },
@@ -79,6 +79,49 @@
 @endpush
 
 @section('content')
+    @php
+        $ownerAccount = \App\Models\User::find(parentId());
+        $subStatus = $ownerAccount ? $ownerAccount->subscriptionStatus() : null;
+    @endphp
+
+    {{-- Subscription / Trial Days Left Banner --}}
+    @if ($subStatus && \Auth::user()->type === 'owner')
+        <div class="card mb-4" style="border-color: {{ $subStatus['is_expired'] ? 'rgba(240,100,100,0.45)' : 'var(--gm-primary-border)' }} !important; background: {{ $subStatus['is_expired'] ? 'rgba(240,100,100,0.08)' : 'linear-gradient(90deg, rgba(247,172,43,0.10), var(--gm-surface))' }} !important;">
+            <div class="card-body py-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="badge text-bg-{{ $subStatus['badge'] }} px-3 py-2" style="font-size: 0.82rem;">
+                        {{ $subStatus['label'] }}
+                    </span>
+                    <div>
+                        <div class="fw-semibold text-white">
+                            {{ $subStatus['plan_name'] }}
+                            @if (!empty($subStatus['interval']))
+                                <span class="text-muted fw-normal small">({{ $subStatus['interval'] }})</span>
+                            @endif
+                        </div>
+                        <div class="small text-muted">
+                            @if ($subStatus['is_unlimited'])
+                                {{ __('Your workspace has unlimited validity.') }}
+                            @elseif ($subStatus['is_expired'])
+                                {{ __('Expired on') }} {{ dateFormat($subStatus['expires_at']) }}. {{ __('Please upgrade or contact admin@grekam.in to reactivate.') }}
+                            @elseif (!empty($subStatus['expires_at']))
+                                {{ $subStatus['is_trial'] ? __('Trial ends on') : __('Valid until') }} <strong>{{ dateFormat($subStatus['expires_at']) }}</strong>
+                                @if ($subStatus['days_left'] !== null)
+                                    &middot; <strong>{{ $subStatus['days_left'] }} {{ __('day(s) remaining') }}</strong>
+                                @endif
+                            @endif
+                        </div>
+                    </div>
+                </div>
+                @if (Gate::check('manage pricing packages'))
+                    <a href="{{ route('subscriptions.index') }}" class="btn btn-sm {{ $subStatus['is_expired'] ? 'btn-danger' : 'btn-primary' }}">
+                        {{ $subStatus['is_expired'] ? __('Renew / Upgrade Now') : __('Manage Plan') }}
+                    </a>
+                @endif
+            </div>
+        </div>
+    @endif
+
     {{-- Operational Welcome & Quick Actions --}}
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
         <div>
