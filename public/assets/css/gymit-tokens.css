@@ -4,23 +4,23 @@
    ========================================================================== */
 
 :root {
-    /* Core Brand Palette */
-    --gm-primary: #39E600;
-    --gm-primary-hover: #49FF0D;
-    --gm-primary-active: #2EC200;
-    --gm-primary-soft: rgba(57, 230, 0, 0.12);
-    --gm-primary-border: rgba(57, 230, 0, 0.34);
-    --gm-primary-ring: rgba(57, 230, 0, 0.22);
-    --gm-primary-ink: #081205;
+    /* Core Brand Palette — Bengrid Amber (#F7AC2B) & Dark Charcoal Grey */
+    --gm-primary: #F7AC2B;
+    --gm-primary-hover: #FFBE47;
+    --gm-primary-active: #E09619;
+    --gm-primary-soft: rgba(247, 172, 43, 0.14);
+    --gm-primary-border: rgba(247, 172, 43, 0.36);
+    --gm-primary-ring: rgba(247, 172, 43, 0.24);
+    --gm-primary-ink: #141517;
 
-    --gm-bg: #10131B;
-    --gm-surface: #191F2B;
-    --gm-surface-elevated: #202735;
-    --gm-surface-hover: #252E3D;
-    --gm-surface-subtle: #141925;
-    --gm-border: #303847;
-    --gm-border-subtle: rgba(48, 56, 71, 0.65);
-    --gm-border-strong: #414C60;
+    --gm-bg: #141517;
+    --gm-surface: #202226;
+    --gm-surface-elevated: #282A30;
+    --gm-surface-hover: #30333B;
+    --gm-surface-subtle: #1A1B1E;
+    --gm-border: #32353E;
+    --gm-border-subtle: rgba(50, 53, 62, 0.65);
+    --gm-border-strong: #454954;
 
     /* Text Hierarchy */
     --gm-text-primary: #FFFFFF;

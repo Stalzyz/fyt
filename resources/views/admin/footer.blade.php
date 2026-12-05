@@ -84,11 +84,11 @@
             <div>
                 <div class="gm-theme-section-label">{{ __('Quick Palettes') }}</div>
                 <div class="gm-theme-presets">
-                    <button type="button" class="gm-theme-preset" data-preset-bg="#10131B" data-preset-primary="#39E600" data-preset-secondary="#191F2B" data-preset-accent="#559BFF">
+                    <button type="button" class="gm-theme-preset" data-preset-bg="#141517" data-preset-primary="#F7AC2B" data-preset-secondary="#202226" data-preset-accent="#F7AC2B">
                         <span class="gm-theme-preset__dots">
-                            <span style="background:#10131B"></span><span style="background:#39E600"></span><span style="background:#191F2B"></span><span style="background:#559BFF"></span>
+                            <span style="background:#141517"></span><span style="background:#F7AC2B"></span><span style="background:#202226"></span><span style="background:#FFBE47"></span>
                         </span>
-                        <span>Bengrid Neon</span>
+                        <span>Bengrid Amber</span>
                     </button>
                     <button type="button" class="gm-theme-preset" data-preset-bg="#0B1120" data-preset-primary="#38BDF8" data-preset-secondary="#131C31" data-preset-accent="#818CF8">
                         <span class="gm-theme-preset__dots">

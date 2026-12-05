@@ -2266,9 +2266,9 @@ if (!function_exists('gymMediaFilePath')) {
         $cleanSub = trim($subDir, '/');
         $cleanFile = ltrim($filename, '/');
         $candidates = [
-            storage_path($cleanSub . '/' . $cleanFile),
-            storage_path('app/public/' . $cleanSub . '/' . $cleanFile),
             public_path('storage/' . $cleanSub . '/' . $cleanFile),
+            storage_path('app/public/' . $cleanSub . '/' . $cleanFile),
+            storage_path($cleanSub . '/' . $cleanFile),
         ];
 
         foreach ($candidates as $path) {
@@ -2288,16 +2288,17 @@ if (!function_exists('gymMediaUrl')) {
             return null;
         }
 
-        $path = gymMediaFilePath($subDir, $filename);
-        if (!$path) {
-            return null;
-        }
-
         $cleanSub = trim($subDir, '/');
         $cleanFile = ltrim($filename, '/');
-        $ver = @filemtime($path) ?: time();
 
-        return asset(\Illuminate\Support\Facades\Storage::url($cleanSub . '/' . $cleanFile)) . '?v=' . $ver;
+        // Ensure the file is actually web-accessible under public/storage/ before returning a /storage URL
+        $publicStorageFile = public_path('storage/' . $cleanSub . '/' . $cleanFile);
+        if (is_file($publicStorageFile)) {
+            $ver = @filemtime($publicStorageFile) ?: time();
+            return asset(\Illuminate\Support\Facades\Storage::url($cleanSub . '/' . $cleanFile)) . '?v=' . $ver;
+        }
+
+        return null;
     }
 }
 
@@ -2309,7 +2310,7 @@ if (!function_exists('gymLogoUrl')) {
             : [getSettingsValByName('company_logo'), getSettingsValByName('light_logo')];
 
         foreach ($candidates as $file) {
-            if (empty($file) || in_array(strtolower((string) $file), ['logo.png', 'light_logo.png', 'landing_logo.png'], true)) {
+            if (empty($file) || in_array(strtolower((string) $file), ['logo.png', 'light_logo.png', 'landing_logo.png', 'bengrid-logo.png'], true)) {
                 continue;
             }
             $url = gymMediaUrl('upload/logo', $file);
@@ -2331,7 +2332,7 @@ if (!function_exists('gymFaviconUrl')) {
     function gymFaviconUrl(): string
     {
         $configured = getSettingsValByName('company_favicon');
-        if (!empty($configured) && strtolower((string) $configured) !== 'favicon.png') {
+        if (!empty($configured) && !in_array(strtolower((string) $configured), ['favicon.png', 'bengrid-favicon.png'], true)) {
             $url = gymMediaUrl('upload/logo', $configured);
             if ($url) {
                 return $url;

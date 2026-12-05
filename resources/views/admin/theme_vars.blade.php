@@ -24,13 +24,13 @@
     $contrastInk = function (string $hex) use ($hexToRgb): string {
         [$r, $g, $b] = $hexToRgb($hex);
         $luminance = (0.299 * $r + 0.587 * $g + 0.114 * $b) / 255;
-        return $luminance > 0.56 ? '#081205' : '#FFFFFF';
+        return $luminance > 0.56 ? '#141517' : '#FFFFFF';
     };
 
-    $gmBg = $validHex($settings['theme_bg_color'] ?? null, '#10131B');
-    $gmPrimary = $validHex($settings['theme_primary_color'] ?? null, '#39E600');
-    $gmSecondary = $validHex($settings['theme_secondary_color'] ?? null, '#191F2B');
-    $gmAccent = $validHex($settings['theme_accent_color'] ?? null, '#559BFF');
+    $gmBg = $validHex($settings['theme_bg_color'] ?? null, '#141517');
+    $gmPrimary = $validHex($settings['theme_primary_color'] ?? null, '#F7AC2B');
+    $gmSecondary = $validHex($settings['theme_secondary_color'] ?? null, '#202226');
+    $gmAccent = $validHex($settings['theme_accent_color'] ?? null, '#F7AC2B');
 
     [$pr, $pg, $pb] = $hexToRgb($gmPrimary);
     [$ar, $ag, $ab] = $hexToRgb($gmAccent);

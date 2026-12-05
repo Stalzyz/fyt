@@ -204,8 +204,9 @@
         {{-- =====================================================================
              01. HERO — OPTION 2: KINETIC CURTAIN REVEAL FULL-BLEED SLIDESHOW
              ===================================================================== --}}
-        <section class="gm-curtain-hero" id="home">
-            <div class="gm-curtain-stage" id="gmCurtainHero">
+        <section class="gm-curtain-hero" id="gmCurtainHero">
+            <span id="home" style="position:absolute;top:0;left:0;" aria-hidden="true"></span>
+            <div class="gm-curtain-stage">
                 <div class="gm-curtain-slide"
                      data-img="{{ asset('assets/images/landing/hero-amber-gym.jpg') }}"
                      data-label="Operations & Command"
@@ -243,8 +244,9 @@
                 </div>
 
                 <div class="gm-curtain-scrim" aria-hidden="true"></div>
+            </div>
 
-                <div class="gm-curtain-content">
+            <div class="gm-curtain-content">
                     <div class="gm-container">
                         <div class="gm-curtain-grid">
                             <div>
@@ -306,7 +308,6 @@
                         </div>
                     </div>
                 </div>
-            </div>
         </section>
 
         {{-- =====================================================================
@@ -405,7 +406,6 @@
                         </div>
                     </div>
                 </div>
-            </div>
         </section>
 
         {{-- =====================================================================

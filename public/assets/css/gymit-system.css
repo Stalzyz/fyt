@@ -568,7 +568,7 @@ body.gymit-app .btn-danger {
 body.gymit-app .btn-warning {
     background: var(--gm-warning) !important;
     border-color: var(--gm-warning) !important;
-    color: #10131B !important;
+    color: #141517 !important;
 }
 
 body.gymit-app .btn-success {
@@ -873,7 +873,7 @@ body.gymit-app .swal2-popup {
 /* Auth Layout Overrides */
 body.gymit-auth .auth-main,
 body.gymit-auth .auth-wrapper {
-    background: radial-gradient(ellipse 65% 50% at 50% 0%, rgba(57, 230, 0, 0.1), transparent 65%), var(--gm-bg) !important;
+    background: radial-gradient(ellipse 65% 50% at 50% 0%, rgba(247, 172, 43, 0.1), transparent 65%), var(--gm-bg) !important;
 }
 
 body.gymit-auth .auth-form {
@@ -1331,17 +1331,17 @@ body.gymit-app .pc-sidebar .pc-submenu .pc-link:hover {
 }
 
 body.gymit-app .pc-sidebar .pc-submenu .pc-link:hover .pc-micon {
-    color: var(--gm-primary, #39E600) !important;
+    color: var(--gm-primary, #F7AC2B) !important;
 }
 
 body.gymit-app .pc-sidebar .pc-submenu .pc-item.active > .pc-link {
-    background: rgba(57, 230, 0, 0.12) !important;
+    background: rgba(247, 172, 43, 0.12) !important;
     color: #FFFFFF !important;
     font-weight: 600 !important;
 }
 
 body.gymit-app .pc-sidebar .pc-submenu .pc-item.active > .pc-link .pc-micon {
-    color: var(--gm-primary, #39E600) !important;
+    color: var(--gm-primary, #F7AC2B) !important;
 }
 
 /* ============================================================================
@@ -1373,8 +1373,8 @@ body.gymit-app .pc-sidebar .pc-submenu .pc-item.active > .pc-link .pc-micon {
     overflow: hidden;
     flex-shrink: 0;
     vertical-align: middle;
-    border: 1px solid var(--gm-border, #303847);
-    background: var(--gm-surface-elevated, #202735);
+    border: 1px solid var(--gm-border, #32353E);
+    background: var(--gm-surface-elevated, #282A30);
     color: var(--gm-text-secondary, #B6BECA);
 }
 
@@ -1404,8 +1404,8 @@ body.gymit-app .pc-sidebar .pc-submenu .pc-item.active > .pc-link .pc-micon {
 }
 
 .gm-avatar--neutral {
-    background: rgba(57, 230, 0, 0.10);
-    border-color: rgba(57, 230, 0, 0.28);
+    background: rgba(247, 172, 43, 0.10);
+    border-color: rgba(247, 172, 43, 0.28);
     color: #B6BECA;
 }
 
