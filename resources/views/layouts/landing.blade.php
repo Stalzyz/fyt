@@ -202,211 +202,253 @@
 
     <main>
         {{-- =====================================================================
-             02. HERO SECTION
+             01. HERO — OPTION 2: KINETIC CURTAIN REVEAL FULL-BLEED SLIDESHOW
              ===================================================================== --}}
-        <section class="gm-section gm-section--hero" id="home">
-            <div class="gm-grid-bg" aria-hidden="true"></div>
-            <div class="gm-container">
-                <div class="gm-hero__top">
-                    <div class="gm-hero__kicker">
-                        <span class="gm-hero__kicker-code">01 / INTRODUCING Bengrid</span>
-                        <span class="gm-hero__kicker-sep"></span>
-                        <span class="gm-hero__kicker-label">THE COMPLETE GYM MANAGEMENT PLATFORM</span>
-                    </div>
-
-                    <h1 class="gm-h1">
-                        Your Gym. Your Members.<br>
-                        Your Business. <span class="gm-accent-text">All Under Control.</span>
-                    </h1>
-
-                    <p class="gm-hero__sub">
-                        Running a fitness business shouldn't mean juggling spreadsheets, chasing payments and managing endless paperwork.
-                    </p>
-                    <p class="gm-hero__sub">
-                        Bengrid brings your entire gym operation into one powerful platform &mdash; from member management and attendance to payments, trainers, CRM and automated communication. Everything you need to run a smarter, more organised and more profitable fitness business.
-                    </p>
-
-                    <div class="gm-hero__manifesto">
-                        RUN YOUR GYM. GROW YOUR BUSINESS. <span>ONE PLATFORM. TOTAL CONTROL.</span>
-                    </div>
-
-                    <div class="gm-btn-group gm-hero__ctas">
-                        <a href="{{ route('register') }}" class="gm-btn gm-btn--primary gm-btn--lg">
-                            Get Started Today
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-                        </a>
-                        <button type="button" class="gm-btn gm-btn--secondary gm-btn--lg" data-open-demo>
-                            Book a Free Demo
-                        </button>
-                    </div>
-
-                    <p class="gm-hero__trust">
-                        Built for independent gyms, fitness studios, personal training centres and growing gym chains.
-                    </p>
-
-                    <div class="gm-hero__pillars">
-                        <span class="gm-pill gm-pill--accent">Gym Management</span>
-                        <span class="gm-pill">Business Automation</span>
-                        <span class="gm-pill">Multi-Outlet Management</span>
-                    </div>
+        <section class="gm-curtain-hero" id="home">
+            <div class="gm-curtain-stage" id="gmCurtainHero">
+                <div class="gm-curtain-slide"
+                     data-img="{{ asset('assets/images/landing/hero-amber-gym.jpg') }}"
+                     data-label="Operations & Command"
+                     data-kicker="01 / BENGRID OPERATING SYSTEM"
+                     data-title="Your Gym.<br><span class='gm-accent-text'>In Complete Control.</span>"
+                     data-sub="Members, memberships, QR attendance, billing and WhatsApp automation—built into one focused workspace.">
+                    <img src="{{ asset('assets/images/landing/hero-amber-gym.jpg') }}" alt="Modern dark architectural gym interior with warm amber lighting">
                 </div>
 
-                {{-- Hero Visual Composition: Central Dashboard + Floating Widgets --}}
-                <div class="gm-hero-stage">
-                    <div class="gm-hero-stage__glow" aria-hidden="true"></div>
+                <div class="gm-curtain-slide"
+                     data-img="{{ asset('assets/images/landing/hero-deadlift.jpg') }}"
+                     data-label="Training & Member Portal"
+                     data-kicker="02 / MEMBER & COACH EXPERIENCE"
+                     data-title="Built for the Floor.<br><span class='gm-accent-text'>Not Spreadsheets.</span>"
+                     data-sub="Dedicated Member and Coach portals for workouts, diet plans, class bookings and attendance history.">
+                    <img src="{{ asset('assets/images/landing/hero-deadlift.jpg') }}" alt="Athlete preparing for barbell deadlift in moody gym spotlight" loading="lazy">
+                </div>
 
-                    <div class="gm-browser-frame">
-                        <div class="gm-browser-bar">
-                            <div class="gm-browser-dots"><span></span><span></span><span></span></div>
-                            <div class="gm-browser-url">bengrid.grekam.in / command-centre</div>
-                            <div class="gm-browser-badge">Operating System Live</div>
-                        </div>
+                <div class="gm-curtain-slide"
+                     data-img="{{ asset('assets/images/landing/hero-mezzanine.jpg') }}"
+                     data-label="Multi-Outlet Scale"
+                     data-kicker="03 / MULTI-OUTLET ARCHITECTURE"
+                     data-title="One Platform.<br><span class='gm-accent-text'>Every Branch Synced.</span>"
+                     data-sub="Run a single studio or a multi-city chain with role-based permissions, live revenue tracking and executive PDF invoices.">
+                    <img src="{{ asset('assets/images/landing/hero-mezzanine.jpg') }}" alt="Two-level modern fitness facility with steel mezzanine" loading="lazy">
+                </div>
 
-                        <div class="gm-dash-shell">
-                            <aside class="gm-dash-sidebar" aria-label="Dashboard preview navigation">
-                                <div class="gm-dash-brand">
-                                    <span class="gm-dash-brand-dot">G</span>
-                                    <span>Bengrid</span>
+                <div class="gm-curtain-slide"
+                     data-img="{{ asset('assets/images/landing/hero-dumbbell.jpg') }}"
+                     data-label="Renewal Automation"
+                     data-kicker="04 / AUTOMATED RETENTION"
+                     data-title="Renewals on<br><span class='gm-accent-text'>Autopilot.</span>"
+                     data-sub="Trigger WhatsApp and branded email reminders before memberships expire—so revenue never slips through the cracks.">
+                    <img src="{{ asset('assets/images/landing/hero-dumbbell.jpg') }}" alt="Chalk-dusted iron dumbbell on dramatic dark background" loading="lazy">
+                </div>
+
+                <div class="gm-curtain-scrim" aria-hidden="true"></div>
+
+                <div class="gm-curtain-content">
+                    <div class="gm-container">
+                        <div class="gm-curtain-grid">
+                            <div>
+                                <div class="gm-curtain-mask">
+                                    <div class="gm-curtain-kicker" id="gmHeroSlideKicker">01 / BENGRID OPERATING SYSTEM</div>
                                 </div>
-                                <div class="gm-dash-nav-item is-active"><span>Dashboard</span><span class="gm-dash-nav-count">HQ</span></div>
-                                <div class="gm-dash-nav-item"><span>Members</span><span class="gm-dash-nav-count">1,042</span></div>
-                                <div class="gm-dash-nav-item"><span>Memberships</span><span class="gm-dash-nav-count">4</span></div>
-                                <div class="gm-dash-nav-item"><span>Attendance</span><span class="gm-dash-nav-count">148</span></div>
-                                <div class="gm-dash-nav-item"><span>Payments &amp; Dues</span><span class="gm-dash-nav-count">7</span></div>
-                                <div class="gm-dash-nav-item"><span>Sales CRM</span><span class="gm-dash-nav-count">19</span></div>
-                                <div class="gm-dash-nav-item"><span>Automation</span><span class="gm-dash-nav-count">On</span></div>
-                                <div class="gm-dash-nav-item"><span>Multi-Outlet</span><span class="gm-dash-nav-count">3</span></div>
-                            </aside>
-
-                            <div class="gm-dash-main">
-                                <div class="gm-dash-header">
-                                    <div>
-                                        <div class="gm-dash-title">Organisation Overview &mdash; All Outlets</div>
-                                        <div class="gm-dash-subtitle">Real-time membership, attendance, revenue &amp; renewal telemetry</div>
-                                    </div>
-                                    <span class="gm-badge-pill gm-badge-pill--green">3 Outlets Synced</span>
+                                <div class="gm-curtain-mask">
+                                    <h1 class="gm-curtain-title" id="gmHeroSlideTitle">Your Gym.<br><span class="gm-accent-text">In Complete Control.</span></h1>
                                 </div>
-
-                                <div class="gm-dash-kpis">
-                                    <div class="gm-kpi-card">
-                                        <div class="gm-kpi-label">Active Members</div>
-                                        <div class="gm-kpi-val">1,042</div>
-                                        <div class="gm-kpi-delta">+14.2% this month</div>
-                                    </div>
-                                    <div class="gm-kpi-card">
-                                        <div class="gm-kpi-label">Today's Check-Ins</div>
-                                        <div class="gm-kpi-val">148</div>
-                                        <div class="gm-kpi-delta">42 on floor now</div>
-                                    </div>
-                                    <div class="gm-kpi-card">
-                                        <div class="gm-kpi-label">Renewal Rate</div>
-                                        <div class="gm-kpi-val">89.4%</div>
-                                        <div class="gm-kpi-delta">+6.1% automated</div>
-                                    </div>
-                                    <div class="gm-kpi-card">
-                                        <div class="gm-kpi-label">Upcoming Renewals</div>
-                                        <div class="gm-kpi-val">18</div>
-                                        <div class="gm-kpi-delta gm-kpi-delta--warn">Reminders queued</div>
-                                    </div>
+                                <div class="gm-curtain-mask">
+                                    <p class="gm-curtain-sub" id="gmHeroSlideSub">Members, memberships, QR attendance, billing and WhatsApp automation—built into one focused workspace.</p>
                                 </div>
 
-                                <div class="gm-dash-grid">
-                                    <div class="gm-dash-panel">
-                                        <div class="gm-dash-panel__head">
-                                            <span>Revenue Analytics</span>
-                                            <span class="gm-dash-panel__meta">+24.8% YoY</span>
-                                        </div>
-                                        <div class="gm-bar-chart" aria-label="Monthly revenue growth bars">
-                                            <div class="gm-bar-col"><div class="gm-bar-fill" style="height: 44%;"></div><span class="gm-bar-lbl">JUL</span></div>
-                                            <div class="gm-bar-col"><div class="gm-bar-fill" style="height: 56%;"></div><span class="gm-bar-lbl">AUG</span></div>
-                                            <div class="gm-bar-col"><div class="gm-bar-fill" style="height: 62%;"></div><span class="gm-bar-lbl">SEP</span></div>
-                                            <div class="gm-bar-col"><div class="gm-bar-fill" style="height: 74%;"></div><span class="gm-bar-lbl">OCT</span></div>
-                                            <div class="gm-bar-col"><div class="gm-bar-fill" style="height: 83%;"></div><span class="gm-bar-lbl">NOV</span></div>
-                                            <div class="gm-bar-col"><div class="gm-bar-fill is-peak" style="height: 98%;"></div><span class="gm-bar-lbl">DEC</span></div>
-                                        </div>
-                                    </div>
+                                <div class="gm-btn-group gm-hero__ctas" style="justify-content: flex-start;">
+                                    <a href="{{ route('register') }}" class="gm-btn gm-btn--primary gm-btn--lg">
+                                        Get Started
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                                    </a>
+                                    <button type="button" class="gm-btn gm-btn--secondary gm-btn--lg" data-open-demo>
+                                        Book a Free Demo
+                                    </button>
+                                </div>
 
-                                    <div class="gm-dash-panel">
-                                        <div class="gm-dash-panel__head">
-                                            <span>Upcoming Renewals</span>
-                                            <span class="gm-dash-panel__meta">Next 7 Days</span>
-                                        </div>
-                                        <div class="gm-mini-list">
-                                            <div class="gm-mini-row">
-                                                <div class="gm-mini-row__left">
-                                                    <div class="gm-avatar">NK</div>
-                                                    <div>
-                                                        <div class="gm-mini-name">Neha Kapoor</div>
-                                                        <div class="gm-mini-sub">Quarterly &middot; 2d left</div>
-                                                    </div>
-                                                </div>
-                                                <span class="gm-badge-pill gm-badge-pill--amber">WhatsApp Sent</span>
-                                            </div>
-                                            <div class="gm-mini-row">
-                                                <div class="gm-mini-row__left">
-                                                    <div class="gm-avatar">RK</div>
-                                                    <div>
-                                                        <div class="gm-mini-name">Rohan Kulkarni</div>
-                                                        <div class="gm-mini-sub">Annual Pro &middot; 4d left</div>
-                                                    </div>
-                                                </div>
-                                                <span class="gm-badge-pill gm-badge-pill--green">Ready</span>
-                                            </div>
-                                            <div class="gm-mini-row">
-                                                <div class="gm-mini-row__left">
-                                                    <div class="gm-avatar">AL</div>
-                                                    <div>
-                                                        <div class="gm-mini-name">Ananya Lin</div>
-                                                        <div class="gm-mini-sub">PT Bundle &middot; 6d left</div>
-                                                    </div>
-                                                </div>
-                                                <span class="gm-badge-pill gm-badge-pill--blue">Email Sent</span>
-                                            </div>
-                                        </div>
+                                <div class="gm-curtain-dots" aria-label="Slide selector">
+                                    <button type="button" class="gm-curtain-dot is-active" aria-label="Slide 1"></button>
+                                    <button type="button" class="gm-curtain-dot" aria-label="Slide 2"></button>
+                                    <button type="button" class="gm-curtain-dot" aria-label="Slide 3"></button>
+                                    <button type="button" class="gm-curtain-dot" aria-label="Slide 4"></button>
+                                </div>
+                            </div>
+
+                            <div class="gm-curtain-rail">
+                                <button type="button" class="gm-curtain-next-card" id="gmHeroNextPreview" aria-label="Next slide">
+                                    <img id="gmHeroNextThumb" src="{{ asset('assets/images/landing/hero-deadlift.jpg') }}" alt="Next slide">
+                                    <div class="gm-curtain-next-meta">
+                                        <div class="gm-curtain-next-eyebrow">Next Up &rarr;</div>
+                                        <div class="gm-curtain-next-label" id="gmHeroNextLabel">Training &amp; Member Portal</div>
                                     </div>
+                                </button>
+
+                                <div class="gm-curtain-controls">
+                                    <div class="gm-curtain-counter">
+                                        <strong id="gmHeroIndex">01</strong> <span>/ 04</span>
+                                    </div>
+                                    <div class="gm-curtain-arrows">
+                                        <button type="button" class="gm-curtain-arrow" id="gmHeroPrev" aria-label="Previous slide">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+                                        </button>
+                                        <button type="button" class="gm-curtain-arrow" id="gmHeroNext" aria-label="Next slide">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="gm-curtain-progress">
+                                    <div class="gm-curtain-progress__fill" id="gmHeroProgressFill"></div>
                                 </div>
                             </div>
                         </div>
                     </div>
+                </div>
+            </div>
+        </section>
 
-                    {{-- Floating Widgets --}}
-                    <div class="gm-float-stack">
-                        <div class="gm-float-widget gm-float-widget--attendance">
-                            <div class="gm-float-title">
-                                <span>Live Attendance</span>
-                                <span class="gm-pulse-dot"></span>
-                            </div>
-                            <div class="gm-mini-row" style="margin-bottom: 7px;">
-                                <span class="gm-mini-name">Aarav R.</span>
-                                <span class="gm-badge-pill gm-badge-pill--green">06:42 AM</span>
-                            </div>
-                            <div class="gm-mini-row">
-                                <span class="gm-mini-name">Maya S.</span>
-                                <span class="gm-badge-pill gm-badge-pill--green">06:45 AM</span>
-                            </div>
+        {{-- =====================================================================
+             02. EDITORIAL VISUAL BENTO (3 PILLARS — VISUAL FIRST, ZERO FLUFF)
+             ===================================================================== --}}
+        <section class="gm-section" id="why-gymit">
+            <div class="gm-container">
+                <div class="gm-section-header gm-reveal" id="features">
+                    <div class="gm-eyebrow">01 / ONE PLATFORM</div>
+                    <h2 class="gm-h2">Everything Your Gym Runs On.</h2>
+                    <p class="gm-lead">Less admin. Faster check-ins. Higher renewals.</p>
+                </div>
+
+                <div class="gm-editorial-bento gm-reveal">
+                    <div class="gm-photo-card" id="attendance">
+                        <img src="{{ asset('assets/images/landing/ai-reception-checkin.jpg') }}" alt="Luxury gym reception with QR check-in tablet" loading="lazy">
+                        <div class="gm-photo-card__scrim" aria-hidden="true"></div>
+                        <div class="gm-photo-card__body">
+                            <div class="gm-photo-card__num">01 &middot; Front Desk</div>
+                            <h3>Members &amp; QR Attendance</h3>
+                            <p>Instant check-ins, CSV bulk import, and live membership validity tracking.</p>
                         </div>
+                    </div>
 
-                        <div class="gm-float-widget gm-float-widget--member">
-                            <div class="gm-float-title">
-                                <span>Member Profile Card</span>
-                                <span style="color:var(--accent);">Active</span>
-                            </div>
-                            <div style="display:flex; align-items:center; gap:10px;">
-                                <div class="gm-avatar" style="width:36px; height:36px;">AR</div>
+                    <div class="gm-photo-card" id="team">
+                        <img src="{{ asset('assets/images/landing/ai-coaching-session.jpg') }}" alt="Personal trainer coaching client in architectural studio" loading="lazy">
+                        <div class="gm-photo-card__scrim" aria-hidden="true"></div>
+                        <div class="gm-photo-card__body">
+                            <div class="gm-photo-card__num">02 &middot; Training Studio</div>
+                            <h3>Coaches, Workouts &amp; Diet</h3>
+                            <p>Assign trainers, build workout &amp; nutrition schedules, and log body metrics.</p>
+                        </div>
+                    </div>
+
+                    <div class="gm-photo-card" id="multi-outlet">
+                        <img src="{{ asset('assets/images/landing/editorial-monochrome-gym.jpg') }}" alt="Modern architectural multi-outlet gym floor" loading="lazy">
+                        <div class="gm-photo-card__scrim" aria-hidden="true"></div>
+                        <div class="gm-photo-card__body">
+                            <div class="gm-photo-card__num">03 &middot; Scale</div>
+                            <h3>Multi-Outlet &amp; Billing</h3>
+                            <p>Oversee every branch, invoice, payment receipt and expense from one dashboard.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        {{-- =====================================================================
+             03. VISUAL CHAPTER A — BILLING, CRM & AUTOMATION
+             ===================================================================== --}}
+        <section class="gm-section gm-section--alt" id="workflows">
+            <div class="gm-container">
+                <div class="gm-visual-chapter gm-reveal">
+                    <div class="gm-visual-chapter__frame">
+                        <img src="{{ asset('assets/images/landing/editorial-power-rack.jpg') }}" alt="Matte black power rack and barbells" loading="lazy">
+                        <div class="gm-visual-chapter__badge">
+                            <strong>89.4%</strong>
+                            <span>Automated Renewal Retention</span>
+                        </div>
+                    </div>
+
+                    <div id="finance">
+                        <div class="gm-eyebrow">02 / REVENUE &amp; AUTOMATION</div>
+                        <h2 class="gm-h2">Automate Renewals.<br>Collect Faster.</h2>
+                        <p class="gm-lead">Turn enquiries into paid members and trigger WhatsApp &amp; email workflows automatically.</p>
+
+                        <div class="gm-compact-features" id="crm">
+                            <div class="gm-compact-row">
+                                <span class="gm-compact-row__dot">01</span>
                                 <div>
-                                    <div class="gm-mini-name">Aarav Rao</div>
-                                    <div class="gm-mini-sub">Annual Strength &middot; 14d Streak</div>
+                                    <h4>Executive PDF Invoices &amp; Dues</h4>
+                                    <p>Generate branded print-ready invoices, record partial payments and track expenses.</p>
+                                </div>
+                            </div>
+                            <div class="gm-compact-row">
+                                <span class="gm-compact-row__dot">02</span>
+                                <div>
+                                    <h4>Visual Workflow Studio</h4>
+                                    <p>Trigger automated actions on member registration, plan expiry or payment received.</p>
+                                </div>
+                            </div>
+                            <div class="gm-compact-row">
+                                <span class="gm-compact-row__dot">03</span>
+                                <div>
+                                    <h4>WhatsApp Cloud API &amp; Email Templates</h4>
+                                    <p>Send onboarding welcomes, validity warnings and seasonal offers with dynamic variables.</p>
+                                </div>
+                            </div>
+                            <div class="gm-compact-row">
+                                <span class="gm-compact-row__dot">04</span>
+                                <div>
+                                    <h4>Enquiry CRM &amp; 1-Click Conversion</h4>
+                                    <p>Capture leads, schedule follow-ups and convert prospects straight into active members.</p>
                                 </div>
                             </div>
                         </div>
+                    </div>
+                </div>
+            </div>
+        </section>
 
-                        <div class="gm-float-widget gm-float-widget--revenue">
-                            <div class="gm-float-title">
-                                <span>Collection Velocity</span>
-                                <span style="color:var(--accent);">94.2%</span>
+        {{-- =====================================================================
+             04. VISUAL CHAPTER B — MEMBER & COACH PORTAL
+             ===================================================================== --}}
+        <section class="gm-section" id="member-portal">
+            <div class="gm-container">
+                <div class="gm-visual-chapter gm-reveal">
+                    <div id="member-management">
+                        <div class="gm-eyebrow">03 / EXPERIENCE</div>
+                        <h2 class="gm-h2">A Branded Portal<br>Members Actually Use.</h2>
+                        <p class="gm-lead">Give members and coaches clean self-service access under your own gym logo and domain.</p>
+
+                        <div class="gm-compact-features" id="memberships">
+                            <div class="gm-compact-row">
+                                <span class="gm-compact-row__dot">01</span>
+                                <div>
+                                    <h4>Member Portal</h4>
+                                    <p>View active plan validity, attendance streaks, classes, assigned coach and invoices.</p>
+                                </div>
                             </div>
-                            <div style="font-family:var(--font-display); font-weight:700; font-size:1.1rem;">Automated Billing</div>
-                            <div class="gm-ui-progress"><span style="width: 94%;"></span></div>
+                            <div class="gm-compact-row">
+                                <span class="gm-compact-row__dot">02</span>
+                                <div>
+                                    <h4>Dedicated Coach Workspace</h4>
+                                    <p>Trainers see only their assigned members, schedules and training plans.</p>
+                                </div>
+                            </div>
+                            <div class="gm-compact-row">
+                                <span class="gm-compact-row__dot">03</span>
+                                <div>
+                                    <h4>White-Label Branding &amp; Security</h4>
+                                    <p>Custom gym logo, favicon, role-based access control and isolated tenant workspaces.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="gm-visual-chapter__frame">
+                        <img src="{{ asset('assets/images/landing/editorial-athlete-stretch.jpg') }}" alt="Athlete stretching in dramatic rim lighting" loading="lazy">
+                        <div class="gm-visual-chapter__badge">
+                            <strong>100% Branded</strong>
+                            <span>Your Logo &middot; Your Members</span>
                         </div>
                     </div>
                 </div>
@@ -414,219 +456,49 @@
         </section>
 
         {{-- =====================================================================
-             03. TRUST / VALUE PROPOSITION
-             ===================================================================== --}}
-        <section class="gm-section gm-section--alt" id="why-gymit">
-            <div class="gm-container">
-                <div class="gm-section-header gm-section-header--center gm-reveal">
-                    <div class="gm-eyebrow">02 / WHY Bengrid</div>
-                    <h2 class="gm-h2">More Than Gym Software.<br>Your Entire Business, Connected.</h2>
-                    <p class="gm-lead">
-                        Your gym runs on multiple moving parts. Bengrid brings them together so your team can work efficiently and your business can operate with greater visibility.
-                    </p>
-                </div>
-
-                {{-- Three Core Outcomes --}}
-                <div class="gm-outcomes-grid gm-reveal">
-                    <div class="gm-outcome-card">
-                        <div class="gm-outcome-tag">Outcome 01 &middot; Operate</div>
-                        <h3>Manage your gym</h3>
-                        <p>Members, memberships, attendance, payments and staff &mdash; organised in one command centre.</p>
-                    </div>
-                    <div class="gm-outcome-card">
-                        <div class="gm-outcome-tag">Outcome 02 &middot; Convert</div>
-                        <h3>Grow your gym</h3>
-                        <p>Enquiries, CRM, WhatsApp, email and workflow automation working around the clock.</p>
-                    </div>
-                    <div class="gm-outcome-card">
-                        <div class="gm-outcome-tag">Outcome 03 &middot; Expand</div>
-                        <h3>Scale your business</h3>
-                        <p>Multiple outlets, centralised management, business analytics and a branded member experience.</p>
-                    </div>
-                </div>
-
-                {{-- 4 Numbered Value Pillars --}}
-                <div class="gm-value-grid gm-reveal">
-                    <div class="gm-value-card">
-                        <span class="gm-value-num">01</span>
-                        <h3 class="gm-h3">One Central Dashboard</h3>
-                        <p>See what's happening across your gym without switching between multiple tools.</p>
-                    </div>
-                    <div class="gm-value-card">
-                        <span class="gm-value-num">02</span>
-                        <h3 class="gm-h3">Less Manual Work</h3>
-                        <p>Automate reminders, follow-ups, notifications and repetitive administrative tasks.</p>
-                    </div>
-                    <div class="gm-value-card">
-                        <span class="gm-value-num">03</span>
-                        <h3 class="gm-h3">Better Member Experience</h3>
-                        <p>Keep members informed, engaged and connected with your gym.</p>
-                    </div>
-                    <div class="gm-value-card">
-                        <span class="gm-value-num">04</span>
-                        <h3 class="gm-h3">Built to Scale</h3>
-                        <p>Manage multiple outlets and teams from one organisation workspace.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        {{-- =====================================================================
-             04. MAIN PLATFORM OVERVIEW
-             ===================================================================== --}}
-        <section class="gm-section" id="features">
-            <div class="gm-container">
-                <div class="gm-section-header gm-section-header--center gm-reveal">
-                    <div class="gm-eyebrow">03 / THE PLATFORM</div>
-                    <h2 class="gm-h2">Every Part of Your Gym. Working Together.</h2>
-                    <p class="gm-lead">
-                        From the first enquiry to membership renewal, Bengrid connects your entire member journey and daily operations. <strong>One platform. Six essential business areas.</strong>
-                    </p>
-                </div>
-
-                <div class="gm-platform-grid gm-reveal">
-                    <a href="#member-management" class="gm-platform-card">
-                        <div class="gm-icon-box">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                        </div>
-                        <h3 class="gm-h3">Member Management</h3>
-                        <p>Organise member profiles, membership details, history and activities.</p>
-                        <span class="gm-card-link">Explore module &rarr;</span>
-                    </a>
-
-                    <a href="#memberships" class="gm-platform-card">
-                        <div class="gm-icon-box">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                        </div>
-                        <h3 class="gm-h3">Membership Management</h3>
-                        <p>Create plans, manage renewals, freezes and expiry dates.</p>
-                        <span class="gm-card-link">Explore module &rarr;</span>
-                    </a>
-
-                    <a href="#attendance" class="gm-platform-card">
-                        <div class="gm-icon-box">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-                        </div>
-                        <h3 class="gm-h3">Attendance Management</h3>
-                        <p>Track daily check-ins and monitor member visits.</p>
-                        <span class="gm-card-link">Explore module &rarr;</span>
-                    </a>
-
-                    <a href="#finance" class="gm-platform-card">
-                        <div class="gm-icon-box">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-                        </div>
-                        <h3 class="gm-h3">Payments &amp; Finance</h3>
-                        <p>Track payments, invoices, expenses and outstanding balances.</p>
-                        <span class="gm-card-link">Explore module &rarr;</span>
-                    </a>
-
-                    <a href="#crm" class="gm-platform-card">
-                        <div class="gm-icon-box">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
-                        </div>
-                        <h3 class="gm-h3">CRM &amp; Lead Management</h3>
-                        <p>Capture enquiries, assign leads and manage follow-ups.</p>
-                        <span class="gm-card-link">Explore module &rarr;</span>
-                    </a>
-
-                    <a href="#team" class="gm-platform-card">
-                        <div class="gm-icon-box">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                        </div>
-                        <h3 class="gm-h3">Staff &amp; Trainer Management</h3>
-                        <p>Organise staff, trainer assignments and team responsibilities.</p>
-                        <span class="gm-card-link">Explore module &rarr;</span>
-                    </a>
-                </div>
-            </div>
-        </section>
-
-        {{-- =====================================================================
-             05–12. CORE OPERATIONAL & FITNESS MODULES
-             ===================================================================== --}}
-        @include('landing.sections-core')
-
-        {{-- =====================================================================
-             13–21. AUTOMATION, MEMBER PORTAL, SCALE, BI, BRANDING & SECURITY
-             ===================================================================== --}}
-        @include('landing.sections-growth-scale')
-
-        {{-- =====================================================================
-             22. WHO IS Bengrid FOR? (BUILT FOR FITNESS BUSINESSES)
+             05. BUILT FOR EVERY FITNESS FORMAT (4 FULL-PHOTO CARDS)
              ===================================================================== --}}
         <section class="gm-section gm-section--alt" id="solutions">
             <div class="gm-container">
                 <div class="gm-section-header gm-section-header--center gm-reveal">
-                    <div class="gm-eyebrow">21 / BUILT FOR FITNESS BUSINESSES</div>
-                    <h2 class="gm-h2">Whatever Your Fitness Business Looks Like, Bengrid Fits In.</h2>
-                    <p class="gm-lead">Designed to adapt to how you run your floor, schedule your coaches and grow your community.</p>
+                    <div class="gm-eyebrow">04 / BUILT FOR FITNESS</div>
+                    <h2 class="gm-h2">Designed for Every Format.</h2>
                 </div>
 
                 <div class="gm-audience-grid gm-reveal">
-                    {{-- 1. Independent Gyms (Cinematic Photo) --}}
                     <div class="gm-audience-card">
-                        <img src="{{ asset('assets/images/landing/gym-independent.jpg') }}" alt="Modern independent strength gym interior" loading="lazy">
+                        <img src="{{ asset('assets/images/landing/hero-mezzanine.jpg') }}" alt="Independent strength gym interior" loading="lazy">
                         <div class="gm-audience-card__overlay">
-                            <span class="gm-pill gm-pill--accent" style="margin-bottom: 12px;">Single-Location Strength &amp; Fitness</span>
+                            <span class="gm-pill gm-pill--accent" style="margin-bottom: 10px;">Strength &amp; Fitness</span>
                             <h3>Independent Gyms</h3>
-                            <p>Manage members, payments, attendance and daily activities in one place.</p>
+                            <p>Members, renewals, QR attendance and billing in one place.</p>
                         </div>
                     </div>
 
-                    {{-- 2. Fitness Studios (Dark Architectural Studio Visual) --}}
-                    <div class="gm-audience-card" style="background: radial-gradient(circle at 80% 20%, rgba(57,230,0,0.16), transparent 55%), linear-gradient(145deg, #191F2B 0%, #10131B 100%);">
-                        <div style="position:absolute; top:24px; left:24px; right:24px; z-index:1; display:grid; grid-template-columns:repeat(3,1fr); gap:10px; opacity:0.9;">
-                            <div class="gm-ui-tile" style="background:rgba(16,19,27,0.82);">
-                                <div class="gm-ui-tile__label">HIIT 07:00</div>
-                                <div class="gm-ui-tile__val gm-accent-text">18/20</div>
-                            </div>
-                            <div class="gm-ui-tile" style="background:rgba(16,19,27,0.82);">
-                                <div class="gm-ui-tile__label">Pilates 09:30</div>
-                                <div class="gm-ui-tile__val">14/14</div>
-                            </div>
-                            <div class="gm-ui-tile" style="background:rgba(16,19,27,0.82);">
-                                <div class="gm-ui-tile__label">Boxing 18:00</div>
-                                <div class="gm-ui-tile__val gm-accent-text">22/24</div>
-                            </div>
-                        </div>
-                        <div class="gm-audience-card__overlay">
-                            <span class="gm-pill" style="margin-bottom: 12px;">Class-Driven &amp; Boutique</span>
-                            <h3>Fitness Studios</h3>
-                            <p>Organise class schedules, bookings, trainers and memberships.</p>
-                        </div>
-                    </div>
-
-                    {{-- 3. Gym Chains (Multi-Outlet Telemetry Visual) --}}
-                    <div class="gm-audience-card" style="background: radial-gradient(circle at 20% 20%, rgba(56,189,248,0.14), transparent 55%), radial-gradient(circle at 85% 30%, rgba(57,230,0,0.14), transparent 55%), linear-gradient(145deg, #191F2B 0%, #10131B 100%);">
-                        <div style="position:absolute; top:24px; left:24px; right:24px; z-index:1; display:flex; flex-direction:column; gap:9px;">
-                            <div class="gm-mini-row" style="background:rgba(16,19,27,0.86);">
-                                <span class="gm-mini-name">Outlet 01 &middot; Flagship</span>
-                                <span class="gm-badge-pill gm-badge-pill--green">482 Members</span>
-                            </div>
-                            <div class="gm-mini-row" style="background:rgba(16,19,27,0.86);">
-                                <span class="gm-mini-name">Outlet 02 &middot; Westside</span>
-                                <span class="gm-badge-pill gm-badge-pill--blue">346 Members</span>
-                            </div>
-                            <div class="gm-mini-row" style="background:rgba(16,19,27,0.86);">
-                                <span class="gm-mini-name">Outlet 03 &middot; Northpark</span>
-                                <span class="gm-badge-pill gm-badge-pill--green">214 Members</span>
-                            </div>
-                        </div>
-                        <div class="gm-audience-card__overlay">
-                            <span class="gm-pill" style="margin-bottom: 12px;">Multi-Branch Operations</span>
-                            <h3>Gym Chains</h3>
-                            <p>Oversee multiple locations with centralised business control.</p>
-                        </div>
-                    </div>
-
-                    {{-- 4. Personal Training Centres (Cinematic Photo) --}}
                     <div class="gm-audience-card">
-                        <img src="{{ asset('assets/images/landing/gym-cta-bg.jpg') }}" alt="Personal training performance space" loading="lazy" style="object-position: right center;">
+                        <img src="{{ asset('assets/images/landing/ai-studio-classes.jpg') }}" alt="Boutique group conditioning studio with warm amber lighting" loading="lazy">
                         <div class="gm-audience-card__overlay">
-                            <span class="gm-pill gm-pill--accent" style="margin-bottom: 12px;">1-on-1 Coaching &amp; Performance</span>
-                            <h3>Personal Training Centres</h3>
-                            <p>Manage clients, training sessions, plans and progress.</p>
+                            <span class="gm-pill gm-pill--accent" style="margin-bottom: 10px;">Class-Driven</span>
+                            <h3>Boutique Studios</h3>
+                            <p>Class schedules, trainer rosters and automated reminders.</p>
+                        </div>
+                    </div>
+
+                    <div class="gm-audience-card">
+                        <img src="{{ asset('assets/images/landing/ai-coaching-session.jpg') }}" alt="Personal training studio session" loading="lazy">
+                        <div class="gm-audience-card__overlay">
+                            <span class="gm-pill gm-pill--accent" style="margin-bottom: 10px;">1-on-1 Coaching</span>
+                            <h3>Personal Training</h3>
+                            <p>Custom workouts, diet plans, body metrics and client progress.</p>
+                        </div>
+                    </div>
+
+                    <div class="gm-audience-card">
+                        <img src="{{ asset('assets/images/landing/editorial-monochrome-gym.jpg') }}" alt="Multi-branch gym chain interior" loading="lazy">
+                        <div class="gm-audience-card__overlay">
+                            <span class="gm-pill gm-pill--accent" style="margin-bottom: 10px;">Multi-Branch</span>
+                            <h3>Gym Chains</h3>
+                            <p>Centralised control across outlets, teams and revenue.</p>
                         </div>
                     </div>
                 </div>
@@ -639,7 +511,7 @@
         <section class="gm-section" id="how-it-works">
             <div class="gm-container">
                 <div class="gm-section-header gm-section-header--center gm-reveal">
-                    <div class="gm-eyebrow">22 / GET STARTED</div>
+                    <div class="gm-eyebrow">05 / GET STARTED</div>
                     <h2 class="gm-h2">Get Your Gym Organised in Four Simple Steps.</h2>
                 </div>
 
@@ -675,7 +547,7 @@
             <section class="gm-section gm-section--alt" id="pricing">
                 <div class="gm-container">
                     <div class="gm-section-header gm-section-header--center gm-reveal">
-                        <div class="gm-eyebrow">23 / SIMPLE PRICING</div>
+                        <div class="gm-eyebrow">06 / SIMPLE PRICING</div>
                         <h2 class="gm-h2">Choose the Plan That Grows With Your Gym.</h2>
                         <p class="gm-lead">
                             Everything you need to manage your fitness business, with plans designed around your operational requirements.
@@ -780,7 +652,7 @@
         <section class="gm-section" id="resources">
             <div class="gm-container">
                 <div class="gm-section-header gm-section-header--center gm-reveal">
-                    <div class="gm-eyebrow">24 / FREQUENTLY ASKED QUESTIONS</div>
+                    <div class="gm-eyebrow">07 / FREQUENTLY ASKED QUESTIONS</div>
                     <h2 class="gm-h2">Answers Before You Launch.</h2>
                     <p class="gm-lead">Everything fitness owners ask before moving their operations to Bengrid.</p>
                 </div>
@@ -807,10 +679,10 @@
         <section class="gm-section gm-section--compact" id="contact">
             <div class="gm-container">
                 <div class="gm-cta-banner gm-reveal">
-                    <img src="{{ asset('assets/images/landing/gym-cta-bg.jpg') }}" alt="" class="gm-cta-banner__bg" aria-hidden="true">
+                    <img src="{{ asset('assets/images/landing/hero-amber-gym.jpg') }}" alt="" class="gm-cta-banner__bg" aria-hidden="true">
                     <div class="gm-cta-banner__scrim" aria-hidden="true"></div>
                     <div class="gm-cta-banner__inner">
-                        <div class="gm-eyebrow" style="justify-content: center;">25 / START YOUR JOURNEY</div>
+                        <div class="gm-eyebrow" style="justify-content: center;">08 / START YOUR JOURNEY</div>
                         <h2 class="gm-h2">Stop Managing Everything Separately.<br>Start Running Your Gym Smarter.</h2>
                         <p class="gm-lead" style="color: var(--text-secondary);">
                             Bring your members, memberships, payments, staff and communication together with Bengrid. Your gym deserves a smarter way to operate.

@@ -219,4 +219,147 @@
     } else {
         reveals.forEach(function (el) { el.classList.add('is-visible'); });
     }
+    // 7. Kinetic Curtain Reveal Hero Slideshow (Option 2 — Awwwards style)
+    const curtainHero = document.getElementById('gmCurtainHero');
+    if (curtainHero) {
+        const slides = Array.from(curtainHero.querySelectorAll('.gm-curtain-slide'));
+        const prevBtn = document.getElementById('gmHeroPrev');
+        const nextBtn = document.getElementById('gmHeroNext');
+        const nextPreview = document.getElementById('gmHeroNextPreview');
+        const nextThumb = document.getElementById('gmHeroNextThumb');
+        const nextLabel = document.getElementById('gmHeroNextLabel');
+        const indexEl = document.getElementById('gmHeroIndex');
+        const kickerEl = document.getElementById('gmHeroSlideKicker');
+        const titleEl = document.getElementById('gmHeroSlideTitle');
+        const subEl = document.getElementById('gmHeroSlideSub');
+        const progressEl = document.getElementById('gmHeroProgressFill');
+        const dots = Array.from(curtainHero.querySelectorAll('.gm-curtain-dot'));
+
+        let current = 0;
+        let isAnimating = false;
+        let timer = null;
+        const DURATION = 5200;
+
+        function pad2(n) {
+            return n < 10 ? '0' + n : '' + n;
+        }
+
+        function updateMeta(idx) {
+            const active = slides[idx];
+            const nextIdx = (idx + 1) % slides.length;
+            const nextSlide = slides[nextIdx];
+
+            if (indexEl) indexEl.textContent = pad2(idx + 1);
+
+            // Kinetic upward text reveal
+            [kickerEl, titleEl, subEl].forEach(function (el) {
+                if (!el) return;
+                el.classList.remove('is-in');
+                void el.offsetWidth;
+            });
+
+            if (kickerEl) kickerEl.textContent = active.getAttribute('data-kicker') || '';
+            if (titleEl) titleEl.innerHTML = active.getAttribute('data-title') || '';
+            if (subEl) subEl.textContent = active.getAttribute('data-sub') || '';
+
+            requestAnimationFrame(function () {
+                [kickerEl, titleEl, subEl].forEach(function (el) {
+                    if (el) el.classList.add('is-in');
+                });
+            });
+
+            if (nextThumb && nextSlide) {
+                nextThumb.src = nextSlide.getAttribute('data-img') || '';
+                nextThumb.alt = nextSlide.getAttribute('data-label') || 'Next';
+            }
+            if (nextLabel && nextSlide) {
+                nextLabel.textContent = nextSlide.getAttribute('data-label') || '';
+            }
+
+            dots.forEach(function (d, i) {
+                d.classList.toggle('is-active', i === idx);
+            });
+
+            if (progressEl) {
+                progressEl.style.transition = 'none';
+                progressEl.style.transform = 'scaleX(0)';
+                void progressEl.offsetWidth;
+                progressEl.style.transition = 'transform ' + DURATION + 'ms linear';
+                progressEl.style.transform = 'scaleX(1)';
+            }
+        }
+
+        function goTo(targetIdx) {
+            if (isAnimating || targetIdx === current || !slides.length) return;
+            isAnimating = true;
+
+            const prevSlide = slides[current];
+            const nextSlide = slides[targetIdx];
+
+            slides.forEach(function (s) {
+                if (s !== prevSlide && s !== nextSlide) {
+                    s.classList.remove('is-active', 'is-under', 'is-entering');
+                }
+            });
+
+            prevSlide.classList.remove('is-active', 'is-entering');
+            prevSlide.classList.add('is-under');
+
+            nextSlide.classList.remove('is-under');
+            nextSlide.classList.add('is-entering');
+            void nextSlide.offsetWidth;
+            nextSlide.classList.add('is-active');
+
+            current = targetIdx;
+            updateMeta(current);
+
+            setTimeout(function () {
+                prevSlide.classList.remove('is-under');
+                nextSlide.classList.remove('is-entering');
+                isAnimating = false;
+            }, 950);
+
+            resetTimer();
+        }
+
+        function next() {
+            goTo((current + 1) % slides.length);
+        }
+
+        function prev() {
+            goTo((current - 1 + slides.length) % slides.length);
+        }
+
+        function resetTimer() {
+            if (timer) clearInterval(timer);
+            timer = setInterval(next, DURATION);
+        }
+
+        if (nextBtn) nextBtn.addEventListener('click', next);
+        if (prevBtn) prevBtn.addEventListener('click', prev);
+        if (nextPreview) nextPreview.addEventListener('click', next);
+        dots.forEach(function (d, i) {
+            d.addEventListener('click', function () { goTo(i); });
+        });
+
+        // Mobile touch swipe support
+        let touchStartX = 0;
+        curtainHero.addEventListener('touchstart', function (e) {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+        curtainHero.addEventListener('touchend', function (e) {
+            const diff = e.changedTouches[0].screenX - touchStartX;
+            if (Math.abs(diff) > 45) {
+                if (diff < 0) next();
+                else prev();
+            }
+        }, { passive: true });
+
+        // Initialize slide 0
+        if (slides[0]) {
+            slides[0].classList.add('is-active');
+            updateMeta(0);
+            resetTimer();
+        }
+    }
 })();
