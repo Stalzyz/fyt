@@ -4,33 +4,33 @@
     $currencySymbol = $paymentSettings['CURRENCY_SYMBOL'] ?? '$';
     \App::setLocale('english');
 
-    $appName = !empty($settings['app_name']) ? $settings['app_name'] : 'GYMIT';
+    $appName = !empty($settings['app_name']) ? $settings['app_name'] : 'Bengrid';
     $seoTitle = !empty($settings['meta_seo_title'])
         ? $settings['meta_seo_title']
-        : 'GYMIT — The Operating System for Modern Fitness Businesses';
+        : 'Bengrid — The Operating System for Modern Fitness Businesses';
     $seoDesc = !empty($settings['meta_seo_description'])
         ? $settings['meta_seo_description']
-        : 'Manage smarter. Grow faster. Scale your fitness business with GYMIT — the complete Gym Management Operating System.';
+        : 'Manage smarter. Grow faster. Scale your fitness business with Bengrid — the complete Gym Management Operating System.';
     $seoKeywords = !empty($settings['meta_seo_keyword'])
         ? $settings['meta_seo_keyword']
         : 'gym management software, fitness business operating system, gym CRM, membership management, WhatsApp gym automation, multi-outlet gym software';
 
     $gymitFaqs = [
         [
-            'q' => 'What is GYMIT?',
-            'a' => 'GYMIT is a gym management platform that helps fitness businesses manage members, memberships, attendance, payments, staff, enquiries and communication from one centralised system.',
+            'q' => 'What is Bengrid?',
+            'a' => 'Bengrid is a gym management platform that helps fitness businesses manage members, memberships, attendance, payments, staff, enquiries and communication from one centralised system.',
         ],
         [
             'q' => 'Can I manage multiple gym branches?',
-            'a' => 'Yes. GYMIT is designed to support multiple outlets under one organisation, with centralised management and outlet-level access controls.',
+            'a' => 'Yes. Bengrid is designed to support multiple outlets under one organisation, with centralised management and outlet-level access controls.',
         ],
         [
             'q' => 'Can I manage membership renewals?',
             'a' => 'Yes. You can manage membership plans, activation, expiry, renewal, freezes and membership history.',
         ],
         [
-            'q' => 'Does GYMIT support WhatsApp automation?',
-            'a' => 'GYMIT is designed to integrate with WhatsApp Cloud API to support approved template messaging and automated member communication. Availability depends on account configuration and Meta requirements.',
+            'q' => 'Does Bengrid support WhatsApp automation?',
+            'a' => 'Bengrid is designed to integrate with WhatsApp Cloud API to support approved template messaging and automated member communication. Availability depends on account configuration and Meta requirements.',
         ],
         [
             'q' => 'Can I send automated emails?',
@@ -50,7 +50,7 @@
         ],
         [
             'q' => "Is my gym's data separate from other gyms?",
-            'a' => "GYMIT uses a multi-tenant architecture designed to isolate each organisation's business data and access.",
+            'a' => "Bengrid uses a multi-tenant architecture designed to isolate each organisation's business data and access.",
         ],
     ];
 
@@ -115,7 +115,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="author" content="GYMIT">
+    <meta name="author" content="Bengrid">
     <title>{{ $seoTitle }}</title>
     <meta name="title" content="{{ $seoTitle }}">
     <meta name="keywords" content="{{ $seoKeywords }}">
@@ -150,15 +150,8 @@
          ===================================================================== --}}
     <header class="gm-nav" id="gmNav">
         <div class="gm-container gm-nav__inner">
-            <a href="#home" class="gm-logo" aria-label="GYMIT Home">
-                <span class="gm-logo__mark" aria-hidden="true">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M6.5 6.5h11v11h-11z" opacity="0.22" fill="currentColor" stroke="none"/>
-                        <path d="M4 12h4l2.5-6 3 12 2.5-6H20"/>
-                    </svg>
-                </span>
-                <span>GYMIT</span>
-                <span class="gm-logo__tag">OS</span>
+            <a href="#home" class="gm-logo" aria-label="Bengrid Home">
+                <img src="{{ asset('assets/images/brand/bengrid-logo.png') }}?v={{ @filemtime(public_path('assets/images/brand/bengrid-logo.png')) }}" alt="Bengrid" class="gm-logo__img" />
             </a>
 
             <nav aria-label="Primary navigation">
@@ -201,7 +194,7 @@
         <div class="gm-mobile-menu__actions">
             <a href="{{ route('login') }}" class="gm-btn gm-btn--secondary">Login</a>
             <a href="{{ route('register') }}" class="gm-btn gm-btn--primary">Get Started</a>
-            <a href="https://wa.me/919843199556?text=Hi%20GYMIT%2C%20I%20would%20like%20to%20know%20more%20about%20GYMIT%20OS" target="_blank" rel="noopener noreferrer" class="gm-btn gm-btn--whatsapp">
+            <a href="https://wa.me/919843199556?text=Hi%20Bengrid%2C%20I%20would%20like%20to%20know%20more%20about%20Bengrid" target="_blank" rel="noopener noreferrer" class="gm-btn gm-btn--whatsapp">
                 WhatsApp: +91 98431 99556
             </a>
         </div>
@@ -216,7 +209,7 @@
             <div class="gm-container">
                 <div class="gm-hero__top">
                     <div class="gm-hero__kicker">
-                        <span class="gm-hero__kicker-code">01 / INTRODUCING GYMIT</span>
+                        <span class="gm-hero__kicker-code">01 / INTRODUCING Bengrid</span>
                         <span class="gm-hero__kicker-sep"></span>
                         <span class="gm-hero__kicker-label">THE COMPLETE GYM MANAGEMENT PLATFORM</span>
                     </div>
@@ -230,7 +223,7 @@
                         Running a fitness business shouldn't mean juggling spreadsheets, chasing payments and managing endless paperwork.
                     </p>
                     <p class="gm-hero__sub">
-                        GYMIT brings your entire gym operation into one powerful platform &mdash; from member management and attendance to payments, trainers, CRM and automated communication. Everything you need to run a smarter, more organised and more profitable fitness business.
+                        Bengrid brings your entire gym operation into one powerful platform &mdash; from member management and attendance to payments, trainers, CRM and automated communication. Everything you need to run a smarter, more organised and more profitable fitness business.
                     </p>
 
                     <div class="gm-hero__manifesto">
@@ -265,7 +258,7 @@
                     <div class="gm-browser-frame">
                         <div class="gm-browser-bar">
                             <div class="gm-browser-dots"><span></span><span></span><span></span></div>
-                            <div class="gm-browser-url">app.gymit.os / command-centre</div>
+                            <div class="gm-browser-url">bengrid.grekam.in / command-centre</div>
                             <div class="gm-browser-badge">Operating System Live</div>
                         </div>
 
@@ -273,7 +266,7 @@
                             <aside class="gm-dash-sidebar" aria-label="Dashboard preview navigation">
                                 <div class="gm-dash-brand">
                                     <span class="gm-dash-brand-dot">G</span>
-                                    <span>GYMIT OS</span>
+                                    <span>Bengrid</span>
                                 </div>
                                 <div class="gm-dash-nav-item is-active"><span>Dashboard</span><span class="gm-dash-nav-count">HQ</span></div>
                                 <div class="gm-dash-nav-item"><span>Members</span><span class="gm-dash-nav-count">1,042</span></div>
@@ -426,10 +419,10 @@
         <section class="gm-section gm-section--alt" id="why-gymit">
             <div class="gm-container">
                 <div class="gm-section-header gm-section-header--center gm-reveal">
-                    <div class="gm-eyebrow">02 / WHY GYMIT</div>
+                    <div class="gm-eyebrow">02 / WHY Bengrid</div>
                     <h2 class="gm-h2">More Than Gym Software.<br>Your Entire Business, Connected.</h2>
                     <p class="gm-lead">
-                        Your gym runs on multiple moving parts. GYMIT brings them together so your team can work efficiently and your business can operate with greater visibility.
+                        Your gym runs on multiple moving parts. Bengrid brings them together so your team can work efficiently and your business can operate with greater visibility.
                     </p>
                 </div>
 
@@ -487,7 +480,7 @@
                     <div class="gm-eyebrow">03 / THE PLATFORM</div>
                     <h2 class="gm-h2">Every Part of Your Gym. Working Together.</h2>
                     <p class="gm-lead">
-                        From the first enquiry to membership renewal, GYMIT connects your entire member journey and daily operations. <strong>One platform. Six essential business areas.</strong>
+                        From the first enquiry to membership renewal, Bengrid connects your entire member journey and daily operations. <strong>One platform. Six essential business areas.</strong>
                     </p>
                 </div>
 
@@ -560,13 +553,13 @@
         @include('landing.sections-growth-scale')
 
         {{-- =====================================================================
-             22. WHO IS GYMIT FOR? (BUILT FOR FITNESS BUSINESSES)
+             22. WHO IS Bengrid FOR? (BUILT FOR FITNESS BUSINESSES)
              ===================================================================== --}}
         <section class="gm-section gm-section--alt" id="solutions">
             <div class="gm-container">
                 <div class="gm-section-header gm-section-header--center gm-reveal">
                     <div class="gm-eyebrow">21 / BUILT FOR FITNESS BUSINESSES</div>
-                    <h2 class="gm-h2">Whatever Your Fitness Business Looks Like, GYMIT Fits In.</h2>
+                    <h2 class="gm-h2">Whatever Your Fitness Business Looks Like, Bengrid Fits In.</h2>
                     <p class="gm-lead">Designed to adapt to how you run your floor, schedule your coaches and grow your community.</p>
                 </div>
 
@@ -641,7 +634,7 @@
         </section>
 
         {{-- =====================================================================
-             23. HOW GYMIT WORKS (4 STEPS)
+             23. HOW Bengrid WORKS (4 STEPS)
              ===================================================================== --}}
         <section class="gm-section" id="how-it-works">
             <div class="gm-container">
@@ -676,7 +669,7 @@
         </section>
 
         {{-- =====================================================================
-             24. PRICING SECTION (DYNAMIC FROM GYMIT SUBSCRIPTION SYSTEM)
+             24. PRICING SECTION (DYNAMIC FROM Bengrid SUBSCRIPTION SYSTEM)
              ===================================================================== --}}
         @if (($settings['pricing_feature'] ?? 'on') === 'on')
             <section class="gm-section gm-section--alt" id="pricing">
@@ -704,7 +697,7 @@
                                         <span class="gm-price-tag">Recommended</span>
                                     @endif
                                     <h3 class="gm-price-name">{{ $subscription->title }}</h3>
-                                    <p class="gm-price-desc">Configured GYMIT subscription tier &middot; {{ $subscription->interval }} billing</p>
+                                    <p class="gm-price-desc">Configured Bengrid subscription tier &middot; {{ $subscription->interval }} billing</p>
 
                                     <div class="gm-price-amount">
                                         <span class="gm-price-currency">{{ $currencySymbol }}</span>
@@ -753,7 +746,7 @@
                                     <p class="gm-price-desc">{{ $tier['audience'] }}</p>
 
                                     <div class="gm-price-amount">
-                                        <span class="gm-price-interval" style="font-size: 0.92rem; color: var(--text-secondary);">Plan limits &amp; billing configured in GYMIT</span>
+                                        <span class="gm-price-interval" style="font-size: 0.92rem; color: var(--text-secondary);">Plan limits &amp; billing configured in Bengrid</span>
                                     </div>
 
                                     <ul class="gm-price-features">
@@ -774,7 +767,7 @@
                     @endif
 
                     <p class="gm-pricing-note">
-                        Plan limits, billing cycles and optional add-ons are pulled live from your GYMIT subscription configuration.
+                        Plan limits, billing cycles and optional add-ons are pulled live from your Bengrid subscription configuration.
                         <a href="{{ route('register') }}" style="color: var(--accent); font-weight: 600; margin-left: 6px;">Create your workspace &rarr;</a>
                     </p>
                 </div>
@@ -789,7 +782,7 @@
                 <div class="gm-section-header gm-section-header--center gm-reveal">
                     <div class="gm-eyebrow">24 / FREQUENTLY ASKED QUESTIONS</div>
                     <h2 class="gm-h2">Answers Before You Launch.</h2>
-                    <p class="gm-lead">Everything fitness owners ask before moving their operations to GYMIT.</p>
+                    <p class="gm-lead">Everything fitness owners ask before moving their operations to Bengrid.</p>
                 </div>
 
                 <div class="gm-faq-list gm-reveal" id="faqs">
@@ -820,12 +813,12 @@
                         <div class="gm-eyebrow" style="justify-content: center;">25 / START YOUR JOURNEY</div>
                         <h2 class="gm-h2">Stop Managing Everything Separately.<br>Start Running Your Gym Smarter.</h2>
                         <p class="gm-lead" style="color: var(--text-secondary);">
-                            Bring your members, memberships, payments, staff and communication together with GYMIT. Your gym deserves a smarter way to operate.
+                            Bring your members, memberships, payments, staff and communication together with Bengrid. Your gym deserves a smarter way to operate.
                         </p>
                         <div class="gm-btn-group" style="justify-content: center; margin-top: 28px;">
                             <a href="{{ route('register') }}" class="gm-btn gm-btn--primary gm-btn--lg">Get Started</a>
                             <button type="button" class="gm-btn gm-btn--secondary gm-btn--lg" data-open-demo>Book a Demo</button>
-                            <a href="https://wa.me/919843199556?text=Hi%20GYMIT%2C%20I%20would%20like%20a%20demo%20of%20GYMIT%20OS" target="_blank" rel="noopener noreferrer" class="gm-btn gm-btn--whatsapp gm-btn--lg">
+                            <a href="https://wa.me/919843199556?text=Hi%20Bengrid%2C%20I%20would%20like%20a%20demo%20of%20Bengrid" target="_blank" rel="noopener noreferrer" class="gm-btn gm-btn--whatsapp gm-btn--lg">
                                 Chat on WhatsApp
                             </a>
                         </div>
@@ -834,13 +827,13 @@
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
                                 <span>Call: +91 98431 99556</span>
                             </a>
-                            <a href="https://wa.me/919843199556?text=Hi%20GYMIT%2C%20I%20would%20like%20to%20know%20more%20about%20GYMIT%20OS" target="_blank" rel="noopener noreferrer" class="gm-contact-chip gm-contact-chip--wa">
+                            <a href="https://wa.me/919843199556?text=Hi%20Bengrid%2C%20I%20would%20like%20to%20know%20more%20about%20Bengrid" target="_blank" rel="noopener noreferrer" class="gm-contact-chip gm-contact-chip--wa">
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
                                 <span>WhatsApp: +91 98431 99556</span>
                             </a>
                         </div>
                         <div class="gm-cta-banner__tagline">
-                            GYMIT &mdash; The operating system for modern fitness businesses.
+                            Bengrid &mdash; The operating system for modern fitness businesses.
                         </div>
                     </div>
                 </div>
@@ -855,13 +848,8 @@
         <div class="gm-container">
             <div class="gm-footer__grid">
                 <div>
-                    <a href="#home" class="gm-logo">
-                        <span class="gm-logo__mark" aria-hidden="true">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M4 12h4l2.5-6 3 12 2.5-6H20"/>
-                            </svg>
-                        </span>
-                        <span>GYMIT</span>
+                    <a href="#home" class="gm-logo" aria-label="Bengrid Home">
+                        <img src="{{ asset('assets/images/brand/bengrid-logo.png') }}?v={{ @filemtime(public_path('assets/images/brand/bengrid-logo.png')) }}" alt="Bengrid" class="gm-logo__img" />
                     </a>
                     <p class="gm-footer__desc">
                         The complete gym management platform built to simplify operations, connect members and help fitness businesses grow.
@@ -869,7 +857,7 @@
                     <div class="gm-footer__tagline">Run smarter. Grow stronger. Go further.</div>
                     <div class="gm-footer__contact">
                         <a href="tel:+919843199556">Call: +91 98431 99556</a>
-                        <a href="https://wa.me/919843199556?text=Hi%20GYMIT%2C%20I%20would%20like%20to%20know%20more%20about%20GYMIT%20OS" target="_blank" rel="noopener noreferrer">WhatsApp: +91 98431 99556</a>
+                        <a href="https://wa.me/919843199556?text=Hi%20Bengrid%2C%20I%20would%20like%20to%20know%20more%20about%20Bengrid" target="_blank" rel="noopener noreferrer">WhatsApp: +91 98431 99556</a>
                     </div>
                 </div>
 
@@ -900,7 +888,7 @@
                 <div class="gm-footer__col">
                     <h5>Company</h5>
                     <ul>
-                        <li><a href="#why-gymit">About GYMIT</a></li>
+                        <li><a href="#why-gymit">About Bengrid</a></li>
                         <li><a href="#contact">Contact</a></li>
                         <li><a href="#" data-open-demo>Book a Demo</a></li>
                         <li><a href="#pricing">Pricing</a></li>
@@ -920,7 +908,7 @@
 
             <div class="gm-footer__bottom">
                 <div>
-                    &copy; {{ date('Y') }} GYMIT. All rights reserved. &middot;
+                    &copy; {{ date('Y') }} Bengrid. All rights reserved. &middot;
                     A product of <a href="https://www.grekam.in" target="_blank" rel="noopener noreferrer" class="gm-grekam-link">Grekam</a>
                 </div>
                 <div>
@@ -931,11 +919,11 @@
     </footer>
 
     {{-- Floating WhatsApp Quick Contact Button --}}
-    <a href="https://wa.me/919843199556?text=Hi%20GYMIT%2C%20I%20would%20like%20to%20know%20more%20about%20GYMIT%20OS"
+    <a href="https://wa.me/919843199556?text=Hi%20Bengrid%2C%20I%20would%20like%20to%20know%20more%20about%20Bengrid"
        target="_blank"
        rel="noopener noreferrer"
        class="gm-wa-fab"
-       aria-label="Chat with GYMIT on WhatsApp (+91 98431 99556)">
+       aria-label="Chat with Bengrid on WhatsApp (+91 98431 99556)">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
         </svg>
@@ -950,7 +938,7 @@
             <div class="gm-modal__head">
                 <div>
                     <div class="gm-eyebrow" style="margin-bottom: 6px;">BOOK A FREE DEMO</div>
-                    <h3 class="gm-h3" id="gmDemoModalTitle" style="font-size: 1.35rem; margin: 0;">See GYMIT Run Your Gym</h3>
+                    <h3 class="gm-h3" id="gmDemoModalTitle" style="font-size: 1.35rem; margin: 0;">See Bengrid Run Your Gym</h3>
                 </div>
                 <button type="button" class="gm-modal__close" data-close-demo aria-label="Close modal">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -1008,7 +996,7 @@
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
                 </div>
                 <h4 class="gm-h3">Demo Request Received</h4>
-                <p class="gm-lead" style="font-size: 0.92rem;">Thanks for your interest in GYMIT. Your enquiry has been sent to our onboarding team and we will reach out shortly.</p>
+                <p class="gm-lead" style="font-size: 0.92rem;">Thanks for your interest in Bengrid. Your enquiry has been sent to our onboarding team and we will reach out shortly.</p>
                 <div class="gm-btn-group" style="justify-content: center; margin-top: 18px;">
                     <a href="{{ route('register') }}" class="gm-btn gm-btn--primary gm-btn--sm">Create Workspace Now</a>
                     <button type="button" class="gm-btn gm-btn--secondary gm-btn--sm" data-close-demo>Close</button>

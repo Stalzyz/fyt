@@ -250,7 +250,7 @@
     const storeUrl = @json(route('communication.email.templates.store'));
     const baseUrl = @json(url('communication/email/templates'));
     const presets = @json($defaultPresets);
-    const gymName = @json(!empty(getSettingsValByName('company_name')) ? getSettingsValByName('company_name') : (!empty(getSettingsValByName('app_name')) ? getSettingsValByName('app_name') : 'GYMIT'));
+    const gymName = @json(!empty(getSettingsValByName('company_name')) ? getSettingsValByName('company_name') : (!empty(getSettingsValByName('app_name')) ? getSettingsValByName('app_name') : 'Bengrid'));
 
     const modalEl = document.getElementById('gmEmailTplModal');
     const previewEl = document.getElementById('gmEmailPreviewModal');

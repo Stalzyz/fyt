@@ -2666,6 +2666,18 @@ body.gymit-landing {
     }
 }
 
+.gm-logo__img {
+    height: 36px;
+    width: auto;
+    max-width: 190px;
+    object-fit: contain;
+    display: block;
+}
+
+.gm-footer .gm-logo__img {
+    height: 40px;
+}
+
 /* Global Grid Overflow Protection for Mobile */
 .gm-split > *,
 .gm-dual-grid > *,

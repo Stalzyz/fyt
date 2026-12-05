@@ -8,7 +8,7 @@
         <div class="row">
             <div class="col-sm-6 my-1">
                 <p class="m-0">
-                    &copy; {{ date('Y') }} {{ env('APP_NAME') ?: 'GYMIT' }}. All rights reserved. &middot;
+                    &copy; {{ date('Y') }} {{ env('APP_NAME') ?: 'Bengrid' }}. All rights reserved. &middot;
                     A product of <a href="https://www.grekam.in" target="_blank" rel="noopener noreferrer" class="text-primary fw-semibold">Grekam</a>
                 </p>
             </div>
@@ -88,7 +88,7 @@
                         <span class="gm-theme-preset__dots">
                             <span style="background:#10131B"></span><span style="background:#39E600"></span><span style="background:#191F2B"></span><span style="background:#559BFF"></span>
                         </span>
-                        <span>GYMIT Neon</span>
+                        <span>Bengrid Neon</span>
                     </button>
                     <button type="button" class="gm-theme-preset" data-preset-bg="#0B1120" data-preset-primary="#38BDF8" data-preset-secondary="#131C31" data-preset-accent="#818CF8">
                         <span class="gm-theme-preset__dots">
@@ -169,7 +169,7 @@
             {{-- Live Mini Preview --}}
             <div class="gm-theme-preview">
                 <div class="gm-theme-preview__top">
-                    <span class="gm-theme-preview__brand">GYMIT OS</span>
+                    <span class="gm-theme-preview__brand">Bengrid</span>
                     <span class="gm-theme-preview__accent">Live Preview</span>
                 </div>
                 <div class="gm-theme-preview__card">

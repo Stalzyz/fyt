@@ -43,7 +43,7 @@
                     </div>
                     <div class="gm-chat-box">
                         <div class="gm-chat-msg gm-chat-msg--out">
-                            <strong>GYMIT Automated Reminder</strong><br>
+                            <strong>Bengrid Automated Reminder</strong><br>
                             Hi Neha! Your Quarterly Transformation plan expires in <strong>3 days</strong>. Renew early to keep your locker &amp; coach schedule locked in.
                             <span class="gm-chat-time">09:00 AM &middot; Delivered &#10003;&#10003;</span>
                         </div>
@@ -79,7 +79,7 @@
                     <li><span class="gm-check-icon"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>Custom email templates</li>
                     <li><span class="gm-check-icon"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>Automated email workflows</li>
                 </ul>
-                <p style="font-size: 0.82rem; color: var(--text-subtle); margin-top: 16px;">Powered by your configured SMTP or email provider settings inside the GYMIT Automation Centre.</p>
+                <p style="font-size: 0.82rem; color: var(--text-subtle); margin-top: 16px;">Powered by your configured SMTP or email provider settings inside the Bengrid Automation Centre.</p>
             </div>
             <div class="gm-split__visual">
                 <div class="gm-mockup">
@@ -121,13 +121,13 @@
             <div class="gm-split__content">
                 <div class="gm-eyebrow">14 / WORKFLOW AUTOMATION</div>
                 <h2 class="gm-h2">Make Repetitive Work Run Itself.</h2>
-                <p class="gm-lead">GYMIT connects your gym activities with automated actions. Build workflows that respond to events, apply conditions and trigger the right communication or follow-up.</p>
+                <p class="gm-lead">Bengrid connects your gym activities with automated actions. Build workflows that respond to events, apply conditions and trigger the right communication or follow-up.</p>
 
                 <div class="gm-auto-table">
                     <div class="gm-auto-table__head">
                         <span>When this happens</span>
                         <span></span>
-                        <span>GYMIT can</span>
+                        <span>Bengrid can</span>
                     </div>
                     <div class="gm-auto-table__row">
                         <span class="gm-auto-table__when">New member registers</span>
@@ -234,7 +234,7 @@
             <div class="gm-split__content">
                 <div class="gm-eyebrow">15 / MEMBER EXPERIENCE</div>
                 <h2 class="gm-h2">Your Gym Experience. In Their Pocket.</h2>
-                <p class="gm-lead">Give your members a convenient digital space to stay connected with their gym. The GYMIT Member Portal helps members access important fitness and membership information without depending on the front desk for everything.</p>
+                <p class="gm-lead">Give your members a convenient digital space to stay connected with their gym. The Bengrid Member Portal helps members access important fitness and membership information without depending on the front desk for everything.</p>
                 <h3 class="gm-subhead">A connected member experience.</h3>
                 <ul class="gm-checklist">
                     <li><span class="gm-check-icon"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>View membership details</li>
@@ -297,7 +297,7 @@
             <div class="gm-split__content">
                 <div class="gm-eyebrow">16 / BUSINESS SCALABILITY</div>
                 <h2 class="gm-h2">One Brand. Multiple Outlets. One Control Centre.</h2>
-                <p class="gm-lead">Growing your fitness business should not create more management complexity. GYMIT gives multi-location businesses a central workspace to oversee their operations while keeping outlet activities organised.</p>
+                <p class="gm-lead">Growing your fitness business should not create more management complexity. Bengrid gives multi-location businesses a central workspace to oversee their operations while keeping outlet activities organised.</p>
                 <h3 class="gm-subhead">Manage your growing business.</h3>
                 <ul class="gm-checklist">
                     <li><span class="gm-check-icon"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>Centralised organisation dashboard</li>
@@ -452,7 +452,7 @@
                         </div>
                         <div class="gm-mini-row">
                             <div>
-                                <div class="gm-mini-name">GYMIT Lifting Belt</div>
+                                <div class="gm-mini-name">Bengrid Lifting Belt</div>
                                 <div class="gm-mini-sub">Merchandise &middot; 4 units remaining</div>
                             </div>
                             <span class="gm-badge-pill gm-badge-pill--amber">Low Stock</span>
@@ -508,7 +508,7 @@
         <div class="gm-section-header gm-reveal">
             <div class="gm-eyebrow">20 / SECURITY</div>
             <h2 class="gm-h2">The Right Access for the Right People.</h2>
-            <p class="gm-lead">Your gym has different teams, responsibilities and locations. GYMIT gives you structured access management to help protect your business information.</p>
+            <p class="gm-lead">Your gym has different teams, responsibilities and locations. Bengrid gives you structured access management to help protect your business information.</p>
         </div>
 
         <div class="gm-security-grid gm-reveal">

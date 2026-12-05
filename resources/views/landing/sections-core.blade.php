@@ -9,7 +9,7 @@
             <div class="gm-split__content">
                 <div class="gm-eyebrow">04 / MEMBER MANAGEMENT</div>
                 <h2 class="gm-h2">Every Member Has a Story. Keep It All in One Place.</h2>
-                <p class="gm-lead">Say goodbye to scattered member records. GYMIT gives your team a centralised view of every member, from their first registration to their latest visit and membership renewal.</p>
+                <p class="gm-lead">Say goodbye to scattered member records. Bengrid gives your team a centralised view of every member, from their first registration to their latest visit and membership renewal.</p>
                 <h3 class="gm-subhead">Manage member information effortlessly.</h3>
                 <ul class="gm-checklist">
                     <li><span class="gm-check-icon"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>Quick member registration</li>
@@ -336,7 +336,7 @@
             <div class="gm-split__content">
                 <div class="gm-eyebrow">08 / SALES &amp; CRM</div>
                 <h2 class="gm-h2">More Enquiries. Better Follow-ups. More Memberships.</h2>
-                <p class="gm-lead">Every enquiry is an opportunity to grow your gym. GYMIT helps your team capture prospects, organise follow-ups and manage the journey from initial interest to paid membership.</p>
+                <p class="gm-lead">Every enquiry is an opportunity to grow your gym. Bengrid helps your team capture prospects, organise follow-ups and manage the journey from initial interest to paid membership.</p>
                 <h3 class="gm-subhead">Turn potential members into active members.</h3>
                 <ul class="gm-checklist">
                     <li><span class="gm-check-icon"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>Enquiry capture</li>

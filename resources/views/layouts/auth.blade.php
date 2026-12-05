@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 @php
     $settings = settings();
-    $appName = !empty($settings['app_name']) ? $settings['app_name'] : (env('APP_NAME') ?: 'GYMIT');
+    $appName = !empty($settings['app_name']) ? $settings['app_name'] : (env('APP_NAME') ?: 'Bengrid');
 @endphp
 <html lang="en">
 

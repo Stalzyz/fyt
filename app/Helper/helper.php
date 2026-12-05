@@ -2309,13 +2309,18 @@ if (!function_exists('gymLogoUrl')) {
             : [getSettingsValByName('company_logo'), getSettingsValByName('light_logo')];
 
         foreach ($candidates as $file) {
-            if (empty($file)) {
+            if (empty($file) || in_array(strtolower((string) $file), ['logo.png', 'light_logo.png', 'landing_logo.png'], true)) {
                 continue;
             }
             $url = gymMediaUrl('upload/logo', $file);
             if ($url) {
                 return $url;
             }
+        }
+
+        $defaultLogo = public_path('assets/images/brand/bengrid-logo.png');
+        if (is_file($defaultLogo)) {
+            return asset('assets/images/brand/bengrid-logo.png') . '?v=' . (@filemtime($defaultLogo) ?: 1);
         }
 
         return null;
@@ -2326,11 +2331,16 @@ if (!function_exists('gymFaviconUrl')) {
     function gymFaviconUrl(): string
     {
         $configured = getSettingsValByName('company_favicon');
-        foreach (array_filter([$configured, 'favicon.png']) as $file) {
-            $url = gymMediaUrl('upload/logo', $file);
+        if (!empty($configured) && strtolower((string) $configured) !== 'favicon.png') {
+            $url = gymMediaUrl('upload/logo', $configured);
             if ($url) {
                 return $url;
             }
+        }
+
+        $defaultFavicon = public_path('assets/images/brand/bengrid-favicon.png');
+        if (is_file($defaultFavicon)) {
+            return asset('assets/images/brand/bengrid-favicon.png') . '?v=' . (@filemtime($defaultFavicon) ?: 1);
         }
 
         return asset(\Illuminate\Support\Facades\Storage::url('upload/logo/' . ($configured ?: 'favicon.png')));

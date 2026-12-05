@@ -5,7 +5,7 @@
 @php
     $settings = settings();
     $invoiceLogoUrl = gymLogoUrl(false) ?: gymLogoUrl(true);
-    $companyName = !empty($settings['company_name']) ? $settings['company_name'] : (!empty($settings['app_name']) ? $settings['app_name'] : 'GYMIT');
+    $companyName = !empty($settings['company_name']) ? $settings['company_name'] : (!empty($settings['app_name']) ? $settings['app_name'] : 'Bengrid');
     $subtotal = (float) $invoice->getInvoiceSubTotalAmount();
     $dueAmount = (float) $invoice->getInvoiceTotalDueAmount();
     $paidAmount = max(0, $subtotal - $dueAmount);

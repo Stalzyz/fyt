@@ -14,7 +14,7 @@
 @section('content')
     <div class="gm-auth-card">
         <div class="text-center mb-4">
-            <h2 class="h4 mb-1">{{ __('Create your GYMIT account') }}</h2>
+            <h2 class="h4 mb-1">{{ __('Create your Bengrid account') }}</h2>
             <p class="text-muted small mb-0">{{ __('Start setting up your gym in minutes with our guided workspace') }}</p>
         </div>
 

@@ -21,7 +21,7 @@
         <div class="m-header">
             @php
                 $brandLogoUrl = gymLogoUrl(true);
-                $brandAppName = !empty(getSettingsValByName('app_name')) ? getSettingsValByName('app_name') : 'GYMIT';
+                $brandAppName = !empty(getSettingsValByName('app_name')) ? getSettingsValByName('app_name') : 'Bengrid';
             @endphp
             <a href="{{ route('dashboard') }}" class="b-brand gm-brand-lockup" aria-label="{{ $brandAppName }} Dashboard">
                 @if ($brandLogoUrl)

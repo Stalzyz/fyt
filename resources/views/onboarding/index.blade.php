@@ -22,7 +22,7 @@
 
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
     <div>
-        <h2 class="mb-1">{{ __("Welcome to GYMIT! Let's set up your gym.") }}</h2>
+        <h2 class="mb-1">{{ __("Welcome to Bengrid! Let's set up your gym.") }}</h2>
         <p class="text-muted mb-0">{{ __('Complete a few simple steps to get your gym ready. You can skip optional steps and finish them later.') }}</p>
     </div>
     <div class="d-flex align-items-center gap-2">

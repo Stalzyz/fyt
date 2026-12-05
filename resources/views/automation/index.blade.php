@@ -142,7 +142,7 @@
                                     <x-gymit.empty-state
                                         icon="ti-hierarchy-2"
                                         :title="__('No automation workflows yet')"
-                                        :description="__('Launch the Visual Workflow Builder to connect real GYMIT triggers with WhatsApp templates, emails, delays and conditions.')"
+                                        :description="__('Launch the Visual Workflow Builder to connect real Bengrid triggers with WhatsApp templates, emails, delays and conditions.')"
                                     >
                                         <button type="button" class="btn btn-primary btn-sm" data-open-new-workflow>
                                             {{ __('Launch Visual Builder') }}

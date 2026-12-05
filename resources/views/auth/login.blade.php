@@ -16,7 +16,7 @@
     <div class="gm-auth-card">
         <div class="text-center mb-4">
             <h2 class="h4 mb-1">{{ __('Welcome back') }}</h2>
-            <p class="text-muted small mb-0">{{ __('Sign in to access your GYMIT workspace') }}</p>
+            <p class="text-muted small mb-0">{{ __('Sign in to access your Bengrid workspace') }}</p>
         </div>
 
         <x-gymit.alert type="error" :message="session('error')" />

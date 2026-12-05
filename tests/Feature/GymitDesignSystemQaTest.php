@@ -50,7 +50,7 @@ class GymitDesignSystemQaTest extends TestCase
         $this->get(route('register'))
             ->assertStatus(200)
             ->assertSee('gymit-auth')
-            ->assertSee('Create your GYMIT account');
+            ->assertSee('Create your Bengrid account');
 
         $this->get(route('password.request'))
             ->assertStatus(200)

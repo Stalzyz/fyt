@@ -156,7 +156,7 @@
             const tenantId = demoForm.getAttribute('data-tenant-id') || 'ws_default_admin';
             const workspaceId = demoForm.getAttribute('data-workspace-id') || 'cmuwlv81q0001l5cnzek4kzme';
 
-            const formattedNotes = 'GYMIT OS Demo Lead | Outlets: ' + outlets + (extraNotes ? ' | Notes: ' + extraNotes : '');
+            const formattedNotes = 'Bengrid Demo Lead | Outlets: ' + outlets + (extraNotes ? ' | Notes: ' + extraNotes : '');
 
             if (errBox) errBox.style.display = 'none';
             if (submitBtn) {
