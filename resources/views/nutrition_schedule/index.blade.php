@@ -53,8 +53,7 @@
                                 @foreach ($nutritionSchedules as $nutritionSchedule)
                                     <tr>
                                         <td class="table-user">
-                                            <img src="{{ !empty($nutritionSchedule->user->profile) ? asset(Storage::url('upload/profile/' . $nutritionSchedule->user->profile)) : asset(Storage::url('upload/profile/avatar.png')) }}"
-                                                alt="" class="mr-2 avatar-sm rounded-circle user-avatar">
+                                            {!! userAvatarHtml($nutritionSchedule->user ?? null, 'gm-avatar-sm me-2') !!}
                                             <a href="#"
                                                 class="text-body font-weight-semibold">{{ !empty($nutritionSchedule->user->name) ? $nutritionSchedule->user->name : '-' }}</a>
                                         </td>

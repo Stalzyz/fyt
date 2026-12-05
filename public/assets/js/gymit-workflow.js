@@ -16,14 +16,14 @@
         trigger: { label: 'Trigger Event', category: 'trigger', icon: 'ti-bolt', desc: 'Starts workflow on real gym event' },
         whatsapp_message: { label: 'Send WhatsApp Message', category: 'action', icon: 'ti-brand-whatsapp', desc: 'Send approved Meta template' },
         email_message: { label: 'Send Email', category: 'action', icon: 'ti-mail', desc: 'Send active branded email template' },
-        create_task: { label: 'Create Task', category: 'action', icon: 'ti-checklist', desc: 'Assign operational task to staff' },
+        create_task: { label: 'Create Task', category: 'action', icon: 'ti-list-check', desc: 'Assign operational task to staff' },
         assign_followup: { label: 'Assign Follow-up', category: 'action', icon: 'ti-phone-call', desc: 'Schedule member follow-up' },
-        update_member: { label: 'Update Member', category: 'action', icon: 'ti-user-edit', desc: 'Update member attributes/tags' },
+        update_member: { label: 'Update Member', category: 'action', icon: 'ti-edit', desc: 'Update member attributes/tags' },
         condition: { label: 'Condition (If / Else)', category: 'logic', icon: 'ti-git-branch', desc: 'Evaluate field condition rules' },
         delay: { label: 'Wait / Delay', category: 'logic', icon: 'ti-clock', desc: 'Pause before continuing flow' },
         branch: { label: 'Branch Split', category: 'logic', icon: 'ti-arrows-split-2', desc: 'Route into parallel or conditional paths' },
-        wait_for_event: { label: 'Wait for Event', category: 'logic', icon: 'ti-hourglass', desc: 'Wait until a follow-up gym event fires' },
-        end: { label: 'End Workflow', category: 'control', icon: 'ti-flag-check', desc: 'Explicitly finish workflow path' },
+        wait_for_event: { label: 'Wait for Event', category: 'logic', icon: 'ti-clock', desc: 'Wait until a follow-up gym event fires' },
+        end: { label: 'End Workflow', category: 'control', icon: 'ti-flag', desc: 'Explicitly finish workflow path' },
     };
 
     // Studio State

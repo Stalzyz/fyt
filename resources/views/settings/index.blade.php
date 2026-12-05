@@ -185,8 +185,7 @@
                                         {{ Form::model($loginUser, ['route' => ['setting.account'], 'method' => 'post', 'enctype' => 'multipart/form-data']) }}
                                         <div class="d-flex align-items-center mb-3">
                                             <div class="flex-shrink-0">
-                                                <img src="{{ !empty($loginUser->profile) ? $profile . '/' . $loginUser->profile : $profile . '/avatar.png' }}"
-                                                    alt="user-image" class="img-fluid rounded-circle wid-80" />
+                                                {!! userAvatarHtml($loginUser, 'gm-avatar-xl') !!}
                                             </div>
                                         </div>
                                         <div class="row">
@@ -407,7 +406,7 @@
                                             </div>
                                             <div class="form-group col-md-6">
                                                 {{ Form::label('trainee_number_prefix', __('Member Number Prefix'), ['class' => 'form-label']) }}
-                                                {{ Form::text('trainee_number_prefix', $settings['trainee_number_prefix'], ['class' => 'form-control', 'placeholder' => __('Enter trainee number prefix')]) }}
+                                                {{ Form::text('trainee_number_prefix', $settings['trainee_number_prefix'], ['class' => 'form-control', 'placeholder' => __('Enter member number prefix')]) }}
                                             </div>
                                             <div class="form-group col-md-6">
                                                 {{ Form::label('invoice_number_prefix', __('Invoice Number Prefix'), ['class' => 'form-label']) }}

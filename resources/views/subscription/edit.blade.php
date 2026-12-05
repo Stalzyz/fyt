@@ -23,7 +23,7 @@
         </div>
         <div class="form-group">
             {{Form::label('trainee_limit',__('Member Limit'),array('class'=>'form-label'))}}
-            {{Form::number('trainee_limit',null,array('class'=>'form-control','placeholder'=>__('Enter trainee limit'),'required'=>'required'))}}
+            {{Form::number('trainee_limit',null,array('class'=>'form-control','placeholder'=>__('Enter member limit'),'required'=>'required'))}}
         </div>
 
         <div class="form-group col-md-6">

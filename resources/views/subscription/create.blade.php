@@ -11,7 +11,7 @@
         </div>
         <div class="form-group">
             {{Form::label('package_amount',__('Package Amount'),array('class'=>'form-label'))}}
-            {{Form::number('package_amount',null,array('class'=>'form-control','placeholder'=>__('Enter package amount'),'step'=>'0.01'))}}
+            {{Form::number('package_amount',null,array('class'=>'form-control','placeholder'=>__('Enter package amount'),'step'=>'0.01','min'=>'0','required'=>'required'))}}
         </div>
         <div class="form-group">
             {{Form::label('user_limit',__('User Limit'),array('class'=>'form-label'))}}
@@ -19,11 +19,11 @@
         </div>
         <div class="form-group">
             {{Form::label('trainer_limit',__('Coach Limit'),array('class'=>'form-label'))}}
-            {{Form::number('trainer_limit',null,array('class'=>'form-control','placeholder'=>__('Enter trainer limit'),'required'=>'required'))}}
+            {{Form::number('trainer_limit',null,array('class'=>'form-control','placeholder'=>__('Enter coach limit'),'required'=>'required'))}}
         </div>
         <div class="form-group">
             {{Form::label('trainee_limit',__('Member Limit'),array('class'=>'form-label'))}}
-            {{Form::number('trainee_limit',null,array('class'=>'form-control','placeholder'=>__('Enter trainee limit'),'required'=>'required'))}}
+            {{Form::number('trainee_limit',null,array('class'=>'form-control','placeholder'=>__('Enter member limit'),'required'=>'required'))}}
         </div>
 
         <div class="form-group col-md-6">
@@ -37,7 +37,7 @@
     </div>
 </div>
 <div class="modal-footer">
-    {{Form::submit(__('Create'),array('class'=>'btn btn-secondary btn-rounded'))}}
+    {{Form::submit(__('Create'),array('class'=>'btn btn-primary'))}}
 </div>
 {{ Form::close() }}
 

@@ -25,8 +25,7 @@
     <div class="card mb-3">
         <div class="card-body py-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div class="d-flex align-items-center gap-3">
-                <img src="{{ !empty($trainee->profile) ? asset(Storage::url('upload/profile/' . $trainee->profile)) : asset(Storage::url('upload/profile/avatar.png')) }}"
-                    alt="{{ $trainee->name }}" class="avatar-md rounded-circle user-avatar">
+                {!! userAvatarHtml($trainee, 'gm-avatar-md', optional($traineeDetail)->gender) !!}
                 <div>
                     <div class="d-flex align-items-center gap-2 flex-wrap">
                         <h4 class="mb-0">{{ $trainee->name }}</h4>
@@ -465,8 +464,7 @@
                                 @foreach ($nutritionSchedules as $nutritionSchedule)
                                     <tr>
                                         <td class="table-user">
-                                            <img src="{{ !empty($nutritionSchedule->user->profile) ? asset(Storage::url('upload/profile/' . $nutritionSchedule->user->profile)) : asset(Storage::url('upload/profile/avatar.png')) }}"
-                                                alt="" class="mr-2 avatar-sm rounded-circle user-avatar">
+                                            {!! userAvatarHtml($nutritionSchedule->user ?? null, 'gm-avatar-sm me-2') !!}
                                             <span class="text-body font-weight-semibold">{{ !empty($nutritionSchedule->user->name) ? $nutritionSchedule->user->name : '-' }}</span>
                                         </td>
                                         <td>{{ $nutritionSchedule->start_date }}</td>

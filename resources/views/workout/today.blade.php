@@ -39,8 +39,7 @@
                                 @foreach ($workouts as $workout)
                                     <tr>
                                         <td class="table-user">
-                                            <img src="{{ !empty($workout->assignDetail) && !empty($workout->assignDetail->avatar) ? asset(Storage::url('upload/profile')) . '/' . $workout->assignDetail->avatar : asset(Storage::url('upload/profile')) . '/avatar.png' }}"
-                                                alt="" class="mr-2 avatar-sm rounded-circle user-avatar">
+                                            {!! userAvatarHtml($workout->assignDetail ?? null, 'gm-avatar-sm me-2') !!}
                                             <a href="#" class="text-body font-weight-semibold">
                                                 {{ !empty($workout->assignDetail) ? $workout->assignDetail->name : '-' }}</a>
                                         </td>

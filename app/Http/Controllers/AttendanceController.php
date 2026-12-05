@@ -33,7 +33,7 @@ class AttendanceController extends Controller
     public function create()
     {
         $users = User::where('parent_id', parentId())->get()->pluck('name', 'id');
-        $users->prepend(__('Select Trainee'), '');
+        $users->prepend(__('Select Member'), '');
 
         return view('attendance.create', compact('users'));
     }
@@ -140,7 +140,7 @@ class AttendanceController extends Controller
     {
         $attendance = Attendance::find(decrypt($id));
         $users = User::where('parent_id', parentId())->get()->pluck('name', 'id');
-        $users->prepend(__('Select Trainee'), '');
+        $users->prepend(__('Select Member'), '');
 
         return view('attendance.edit', compact('users', 'attendance'));
     }

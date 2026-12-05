@@ -19,14 +19,22 @@
 <nav class="pc-sidebar">
     <div class="navbar-wrapper">
         <div class="m-header">
-            <a href="{{ route('dashboard') }}" class="b-brand gm-brand-lockup" aria-label="GYMIT Dashboard">
-                <span class="gm-brand-lockup__mark" aria-hidden="true">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M4 12h4l2.5-6 3 12 2.5-6H20"/>
-                    </svg>
-                </span>
-                <span class="gm-brand-lockup__name">{{ !empty(getSettingsValByName('app_name')) ? strtoupper(getSettingsValByName('app_name')) : 'GYMIT' }}</span>
-                <span class="gm-brand-lockup__badge">OS</span>
+            @php
+                $brandLogoUrl = gymLogoUrl(true);
+                $brandAppName = !empty(getSettingsValByName('app_name')) ? getSettingsValByName('app_name') : 'GYMIT';
+            @endphp
+            <a href="{{ route('dashboard') }}" class="b-brand gm-brand-lockup" aria-label="{{ $brandAppName }} Dashboard">
+                @if ($brandLogoUrl)
+                    <img src="{{ $brandLogoUrl }}" alt="{{ $brandAppName }}" class="gm-brand-logo-img" />
+                @else
+                    <span class="gm-brand-lockup__mark" aria-hidden="true">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 12h4l2.5-6 3 12 2.5-6H20"/>
+                        </svg>
+                    </span>
+                    <span class="gm-brand-lockup__name">{{ strtoupper($brandAppName) }}</span>
+                    <span class="gm-brand-lockup__badge">OS</span>
+                @endif
             </a>
         </div>
         <div class="navbar-content">
@@ -545,11 +553,17 @@
         </div>
         <div class="gm-sidebar-footer">
             <div class="gm-sidebar-user">
-                <img src="{{ !empty(\Auth::user()->profile) ? asset(Storage::url('upload/profile/' . \Auth::user()->profile)) : asset(Storage::url('upload/profile/avatar.png')) }}"
-                    alt="{{ \Auth::user()->name }}" class="gm-sidebar-user__avatar">
+                {!! userAvatarHtml(\Auth::user(), 'gm-avatar-sm gm-sidebar-user__avatar') !!}
                 <div class="gm-sidebar-user__meta">
                     <div class="gm-sidebar-user__name text-truncate">{{ \Auth::user()->name }}</div>
-                    <div class="gm-sidebar-user__role text-capitalize text-truncate">{{ \Auth::user()->type }}</div>
+                    @php
+                        $roleLabel = match (\Auth::user()->type) {
+                            'trainee' => __('Member'),
+                            'trainer' => __('Coach'),
+                            default => ucfirst(\Auth::user()->type),
+                        };
+                    @endphp
+                    <div class="gm-sidebar-user__role text-truncate">{{ $roleLabel }}</div>
                 </div>
                 <a href="{{ route('logout') }}" class="gm-sidebar-user__logout"
                     title="{{ __('Logout') }}" aria-label="{{ __('Logout') }}"

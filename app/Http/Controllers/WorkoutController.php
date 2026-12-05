@@ -60,7 +60,7 @@ class WorkoutController extends Controller
         $classes = Classes::where('parent_id', parentId())->get()->pluck('title', 'id');
         $classes->prepend(__('Select Class'), '');
         $trainee = User::where('parent_id', parentId())->where('type', 'trainee')->get()->pluck('name', 'id');
-        $trainee->prepend(__('Select Trainee'), '');
+        $trainee->prepend(__('Select Member'), '');
         $activity = WorkoutActivity::where('parent_id', parentId())->get()->pluck('title', 'id');
         $days = Classes::$days;
         return view('workout.create', compact('trainee', 'classes', 'activity', 'days'));
@@ -178,7 +178,7 @@ class WorkoutController extends Controller
         $classes = Classes::where('parent_id', parentId())->get()->pluck('title', 'id');
         $classes->prepend(__('Select Class'), '');
         $trainee = User::where('parent_id', parentId())->where('type', 'trainee')->get()->pluck('name', 'id');
-        $trainee->prepend(__('Select Trainee'), '');
+        $trainee->prepend(__('Select Member'), '');
         $activity = WorkoutActivity::where('parent_id', parentId())->get()->pluck('title', 'id');
         $days = Classes::$days;
         $workoutHistory = !empty($workout->workout_history) ? json_decode($workout->workout_history) : [];

@@ -165,6 +165,7 @@ class TraineeController extends Controller
             $trainee->type = 'trainee';
             $trainee->profile = $profileFileName;
             $trainee->email_verified_at = now();
+            $trainee->is_active = 1;
             $trainee->lang = 'english';
             $trainee->parent_id = $orgId;
             $trainee->save();
@@ -483,6 +484,12 @@ class TraineeController extends Controller
         $trainee->phone_number = $request->phone_number;
         $trainee->type = 'trainee';
         $trainee->profile = $profileFileName;
+        if (! empty($request->password)) {
+            $trainee->password = Hash::make($request->password);
+        }
+        if (empty($trainee->email_verified_at)) {
+            $trainee->email_verified_at = now();
+        }
         $trainee->save();
         $trainee->roles()->sync($userRole);
 

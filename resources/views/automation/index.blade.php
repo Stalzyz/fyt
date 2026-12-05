@@ -36,7 +36,7 @@
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
         <div class="gm-studio-tabs" role="tablist" aria-label="{{ __('Automation Views') }}">
             <button type="button" class="gm-studio-tab is-active" data-studio-tab="overview">
-                <i class="ti ti-list-details"></i> {{ __('Workflows') }}
+                <i class="ti ti-list"></i> {{ __('Workflows') }}
             </button>
             <button type="button" class="gm-studio-tab" data-studio-tab="studio">
                 <i class="ti ti-hierarchy-2"></i> {{ __('Visual Builder') }}
@@ -190,7 +190,7 @@
                         <button type="button" class="gm-wf-icon-btn" id="gmWfZoomOut" title="{{ __('Zoom out') }}"><i class="ti ti-minus"></i></button>
                         <span class="gm-wf-zoom-readout" id="gmWfZoomReadout">100%</span>
                         <button type="button" class="gm-wf-icon-btn" id="gmWfZoomIn" title="{{ __('Zoom in') }}"><i class="ti ti-plus"></i></button>
-                        <button type="button" class="gm-wf-icon-btn" id="gmWfZoomReset" title="{{ __('Reset view') }}"><i class="ti ti-focus-centered"></i></button>
+                        <button type="button" class="gm-wf-icon-btn" id="gmWfZoomReset" title="{{ __('Reset view') }}"><i class="ti ti-target"></i></button>
                     </div>
                 </div>
 
@@ -233,7 +233,7 @@
                                     <div><div class="gm-wf-block__name">Member Registered</div><div class="gm-wf-block__desc">New member onboarding</div></div>
                                 </div>
                                 <div class="gm-wf-block" draggable="true" data-node-type="trigger" data-preset-event="membership_expires_in_x_days">
-                                    <span class="gm-wf-block__icon gm-wf-block__icon--trigger"><i class="ti ti-calendar-due"></i></span>
+                                    <span class="gm-wf-block__icon gm-wf-block__icon--trigger"><i class="ti ti-calendar-time"></i></span>
                                     <div><div class="gm-wf-block__name">Membership Expiring</div><div class="gm-wf-block__desc">Before plan expiry</div></div>
                                 </div>
                                 <div class="gm-wf-block" draggable="true" data-node-type="trigger" data-preset-event="payment_received">
@@ -264,7 +264,7 @@
                                     <div><div class="gm-wf-block__name">Send Email</div><div class="gm-wf-block__desc">Active branded template</div></div>
                                 </div>
                                 <div class="gm-wf-block" draggable="true" data-node-type="create_task">
-                                    <span class="gm-wf-block__icon gm-wf-block__icon--action"><i class="ti ti-checklist"></i></span>
+                                    <span class="gm-wf-block__icon gm-wf-block__icon--action"><i class="ti ti-list-check"></i></span>
                                     <div><div class="gm-wf-block__name">Create Task</div><div class="gm-wf-block__desc">Assign staff action item</div></div>
                                 </div>
                                 <div class="gm-wf-block" draggable="true" data-node-type="assign_followup">
@@ -272,7 +272,7 @@
                                     <div><div class="gm-wf-block__name">Assign Follow-up</div><div class="gm-wf-block__desc">Route to team member</div></div>
                                 </div>
                                 <div class="gm-wf-block" draggable="true" data-node-type="update_member">
-                                    <span class="gm-wf-block__icon gm-wf-block__icon--action"><i class="ti ti-user-edit"></i></span>
+                                    <span class="gm-wf-block__icon gm-wf-block__icon--action"><i class="ti ti-edit"></i></span>
                                     <div><div class="gm-wf-block__name">Update Member</div><div class="gm-wf-block__desc">Modify profile metadata</div></div>
                                 </div>
                             </div>
@@ -291,11 +291,11 @@
                                     <div><div class="gm-wf-block__name">Wait / Delay</div><div class="gm-wf-block__desc">Pause minutes, hours or days</div></div>
                                 </div>
                                 <div class="gm-wf-block" draggable="true" data-node-type="wait_for_event">
-                                    <span class="gm-wf-block__icon gm-wf-block__icon--logic"><i class="ti ti-hourglass"></i></span>
+                                    <span class="gm-wf-block__icon gm-wf-block__icon--logic"><i class="ti ti-clock"></i></span>
                                     <div><div class="gm-wf-block__name">Wait for Event</div><div class="gm-wf-block__desc">Pause until gym event fires</div></div>
                                 </div>
                                 <div class="gm-wf-block" draggable="true" data-node-type="end">
-                                    <span class="gm-wf-block__icon gm-wf-block__icon--control"><i class="ti ti-flag-check"></i></span>
+                                    <span class="gm-wf-block__icon gm-wf-block__icon--control"><i class="ti ti-flag"></i></span>
                                     <div><div class="gm-wf-block__name">End Workflow</div><div class="gm-wf-block__desc">Complete execution path</div></div>
                                 </div>
                             </div>

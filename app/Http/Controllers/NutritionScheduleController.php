@@ -32,7 +32,7 @@ class NutritionScheduleController extends Controller
     public function create()
     {
         $trainee = User::where('parent_id', parentId())->where('type', 'trainee')->get()->pluck('name', 'id');
-        $trainee->prepend(__('Select Trainee'), '');
+        $trainee->prepend(__('Select Member'), '');
         return view('nutrition_schedule.create', compact('trainee'));
     }
 

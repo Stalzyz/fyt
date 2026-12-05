@@ -55,7 +55,10 @@ class AuthenticatedSessionController extends Controller
             auth()->logout();
             return redirect()->route('login')->with('error', __('Your account is temporarily inactive. Please contact your administrator to reactivate your account.'));
         }
-        if(empty($loginUser->email_verified_at)) {
+        if ($loginUser->type === 'owner'
+            && getSettingsValByIdName(1, 'owner_email_verification') === 'on'
+            && empty($loginUser->email_verified_at)
+        ) {
             auth()->logout();
             return redirect()->route('login')->with('error', __('Verification required: Please check your email to verify your account before continuing.'));
         }

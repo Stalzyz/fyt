@@ -52,9 +52,7 @@
                                         <div class="card-header">
                                             <div class="d-flex align-items-center">
                                                 <div class="flex-shrink-0">
-                                                    <img class="img-radius img-fluid wid-40"
-                                                        src="{{ !empty($user->profile) ? $profile . '/' . $user->profile : $profile . '/avatar.png' }}"
-                                                        alt="User image" />
+                                                    {!! userAvatarHtml($user, 'gm-avatar-md') !!}
                                                 </div>
                                                 <div class="flex-grow-1 mx-3">
                                                     <h5 class="mb-1">{{ $user->name }}</h5>
@@ -169,9 +167,7 @@
                                         <div class="card-header">
                                             <div class="d-flex align-items-center">
                                                 <div class="flex-shrink-0">
-                                                    <img class="img-radius img-fluid wid-40"
-                                                        src="{{ !empty($user->profile) ? $profile . '/' . $user->profile : $profile . '/avatar.png' }}"
-                                                        alt="User image" />
+                                                    {!! userAvatarHtml($user, 'gm-avatar-md') !!}
                                                 </div>
                                                 <div class="flex-grow-1 mx-3">
                                                     <h5 class="mb-1">{{ $user->name }}</h5>

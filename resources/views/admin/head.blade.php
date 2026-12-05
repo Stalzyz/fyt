@@ -27,10 +27,10 @@
         content="{{ asset(Storage::url('upload/seo')) . '/' . $settings['meta_seo_image'] }}">
 
     <!-- shortcut icon-->
-    <link rel="icon" href="{{ asset(Storage::url('upload/logo')) . '/' . $settings['company_favicon'] }}"
-        type="image/x-icon">
-    <link rel="shortcut icon" href="{{ asset(Storage::url('upload/logo')) . '/' . $settings['company_favicon'] }}"
-        type="image/x-icon">
+    @php $faviconUrl = gymFaviconUrl(); @endphp
+    <link rel="icon" href="{{ $faviconUrl }}">
+    <link rel="shortcut icon" href="{{ $faviconUrl }}">
+    <link rel="apple-touch-icon" href="{{ $faviconUrl }}">
 
     <link rel="stylesheet" href="{{ asset('assets/css/plugins/notifier.css') }}" />
     <!-- [Page specific CSS] start -->

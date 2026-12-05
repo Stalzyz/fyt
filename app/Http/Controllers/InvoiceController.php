@@ -38,7 +38,7 @@ class InvoiceController extends Controller
     {
         if (Auth::user()->can('create invoice')) {
             $trainee = User::where('parent_id', parentId())->where('type', 'trainee')->get()->pluck('name', 'id');
-            $trainee->prepend(__('Select Trainee'), '');
+            $trainee->prepend(__('Select Member'), '');
 
             $invoiceNumber = $this->invoiceNumber();
 
@@ -140,7 +140,7 @@ class InvoiceController extends Controller
 
         if (Auth::user()->can('edit invoice')) {
             $trainee = User::where('parent_id', parentId())->where('type', 'trainee')->get()->pluck('name', 'id');
-            $trainee->prepend(__('Select Trainee'), '');
+            $trainee->prepend(__('Select Member'), '');
             $types = Type::where('parent_id', parentId())->where('type', 'invoice')->get()->pluck('title', 'id');
             $types->prepend(__('Select Type'), '');
             $invoiceNumber = $invoice->invoice_id;

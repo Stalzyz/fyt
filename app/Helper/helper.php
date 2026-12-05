@@ -2255,3 +2255,150 @@ if (!function_exists('NewPermission')) {
         return true;
     }
 }
+
+if (!function_exists('gymMediaFilePath')) {
+    function gymMediaFilePath(string $subDir, ?string $filename): ?string
+    {
+        if (empty($filename)) {
+            return null;
+        }
+
+        $cleanSub = trim($subDir, '/');
+        $cleanFile = ltrim($filename, '/');
+        $candidates = [
+            storage_path($cleanSub . '/' . $cleanFile),
+            storage_path('app/public/' . $cleanSub . '/' . $cleanFile),
+            public_path('storage/' . $cleanSub . '/' . $cleanFile),
+        ];
+
+        foreach ($candidates as $path) {
+            if (is_file($path)) {
+                return $path;
+            }
+        }
+
+        return null;
+    }
+}
+
+if (!function_exists('gymMediaUrl')) {
+    function gymMediaUrl(string $subDir, ?string $filename): ?string
+    {
+        if (empty($filename)) {
+            return null;
+        }
+
+        $path = gymMediaFilePath($subDir, $filename);
+        if (!$path) {
+            return null;
+        }
+
+        $cleanSub = trim($subDir, '/');
+        $cleanFile = ltrim($filename, '/');
+        $ver = @filemtime($path) ?: time();
+
+        return asset(\Illuminate\Support\Facades\Storage::url($cleanSub . '/' . $cleanFile)) . '?v=' . $ver;
+    }
+}
+
+if (!function_exists('gymLogoUrl')) {
+    function gymLogoUrl(bool $preferLight = true): ?string
+    {
+        $candidates = $preferLight
+            ? [getSettingsValByName('light_logo'), getSettingsValByName('company_logo')]
+            : [getSettingsValByName('company_logo'), getSettingsValByName('light_logo')];
+
+        foreach ($candidates as $file) {
+            if (empty($file)) {
+                continue;
+            }
+            $url = gymMediaUrl('upload/logo', $file);
+            if ($url) {
+                return $url;
+            }
+        }
+
+        return null;
+    }
+}
+
+if (!function_exists('gymFaviconUrl')) {
+    function gymFaviconUrl(): string
+    {
+        $configured = getSettingsValByName('company_favicon');
+        foreach (array_filter([$configured, 'favicon.png']) as $file) {
+            $url = gymMediaUrl('upload/logo', $file);
+            if ($url) {
+                return $url;
+            }
+        }
+
+        return asset(\Illuminate\Support\Facades\Storage::url('upload/logo/' . ($configured ?: 'favicon.png')));
+    }
+}
+
+if (!function_exists('userAvatarHtml')) {
+    function userAvatarHtml($user = null, string $sizeClass = 'gm-avatar-sm', ?string $genderOverride = null): string
+    {
+        $name = 'User';
+        $profile = null;
+        $gender = $genderOverride;
+
+        if (is_object($user)) {
+            $name = $user->name ?? 'User';
+            $profile = $user->profile ?? null;
+            if ($gender === null) {
+                if (isset($user->gender) && !empty($user->gender)) {
+                    $gender = $user->gender;
+                } elseif (method_exists($user, 'traineeDetail') && $user->relationLoaded('traineeDetail') && $user->traineeDetail) {
+                    $gender = $user->traineeDetail->gender ?? null;
+                } elseif (method_exists($user, 'trainerDetail') && $user->relationLoaded('trainerDetail') && $user->trainerDetail) {
+                    $gender = $user->trainerDetail->gender ?? null;
+                } elseif (isset($user->traineeDetail) && $user->traineeDetail) {
+                    $gender = $user->traineeDetail->gender ?? null;
+                } elseif (isset($user->trainerDetail) && $user->trainerDetail) {
+                    $gender = $user->trainerDetail->gender ?? null;
+                }
+            }
+        } elseif (is_string($user) && !empty($user)) {
+            $profile = $user;
+        }
+
+        $safeAlt = e($name);
+
+        if (!empty($profile) && strtolower($profile) !== 'avatar.png') {
+            $url = gymMediaUrl('upload/profile', $profile);
+            if ($url) {
+                return '<span class="gm-avatar ' . e($sizeClass) . '"><img src="' . e($url) . '" alt="' . $safeAlt . '" class="gm-avatar__img" loading="lazy"></span>';
+            }
+        }
+
+        $normalizedGender = strtolower(trim((string) $gender));
+        if ($normalizedGender === 'female' || $normalizedGender === 'f') {
+            $variant = 'gm-avatar--female';
+            // Female silhouette icon
+            $svg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+                . '<circle cx="12" cy="8.2" r="3.6"/>'
+                . '<path d="M8.4 8.2c0 2.6-.7 4.2-1.6 5.1"/>'
+                . '<path d="M15.6 8.2c0 2.6.7 4.2 1.6 5.1"/>'
+                . '<path d="M6.2 19.5c.8-3.1 2.9-4.7 5.8-4.7s5 1.6 5.8 4.7"/>'
+                . '</svg>';
+        } elseif ($normalizedGender === 'male' || $normalizedGender === 'm') {
+            $variant = 'gm-avatar--male';
+            // Male silhouette icon
+            $svg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+                . '<circle cx="12" cy="8" r="3.7"/>'
+                . '<path d="M5.5 19.5c.9-3.3 3.2-5 6.5-5s5.6 1.7 6.5 5"/>'
+                . '</svg>';
+        } else {
+            $variant = 'gm-avatar--neutral';
+            // Neutral user icon
+            $svg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+                . '<circle cx="12" cy="8" r="3.6"/>'
+                . '<path d="M5.8 19.5c.8-3.2 3.1-4.8 6.2-4.8s5.4 1.6 6.2 4.8"/>'
+                . '</svg>';
+        }
+
+        return '<span class="gm-avatar gm-avatar--icon ' . $variant . ' ' . e($sizeClass) . '" title="' . $safeAlt . '" aria-label="' . $safeAlt . '">' . $svg . '</span>';
+    }
+}

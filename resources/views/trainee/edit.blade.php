@@ -64,6 +64,10 @@
                             </div>
                             {!! Form::select('outlet_id', $outlets, optional($trainee->traineeDetail)->outlet_id, ['class' => 'form-control select2', 'id' => 'editMemberOutlet']) !!}
                         </div>
+                        <div class="col-md-6">
+                            {{ Form::label('password', __('Reset Portal Password (optional)'), ['class' => 'form-label']) }}
+                            {{ Form::password('password', ['class' => 'form-control', 'autocomplete' => 'new-password', 'placeholder' => __('Leave blank to keep current password')]) }}
+                        </div>
                     </div>
                 </div>
             </div>

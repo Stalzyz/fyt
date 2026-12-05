@@ -94,7 +94,7 @@
                 <li class="dropdown pc-h-item header-user-profile">
                     <a class="pc-head-link head-link-primary dropdown-toggle arrow-none me-0" data-bs-toggle="dropdown"
                         href="#" role="button" aria-haspopup="false" aria-expanded="false">
-                        <img src="{{(!empty($users->profile)? $profile.'/'.$users->profile : $profile.'/avatar.png')}}" alt="user-image" class="user-avtar" />
+                        {!! userAvatarHtml($users, 'gm-avatar-sm user-avtar') !!}
                         <span>
                             <i class="ti ti-user-check"></i>
                         </span>

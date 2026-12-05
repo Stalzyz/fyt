@@ -30,6 +30,7 @@ class User extends Authenticatable
         'subscription_expire_date',
         'parent_id',
         'is_active',
+        'email_verified_at',
         'twofa_secret',
         'code'
     ];

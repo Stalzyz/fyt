@@ -1277,3 +1277,140 @@ body.gymit-auth input:focus-visible {
         padding: var(--gm-space-6) var(--gm-space-4);
     }
 }
+
+/* ============================================================================
+   SUBMENU CLEANUP — Remove Berry vertical rail & hover dot indicators
+   ============================================================================ */
+body.gymit-app .pc-sidebar .pc-submenu::before,
+body.gymit-app .pc-sidebar .pc-submenu::after,
+body.gymit-app .pc-sidebar .pc-submenu .pc-item::before,
+body.gymit-app .pc-sidebar .pc-submenu .pc-item::after,
+body.gymit-app .pc-sidebar .pc-submenu .pc-link::before,
+body.gymit-app .pc-sidebar .pc-submenu .pc-link::after {
+    display: none !important;
+    content: none !important;
+    border: none !important;
+    background: none !important;
+}
+
+body.gymit-app .pc-sidebar .pc-submenu {
+    padding: 4px 0 6px 0 !important;
+    margin: 2px 0 4px 0 !important;
+    list-style: none !important;
+    position: relative;
+}
+
+body.gymit-app .pc-sidebar .pc-submenu .pc-link {
+    padding: 8px 14px 8px 34px !important;
+    margin: 1px 10px !important;
+    border-radius: 8px !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    color: var(--gm-text-secondary, #B6BECA) !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    transition: background-color 0.15s ease, color 0.15s ease !important;
+}
+
+body.gymit-app .pc-sidebar .pc-submenu .pc-link .pc-micon {
+    width: 18px !important;
+    height: 18px !important;
+    margin-right: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 15px !important;
+    color: var(--gm-text-muted, #8993A3) !important;
+    flex-shrink: 0 !important;
+}
+
+body.gymit-app .pc-sidebar .pc-submenu .pc-link:hover {
+    background: rgba(255, 255, 255, 0.05) !important;
+    color: #FFFFFF !important;
+}
+
+body.gymit-app .pc-sidebar .pc-submenu .pc-link:hover .pc-micon {
+    color: var(--gm-primary, #39E600) !important;
+}
+
+body.gymit-app .pc-sidebar .pc-submenu .pc-item.active > .pc-link {
+    background: rgba(57, 230, 0, 0.12) !important;
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
+}
+
+body.gymit-app .pc-sidebar .pc-submenu .pc-item.active > .pc-link .pc-micon {
+    color: var(--gm-primary, #39E600) !important;
+}
+
+/* ============================================================================
+   UPLOADED BRAND LOGO IN SIDEBAR & AUTH HEADER
+   ============================================================================ */
+.gm-brand-logo-img {
+    max-height: 36px;
+    max-width: 175px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+}
+
+.gm-auth-brand .gm-brand-logo-img {
+    max-height: 44px;
+    max-width: 210px;
+    margin: 0 auto;
+}
+
+/* ============================================================================
+   GENDER-AWARE DEFAULT AVATAR COMPONENT (NO BROKEN IMAGES)
+   ============================================================================ */
+.gm-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    overflow: hidden;
+    flex-shrink: 0;
+    vertical-align: middle;
+    border: 1px solid var(--gm-border, #303847);
+    background: var(--gm-surface-elevated, #202735);
+    color: var(--gm-text-secondary, #B6BECA);
+}
+
+.gm-avatar__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.gm-avatar--icon svg {
+    width: 58%;
+    height: 58%;
+    display: block;
+}
+
+.gm-avatar--male {
+    background: rgba(85, 155, 255, 0.14);
+    border-color: rgba(85, 155, 255, 0.35);
+    color: #6EA8FF;
+}
+
+.gm-avatar--female {
+    background: rgba(236, 72, 153, 0.14);
+    border-color: rgba(236, 72, 153, 0.35);
+    color: #F472B6;
+}
+
+.gm-avatar--neutral {
+    background: rgba(57, 230, 0, 0.10);
+    border-color: rgba(57, 230, 0, 0.28);
+    color: #B6BECA;
+}
+
+.gm-avatar-xs { width: 28px; height: 28px; }
+.gm-avatar-sm { width: 34px; height: 34px; }
+.gm-avatar-md { width: 42px; height: 42px; }
+.gm-avatar-lg { width: 64px; height: 64px; }
+.gm-avatar-xl { width: 88px; height: 88px; }

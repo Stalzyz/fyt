@@ -102,8 +102,7 @@
                                     <tr>
                                         <td>{{ traineePrefix() . $trainee->trainee_id }} </td>
                                         <td class="table-user">
-                                            <img src="{{ !empty($trainee->userDetail->avatar) ? asset(Storage::url('upload/profile')) . '/' . $trainee->userDetail->avatar : asset(Storage::url('upload/profile')) . '/avatar.png' }}"
-                                                alt="" class="mr-2 avatar-sm rounded-circle user-avatar">
+                                            {!! userAvatarHtml($trainee->userDetail ?? null, 'gm-avatar-sm me-2', $trainee->gender ?? null) !!}
                                             <a href="#"
                                                 class="text-body font-weight-semibold">{{ $trainee->userDetail->name }}</a>
                                         </td>

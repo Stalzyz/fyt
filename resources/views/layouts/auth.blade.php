@@ -17,7 +17,12 @@
     <meta name="keywords" content="{{ $settings['meta_seo_keyword'] ?? '' }}">
     <meta name="description" content="{{ $settings['meta_seo_description'] ?? '' }}">
 
-    <link rel="icon" href="{{ asset(Storage::url('upload/logo')) . '/favicon.png' }}" type="image/x-icon" />
+    @php
+        $faviconUrl = gymFaviconUrl();
+        $authLogoUrl = gymLogoUrl(true);
+    @endphp
+    <link rel="icon" href="{{ $faviconUrl }}" />
+    <link rel="shortcut icon" href="{{ $faviconUrl }}" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" id="main-font-link" />
@@ -33,13 +38,17 @@
         <div class="gm-auth-container">
             <div class="gm-auth-brand">
                 <a href="{{ route('home') }}" class="gm-brand-lockup text-decoration-none" aria-label="{{ $appName }}">
-                    <span class="gm-brand-lockup__mark" aria-hidden="true">
-                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M4 12h4l2.5-6 3 12 2.5-6H20"/>
-                        </svg>
-                    </span>
-                    <span class="gm-brand-lockup__name">{{ strtoupper($appName) }}</span>
-                    <span class="gm-brand-lockup__badge">OS</span>
+                    @if ($authLogoUrl)
+                        <img src="{{ $authLogoUrl }}" alt="{{ $appName }}" class="gm-brand-logo-img" />
+                    @else
+                        <span class="gm-brand-lockup__mark" aria-hidden="true">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 12h4l2.5-6 3 12 2.5-6H20"/>
+                            </svg>
+                        </span>
+                        <span class="gm-brand-lockup__name">{{ strtoupper($appName) }}</span>
+                        <span class="gm-brand-lockup__badge">OS</span>
+                    @endif
                 </a>
             </div>
 

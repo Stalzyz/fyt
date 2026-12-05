@@ -33,7 +33,7 @@ class HealthController extends Controller
     public function create()
     {
         $trainee = User::where('parent_id', parentId())->where('type', 'trainee')->get()->pluck('name', 'id');
-        $trainee->prepend(__('Select Trainee'), '');
+        $trainee->prepend(__('Select Member'), '');
         $measurement_type = Health::$measurement_type;
         return view('health_update.create', compact('trainee', 'measurement_type'));
     }
@@ -122,7 +122,7 @@ class HealthController extends Controller
     {
         $health = Health::find(decrypt($id));
         $trainee = User::where('parent_id', parentId())->where('type', 'trainee')->get()->pluck('name', 'id');
-        $trainee->prepend(__('Select Trainee'), '');
+        $trainee->prepend(__('Select Member'), '');
         $measurement_type = Health::$measurement_type;
         $healthHistory = !empty($health->result) ? json_decode($health->result) : [];
 

@@ -177,8 +177,7 @@
                                             {{ (!empty($trainee->userDetail) && !empty($trainee->userDetail->traineeDetail)) ? traineePrefix() . $trainee->userDetail->traineeDetail->trainee_id : '-' }}
                                         </td>
                                         <td class="table-user">
-                                            <img src="{{ (!empty($trainee->userDetail) && !empty($trainee->userDetail->profile)) ? asset(Storage::url('upload/profile/' . $trainee->userDetail->profile)) : asset(Storage::url('upload/profile/avatar.png')) }}"
-                                                alt="" class="mr-2 avatar-sm rounded-circle user-avatar">
+                                            {!! userAvatarHtml($trainee->userDetail ?? null, 'gm-avatar-sm me-2') !!}
                                             @if (!empty($trainee->userDetail))
                                                 <a href="{{ route('trainees.show', \Illuminate\Support\Facades\Crypt::encrypt($trainee->userDetail->id)) }}"
                                                     class="text-body font-weight-semibold">
@@ -245,8 +244,7 @@
                                             {{ (!empty($trainer->userDetail) && !empty($trainer->userDetail->trainerDetail)) ? trainerPrefix() . $trainer->userDetail->trainerDetail->trainer_id : '-' }}
                                         </td>
                                         <td class="table-user">
-                                            <img src="{{ (!empty($trainer->userDetail) && !empty($trainer->userDetail->profile)) ? asset(Storage::url('upload/profile/' . $trainer->userDetail->profile)) : asset(Storage::url('upload/profile/avatar.png')) }}"
-                                                alt="" class="mr-2 avatar-sm rounded-circle user-avatar">
+                                            {!! userAvatarHtml($trainer->userDetail ?? null, 'gm-avatar-sm me-2') !!}
                                             @if (!empty($trainer->userDetail))
                                                 <a href="{{ route('trainers.show', \Illuminate\Support\Facades\Crypt::encrypt($trainer->userDetail->id)) }}"
                                                     class="text-body font-weight-semibold">

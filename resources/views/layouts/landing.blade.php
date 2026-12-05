@@ -134,9 +134,9 @@
     <meta property="twitter:title" content="{{ $seoTitle }}">
     <meta property="twitter:description" content="{{ $seoDesc }}">
 
-    @if (!empty($settings['company_favicon']))
-        <link rel="icon" href="{{ asset(Storage::url('upload/logo')) . '/' . $settings['company_favicon'] }}" type="image/x-icon" />
-    @endif
+    @php $landingFavicon = gymFaviconUrl(); @endphp
+    <link rel="icon" href="{{ $landingFavicon }}" />
+    <link rel="shortcut icon" href="{{ $landingFavicon }}" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

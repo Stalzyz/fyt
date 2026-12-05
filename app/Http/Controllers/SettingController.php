@@ -128,50 +128,22 @@ class SettingController extends Controller
     {
 
         if (\Auth::user()->type == 'super admin') {
-
-            $validator = \Validator::make(
-                $request->all(),
-                [
-                    'application_name' => 'required',
-                ]
-            );
-
+            $rules = [
+                'application_name' => 'required',
+            ];
             if ($request->logo) {
-                $validator = \Validator::make(
-                    $request->all(),
-                    [
-                        'logo' => 'required|mimes:png',
-                    ]
-                );
+                $rules['logo'] = 'required|mimes:png,jpg,jpeg,svg,webp';
             }
-
             if ($request->landing_logo) {
-                $validator = \Validator::make(
-                    $request->all(),
-                    [
-                        'landing_logo' => 'required|mimes:png',
-                    ]
-                );
+                $rules['landing_logo'] = 'required|mimes:png,jpg,jpeg,svg,webp';
             }
-
             if ($request->favicon) {
-                $validator = \Validator::make(
-                    $request->all(),
-                    [
-                        'favicon' => 'required|mimes:png',
-                    ]
-                );
+                $rules['favicon'] = 'required|mimes:png,jpg,jpeg,svg,ico,webp';
             }
-
             if ($request->light_logo) {
-                $validator = \Validator::make(
-                    $request->all(),
-                    [
-                        'light_logo' => 'required|mimes:png',
-                    ]
-                );
+                $rules['light_logo'] = 'required|mimes:png,jpg,jpeg,svg,webp';
             }
-
+            $validator = \Validator::make($request->all(), $rules);
 
             if ($validator->fails()) {
                 $messages = $validator->getMessageBag();
@@ -184,26 +156,34 @@ class SettingController extends Controller
                     'APP_NAME' => $request->application_name,
                 ];
                 Custom::setCommon($array);
+                $themeSettings['app_name'] = $request->application_name;
             }
 
-
             if ($request->logo) {
-                $superadminLogoName = 'logo.png';
+                $ext = strtolower($request->file('logo')->getClientOriginalExtension() ?: 'png');
+                $superadminLogoName = 'logo.' . $ext;
                 $request->file('logo')->storeAs('upload/logo/', $superadminLogoName);
+                $themeSettings['company_logo'] = $superadminLogoName;
             }
 
             if ($request->landing_logo) {
-                $superadminLandLogoName = 'landing_logo.png';
+                $ext = strtolower($request->file('landing_logo')->getClientOriginalExtension() ?: 'png');
+                $superadminLandLogoName = 'landing_logo.' . $ext;
                 $request->file('landing_logo')->storeAs('upload/logo/', $superadminLandLogoName);
+                $themeSettings['landing_logo'] = $superadminLandLogoName;
             }
 
             if ($request->favicon) {
-                $superadminFavicon = 'favicon.png';
+                $ext = strtolower($request->file('favicon')->getClientOriginalExtension() ?: 'png');
+                $superadminFavicon = 'favicon.' . $ext;
                 $request->file('favicon')->storeAs('upload/logo/', $superadminFavicon);
+                $themeSettings['company_favicon'] = $superadminFavicon;
             }
             if ($request->light_logo) {
-                $superadminLightLogo = 'light_logo.png';
+                $ext = strtolower($request->file('light_logo')->getClientOriginalExtension() ?: 'png');
+                $superadminLightLogo = 'light_logo.' . $ext;
                 $request->file('light_logo')->storeAs('upload/logo/', $superadminLightLogo);
+                $themeSettings['light_logo'] = $superadminLightLogo;
             }
 
             if (isset($request->landing_page)) {
@@ -225,52 +205,32 @@ class SettingController extends Controller
             }
             $themeSettings['pricing_feature'] = $request->pricing_feature;
 
-
             foreach ($themeSettings as $key => $val) {
-                \DB::insert(
-                    'insert into settings (`value`, `name`,`type`,`parent_id`) values (?, ?, ?,?) ON DUPLICATE KEY UPDATE `value` = VALUES(`value`) ',
+                \DB::table('settings')->updateOrInsert(
                     [
-                        $val,
-                        $key,
-                        'common',
-                        parentId(),
+                        'name' => $key,
+                        'parent_id' => parentId(),
+                    ],
+                    [
+                        'value' => $val,
+                        'type' => 'common',
                     ]
                 );
             }
         } elseif (\Auth::user()->type == 'owner') {
-            $validator = \Validator::make(
-                $request->all(),
-                [
-                    'application_name' => 'required',
-                ]
-            );
-
+            $rules = [
+                'application_name' => 'required',
+            ];
             if ($request->logo) {
-                $validator = \Validator::make(
-                    $request->all(),
-                    [
-                        'logo' => 'required|mimes:png',
-                    ]
-                );
+                $rules['logo'] = 'required|mimes:png,jpg,jpeg,svg,webp';
             }
-
             if ($request->favicon) {
-                $validator = \Validator::make(
-                    $request->all(),
-                    [
-                        'favicon' => 'required|mimes:png',
-                    ]
-                );
+                $rules['favicon'] = 'required|mimes:png,jpg,jpeg,svg,ico,webp';
             }
-
             if ($request->light_logo) {
-                $validator = \Validator::make(
-                    $request->all(),
-                    [
-                        'light_logo' => 'required|mimes:png',
-                    ]
-                );
+                $rules['light_logo'] = 'required|mimes:png,jpg,jpeg,svg,webp';
             }
+            $validator = \Validator::make($request->all(), $rules);
 
             if ($validator->fails()) {
                 $messages = $validator->getMessageBag();
@@ -278,67 +238,43 @@ class SettingController extends Controller
                 return redirect()->back()->with('error', $messages->first());
             }
 
-
+            $ownerSettings = [];
             if (!empty($request->application_name)) {
-                \DB::insert(
-                    'insert into settings (`value`, `name`,`parent_id`) values (?, ?, ?) ON DUPLICATE KEY UPDATE `value` = VALUES(`value`) ',
-                    [
-                        $request->application_name,
-                        'app_name',
-                        parentId(),
-                    ]
-                );
+                $ownerSettings['app_name'] = $request->application_name;
             }
             if (!empty($request->copyright)) {
-                \DB::insert(
-                    'insert into settings (`value`, `name`,`parent_id`) values (?, ?, ?) ON DUPLICATE KEY UPDATE `value` = VALUES(`value`) ',
-                    [
-                        $request->copyright,
-                        'copyright',
-                        parentId(),
-                    ]
-                );
+                $ownerSettings['copyright'] = $request->copyright;
             }
 
-
             if ($request->logo) {
-                $ownerLogoName = parentId() . '_logo.png';
+                $ext = strtolower($request->file('logo')->getClientOriginalExtension() ?: 'png');
+                $ownerLogoName = parentId() . '_logo.' . $ext;
                 $request->file('logo')->storeAs('upload/logo/', $ownerLogoName);
-
-                \DB::insert(
-                    'insert into settings (`value`, `name`,`parent_id`) values (?, ?, ?) ON DUPLICATE KEY UPDATE `value` = VALUES(`value`) ',
-                    [
-                        $ownerLogoName,
-                        'company_logo',
-                        parentId(),
-                    ]
-                );
+                $ownerSettings['company_logo'] = $ownerLogoName;
             }
 
             if ($request->favicon) {
-                $ownerFaviconName = parentId() . '_favicon.png';
+                $ext = strtolower($request->file('favicon')->getClientOriginalExtension() ?: 'png');
+                $ownerFaviconName = parentId() . '_favicon.' . $ext;
                 $request->file('favicon')->storeAs('upload/logo/', $ownerFaviconName);
-
-                \DB::insert(
-                    'insert into settings (`value`, `name`,`parent_id`) values (?, ?, ?) ON DUPLICATE KEY UPDATE `value` = VALUES(`value`) ',
-                    [
-                        $ownerFaviconName,
-                        'company_favicon',
-                        parentId(),
-                    ]
-                );
+                $ownerSettings['company_favicon'] = $ownerFaviconName;
             }
 
             if ($request->light_logo) {
-                $ownerLightLogoName = parentId() . '_light_logo.png';
+                $ext = strtolower($request->file('light_logo')->getClientOriginalExtension() ?: 'png');
+                $ownerLightLogoName = parentId() . '_light_logo.' . $ext;
                 $request->file('light_logo')->storeAs('upload/logo/', $ownerLightLogoName);
+                $ownerSettings['light_logo'] = $ownerLightLogoName;
+            }
 
-                \DB::insert(
-                    'insert into settings (`value`, `name`,`parent_id`) values (?, ?, ?) ON DUPLICATE KEY UPDATE `value` = VALUES(`value`) ',
+            foreach ($ownerSettings as $key => $val) {
+                \DB::table('settings')->updateOrInsert(
                     [
-                        $ownerLightLogoName,
-                        'light_logo',
-                        parentId(),
+                        'name' => $key,
+                        'parent_id' => parentId(),
+                    ],
+                    [
+                        'value' => $val,
                     ]
                 );
             }

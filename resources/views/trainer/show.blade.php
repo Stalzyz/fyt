@@ -20,8 +20,7 @@
     <div class="card mb-3">
         <div class="card-body py-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div class="d-flex align-items-center gap-3">
-                <img src="{{ !empty($trainer->profile) ? asset(Storage::url('upload/profile/' . $trainer->profile)) : asset(Storage::url('upload/profile/avatar.png')) }}"
-                    alt="{{ $trainer->name }}" class="avatar-md rounded-circle user-avatar">
+                {!! userAvatarHtml($trainer, 'gm-avatar-md', optional($trainerDetail)->gender) !!}
                 <div>
                     <div class="d-flex align-items-center gap-2">
                         <h4 class="mb-0">{{ $trainer->name }}</h4>
@@ -183,8 +182,7 @@
                                     <tr>
                                         <td>{{ traineePrefix() . $trainee->trainee_id }}</td>
                                         <td class="table-user">
-                                            <img src="{{ !empty($trainee->userDetail->profile) ? asset(Storage::url('upload/profile/' . $trainee->userDetail->profile)) : asset(Storage::url('upload/profile/avatar.png')) }}"
-                                                alt="" class="mr-2 avatar-sm rounded-circle user-avatar">
+                                            {!! userAvatarHtml($trainee->userDetail ?? null, 'gm-avatar-sm me-2', $trainee->gender ?? null) !!}
                                             @if (!empty($trainee->userDetail))
                                                 <a href="{{ route('trainees.show', \Illuminate\Support\Facades\Crypt::encrypt($trainee->userDetail->id)) }}"
                                                     class="text-body font-weight-semibold">
