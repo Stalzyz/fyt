@@ -947,48 +947,60 @@
          ===================================================================== --}}
     <div class="gm-modal-backdrop" id="gmDemoModal" role="dialog" aria-modal="true" aria-labelledby="gmDemoModalTitle">
         <div class="gm-modal">
-            <button type="button" class="gm-modal__close" data-close-demo aria-label="Close modal">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-            </button>
-
-            <div class="gm-eyebrow" style="margin-bottom: 10px;">BOOK A FREE DEMO</div>
-            <h3 class="gm-h3" id="gmDemoModalTitle" style="font-size: 1.5rem; margin-bottom: 8px;">See GYMIT Run Your Gym</h3>
-            <p class="gm-lead" style="font-size: 0.92rem; margin-bottom: 20px;">Walk through members, memberships, billing, WhatsApp automation and multi-outlet control tailored to your fitness business.</p>
+            <div class="gm-modal__head">
+                <div>
+                    <div class="gm-eyebrow" style="margin-bottom: 6px;">BOOK A FREE DEMO</div>
+                    <h3 class="gm-h3" id="gmDemoModalTitle" style="font-size: 1.35rem; margin: 0;">See GYMIT Run Your Gym</h3>
+                </div>
+                <button type="button" class="gm-modal__close" data-close-demo aria-label="Close modal">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
 
             <form id="gmDemoForm"
+                  class="gm-modal__form"
                   data-grekam-api="https://garage.grekam.in/api/public/demo-lead"
                   data-tenant-id="ws_default_admin"
                   data-workspace-id="cmuwlv81q0001l5cnzek4kzme">
-                <div class="gm-form-group">
-                    <label for="gmDemoName">Your Name <span style="color:#F06464;">*</span></label>
-                    <input type="text" id="gmDemoName" name="name" class="gm-input" placeholder="e.g. Arjun Mehta" autocomplete="name" required>
+                <div class="gm-modal__body">
+                    <p class="gm-lead gm-modal__intro">Walk through members, memberships, billing, WhatsApp automation and multi-outlet control tailored to your fitness business.</p>
+                    <div class="gm-form-row">
+                        <div class="gm-form-group">
+                            <label for="gmDemoName">Your Name <span style="color:#F06464;">*</span></label>
+                            <input type="text" id="gmDemoName" name="name" class="gm-input" placeholder="e.g. Arjun Mehta" autocomplete="name" required>
+                        </div>
+                        <div class="gm-form-group">
+                            <label for="gmDemoGym">Gym / Studio Name <span style="color:#F06464;">*</span></label>
+                            <input type="text" id="gmDemoGym" name="company" class="gm-input" placeholder="e.g. Ironhouse Fitness" autocomplete="organization" required>
+                        </div>
+                    </div>
+                    <div class="gm-form-row">
+                        <div class="gm-form-group">
+                            <label for="gmDemoPhone">WhatsApp / Phone <span style="color:#F06464;">*</span></label>
+                            <input type="tel" id="gmDemoPhone" name="phone" class="gm-input" placeholder="+91 98431 99556" autocomplete="tel" required>
+                        </div>
+                        <div class="gm-form-group">
+                            <label for="gmDemoEmail">Work Email <span style="color:#F06464;">*</span></label>
+                            <input type="email" id="gmDemoEmail" name="email" class="gm-input" placeholder="you@yourgym.com" autocomplete="email" required>
+                        </div>
+                    </div>
+                    <div class="gm-form-group">
+                        <label for="gmDemoOutlets">Number of Outlets</label>
+                        <select id="gmDemoOutlets" name="outlets" class="gm-input">
+                            <option value="1">1 Outlet (Independent Gym / Studio)</option>
+                            <option value="2-5">2 &ndash; 5 Outlets</option>
+                            <option value="6+">6+ Outlets (Gym Chain / Enterprise)</option>
+                        </select>
+                    </div>
+                    <div class="gm-form-group" style="margin-bottom: 4px;">
+                        <label for="gmDemoNotes">Requirements / Notes (Optional)</label>
+                        <input type="text" id="gmDemoNotes" name="notes" class="gm-input" placeholder="e.g. WhatsApp automation, member migration">
+                    </div>
                 </div>
-                <div class="gm-form-group">
-                    <label for="gmDemoGym">Gym / Studio Name <span style="color:#F06464;">*</span></label>
-                    <input type="text" id="gmDemoGym" name="company" class="gm-input" placeholder="e.g. Ironhouse Fitness" autocomplete="organization" required>
+                <div class="gm-modal__footer">
+                    <div id="gmDemoError" style="display:none; padding:10px 12px; margin-bottom:10px; border-radius:8px; background:rgba(240,100,100,0.14); border:1px solid rgba(240,100,100,0.35); color:#FCA5A5; font-size:0.84rem;" role="alert"></div>
+                    <button type="submit" id="gmDemoSubmitBtn" class="gm-btn gm-btn--primary gm-modal__submit">Request Free Demo</button>
                 </div>
-                <div class="gm-form-group">
-                    <label for="gmDemoPhone">WhatsApp / Phone Number <span style="color:#F06464;">*</span></label>
-                    <input type="tel" id="gmDemoPhone" name="phone" class="gm-input" placeholder="e.g. +91 98431 99556" autocomplete="tel" required>
-                </div>
-                <div class="gm-form-group">
-                    <label for="gmDemoEmail">Work Email <span style="color:#F06464;">*</span></label>
-                    <input type="email" id="gmDemoEmail" name="email" class="gm-input" placeholder="you@yourgym.com" autocomplete="email" required>
-                </div>
-                <div class="gm-form-group">
-                    <label for="gmDemoOutlets">Number of Outlets</label>
-                    <select id="gmDemoOutlets" name="outlets" class="gm-input">
-                        <option value="1">1 Outlet (Independent Gym / Studio)</option>
-                        <option value="2-5">2 &ndash; 5 Outlets</option>
-                        <option value="6+">6+ Outlets (Gym Chain / Enterprise)</option>
-                    </select>
-                </div>
-                <div class="gm-form-group">
-                    <label for="gmDemoNotes">Requirements / Notes (Optional)</label>
-                    <input type="text" id="gmDemoNotes" name="notes" class="gm-input" placeholder="e.g. WhatsApp automation, member migration">
-                </div>
-                <div id="gmDemoError" style="display:none; padding:10px 12px; margin-bottom:12px; border-radius:8px; background:rgba(240,100,100,0.14); border:1px solid rgba(240,100,100,0.35); color:#FCA5A5; font-size:0.84rem;" role="alert"></div>
-                <button type="submit" id="gmDemoSubmitBtn" class="gm-btn gm-btn--primary" style="width: 100%; margin-top: 6px;">Request Free Demo</button>
             </form>
 
             <div class="gm-modal-success" id="gmDemoSuccess">

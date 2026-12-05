@@ -2073,11 +2073,13 @@ button {
     position: fixed;
     inset: 0;
     z-index: 2000;
-    background: rgba(7, 9, 14, 0.82);
+    background: rgba(7, 9, 14, 0.84);
     backdrop-filter: blur(8px);
     align-items: center;
     justify-content: center;
-    padding: 20px;
+    padding: 16px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
 }
 
 .gm-modal-backdrop.is-open {
@@ -2086,24 +2088,37 @@ button {
 
 .gm-modal {
     width: 100%;
-    max-width: 500px;
+    max-width: 540px;
+    max-height: calc(100dvh - 32px);
+    max-height: calc(100vh - 32px);
     background: var(--bg-surface);
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-lg);
-    padding: 32px;
     box-shadow: 0 36px 90px rgba(0, 0, 0, 0.72);
     position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    margin: auto;
+}
+
+.gm-modal__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 22px 24px 14px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
 }
 
 .gm-modal__close {
-    position: absolute;
-    top: 18px;
-    right: 18px;
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
     border-radius: 9px;
     border: 1px solid var(--border);
-    background: rgba(255, 255, 255, 0.04);
+    background: rgba(255, 255, 255, 0.05);
     color: var(--text-muted);
     cursor: pointer;
     display: grid;
@@ -2115,26 +2130,69 @@ button {
     border-color: var(--border-strong);
 }
 
+.gm-modal__form {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1;
+    overflow: hidden;
+}
+
+.gm-modal__body {
+    padding: 16px 24px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    flex: 1;
+    min-height: 0;
+}
+
+.gm-modal__intro {
+    font-size: 0.88rem;
+    line-height: 1.5;
+    margin: 0 0 16px;
+}
+
+.gm-form-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.gm-modal__footer {
+    padding: 14px 24px 18px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-surface);
+    flex-shrink: 0;
+}
+
+.gm-modal__submit {
+    width: 100%;
+    min-height: 46px;
+    justify-content: center;
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
 .gm-form-group {
-    margin-bottom: 15px;
+    margin-bottom: 13px;
 }
 
 .gm-form-group label {
     display: block;
-    font-size: 0.84rem;
+    font-size: 0.82rem;
     font-weight: 500;
     color: var(--text-secondary);
-    margin-bottom: 6px;
+    margin-bottom: 5px;
 }
 
 .gm-input {
     width: 100%;
-    padding: 11px 14px;
+    padding: 10px 13px;
     border-radius: 10px;
     background: var(--bg-base);
     border: 1px solid var(--border-strong);
     color: var(--text-primary);
-    font-size: 0.93rem;
+    font-size: 16px;
     font-family: inherit;
     outline: none;
     transition: border-color 0.18s ease, box-shadow 0.18s ease;
@@ -2148,7 +2206,8 @@ button {
 .gm-modal-success {
     display: none;
     text-align: center;
-    padding: 18px 0 6px;
+    padding: 28px 24px;
+    overflow-y: auto;
 }
 
 .gm-modal-success.is-visible {
@@ -2563,8 +2622,36 @@ body.gymit-landing {
         justify-content: center;
     }
 
+    .gm-modal-backdrop {
+        padding: 10px;
+        align-items: flex-end;
+    }
+
     .gm-modal {
-        padding: 22px 18px;
+        max-height: calc(100dvh - 20px);
+        max-height: calc(100vh - 20px);
+        border-radius: 18px;
+    }
+
+    .gm-modal__head {
+        padding: 16px 18px 12px;
+    }
+
+    .gm-modal__body {
+        padding: 12px 18px;
+    }
+
+    .gm-modal__footer {
+        padding: 12px 18px 16px;
+    }
+
+    .gm-form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .gm-mobile-menu__links {
+        grid-template-columns: 1fr;
     }
 
     .gm-wa-fab span {
@@ -2576,5 +2663,51 @@ body.gymit-landing {
         height: 50px;
         padding: 0;
         justify-content: center;
+    }
+}
+
+/* Global Grid Overflow Protection for Mobile */
+.gm-split > *,
+.gm-dual-grid > *,
+.gm-dash-grid > *,
+.gm-pricing-grid > *,
+.gm-footer__grid > *,
+.gm-ui-grid-2 > *,
+.gm-ui-grid-3 > *,
+.gm-outcomes-grid > *,
+.gm-value-grid > *,
+.gm-steps-grid > *,
+.gm-security-grid > *,
+.gm-audience-grid > * {
+    min-width: 0;
+}
+
+@media (max-width: 768px) {
+    .gm-browser-frame,
+    .gm-mockup,
+    .gm-feature-block,
+    .gm-isolation-banner {
+        max-width: 100%;
+        overflow-x: hidden;
+    }
+
+    .gm-isolation-banner {
+        padding: 18px;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .gm-audience-card__overlay {
+        padding: 22px 18px 18px;
+    }
+
+    .gm-audience-card h3 {
+        font-size: 1.25rem;
+    }
+
+    .gm-step-card,
+    .gm-outcome-card,
+    .gm-security-item {
+        padding: 20px 18px;
     }
 }
