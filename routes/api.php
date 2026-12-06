@@ -26,3 +26,17 @@ Route::post('/whatsapp/webhook', [\App\Http\Controllers\Communication\WhatsAppWe
 Route::match(['get', 'post', 'options'], '/crm/webhook/{orgId}/{token}', [\App\Http\Controllers\CrmWebhookController::class, 'website'])->name('api.crm.webhook.website');
 Route::match(['get', 'post', 'options'], '/crm/webhook/{orgId}/{token}/meta', [\App\Http\Controllers\CrmWebhookController::class, 'meta'])->name('api.crm.webhook.meta');
 Route::match(['post', 'options'], '/crm/webhook/{orgId}/{token}/google', [\App\Http\Controllers\CrmWebhookController::class, 'google'])->name('api.crm.webhook.google');
+
+// Bengrid All-in-One Mobile App API (v1 — Laravel Sanctum Bearer Token)
+Route::prefix('v1')->group(function () {
+    Route::post('/login', [\App\Http\Controllers\Api\MobileApiController::class, 'login']);
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('/logout', [\App\Http\Controllers\Api\MobileApiController::class, 'logout']);
+        Route::get('/me', [\App\Http\Controllers\Api\MobileApiController::class, 'me']);
+        Route::get('/dashboard', [\App\Http\Controllers\Api\MobileApiController::class, 'dashboard']);
+        Route::post('/checkin/qr', [\App\Http\Controllers\Api\MobileApiController::class, 'checkinQr']);
+        Route::get('/member/records', [\App\Http\Controllers\Api\MobileApiController::class, 'memberRecords']);
+        Route::get('/owner/members', [\App\Http\Controllers\Api\MobileApiController::class, 'ownerMembers']);
+        Route::get('/owner/enquiries', [\App\Http\Controllers\Api\MobileApiController::class, 'ownerEnquiries']);
+    });
+});

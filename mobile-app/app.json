@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "Bengrid",
+    "slug": "bengrid",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "image": "./assets/logo.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#141517"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "in.grekam.bengrid",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Bengrid uses your camera to scan gym outlet QR codes for instant attendance check-in."
+      }
+    },
+    "android": {
+      "package": "in.grekam.bengrid",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#141517"
+      },
+      "permissions": [
+        "android.permission.CAMERA"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow Bengrid to access your camera to scan gym check-in QR codes."
+        }
+      ],
+      "expo-secure-store"
+    ]
+  }
+}
