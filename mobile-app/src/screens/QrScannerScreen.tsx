@@ -10,6 +10,7 @@ import {
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { apiRequest } from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import { hapticError, hapticSuccess } from '../utils/whatsapp';
 
 export default function QrScannerScreen() {
   const { theme } = useAuth();
@@ -36,12 +37,14 @@ export default function QrScannerScreen() {
         body: { qr_data: data },
       });
 
+      await hapticSuccess();
       setResult({
         ok: true,
         title: res.already_checked_in ? 'Already Checked In' : 'Check-In Confirmed!',
         message: `${res.message}\nOutlet: ${res.outlet} (${res.checked_in_time})`,
       });
     } catch (err: any) {
+      await hapticError();
       setResult({
         ok: false,
         title: 'Check-In Failed',
@@ -88,7 +91,7 @@ export default function QrScannerScreen() {
 
       <View style={styles.cameraWrap}>
         <CameraView
-          style={StyleSheet.absoluteFillObject}
+          style={StyleSheet.absoluteFill}
           barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
           onBarcodeScanned={scanned ? undefined : handleScan}
         />

@@ -11,8 +11,10 @@ use App\Models\Contact;
 use App\Models\Expense;
 use App\Models\Invoice;
 use App\Models\InvoicePayment;
+use App\Models\Membership;
 use App\Models\NutritionSchedule;
 use App\Models\Outlet;
+use App\Models\Subscription;
 use App\Models\TraineeDetail;
 use App\Models\User;
 use App\Models\Workout;
@@ -20,6 +22,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Spatie\Permission\Models\Role;
 
 class MobileApiController extends Controller
 {
@@ -38,6 +41,11 @@ class MobileApiController extends Controller
             'super admin' => 'super_admin',
             default => 'owner',
         };
+    }
+
+    protected function ensureOwnerOrStaff(User $user): bool
+    {
+        return in_array($this->normalizedRole($user), ['owner', 'super_admin'], true);
     }
 
     protected function orgBranding(int $orgId): array
@@ -85,6 +93,48 @@ class MobileApiController extends Controller
             'role' => $this->normalizedRole($user),
             'organization_id' => $orgId,
         ];
+    }
+
+    protected function computeStreakAndStrip(int $orgId, int $userId): array
+    {
+        $dates = Attendance::where('parent_id', $orgId)
+            ->where('user_id', $userId)
+            ->where('date', '>=', Carbon::today()->subDays(90)->toDateString())
+            ->orderByDesc('date')
+            ->pluck('date')
+            ->map(fn ($d) => Carbon::parse($d)->toDateString())
+            ->unique()
+            ->values()
+            ->all();
+
+        $dateSet = array_flip($dates);
+
+        // Consecutive streak ending today (or yesterday if not checked in yet today)
+        $streak = 0;
+        $cursor = Carbon::today();
+        if (! isset($dateSet[$cursor->toDateString()])) {
+            $cursor = Carbon::yesterday();
+        }
+        while (isset($dateSet[$cursor->toDateString()])) {
+            $streak++;
+            $cursor->subDay();
+        }
+
+        // Last 14 days visual strip (oldest to newest)
+        $strip = [];
+        for ($i = 13; $i >= 0; $i--) {
+            $day = Carbon::today()->subDays($i);
+            $key = $day->toDateString();
+            $strip[] = [
+                'date' => $key,
+                'day_label' => substr($day->format('D'), 0, 1),
+                'day_num' => $day->format('j'),
+                'checked_in' => isset($dateSet[$key]),
+                'is_today' => $i === 0,
+            ];
+        }
+
+        return ['streak_days' => $streak, 'strip' => $strip];
     }
 
     public function login(Request $request)
@@ -154,6 +204,7 @@ class MobileApiController extends Controller
                 ->where('user_id', $user->id)
                 ->where('date', Carbon::today()->toDateString())
                 ->first();
+            $streakInfo = $this->computeStreakAndStrip($orgId, $user->id);
 
             return response()->json([
                 'success' => true,
@@ -166,14 +217,17 @@ class MobileApiController extends Controller
                     'days_left' => $daysLeft,
                     'outlet_name' => $detail?->outlet?->name,
                     'coach_name' => $coach?->name ?? 'Unassigned',
+                    'member_code' => $detail?->trainee_id ? ('#' . $detail->trainee_id) : null,
                 ],
                 'stats' => [
                     'total_checkins' => Attendance::where('parent_id', $orgId)->where('user_id', $user->id)->count(),
+                    'streak_days' => $streakInfo['streak_days'],
                     'classes_count' => $classes->count(),
                     'open_invoices' => Invoice::where('parent_id', $orgId)->where('user_id', $user->id)->whereIn('status', ['unpaid', 'partial_paid'])->count(),
                     'checked_in_today' => (bool) $todayCheckedIn,
                     'checked_in_time' => $todayCheckedIn?->checked_in_time,
                 ],
+                'attendance_strip' => $streakInfo['strip'],
                 'classes' => $classes,
             ]);
         }
@@ -202,6 +256,37 @@ class MobileApiController extends Controller
         $owner = User::find($orgId);
         $subStatus = $owner ? $owner->subscriptionStatus() : null;
         $today = Carbon::today()->toDateString();
+        $windowStart = Carbon::today()->subDays(7)->toDateString();
+        $windowEnd = Carbon::today()->addDays(7)->toDateString();
+
+        $expiringSoon = TraineeDetail::where('parent_id', $orgId)
+            ->whereNotNull('membership_expiry_date')
+            ->whereBetween('membership_expiry_date', [$windowStart, $windowEnd])
+            ->with(['userDetail', 'membership'])
+            ->orderBy('membership_expiry_date', 'asc')
+            ->limit(15)
+            ->get()
+            ->filter(fn ($td) => $td->userDetail !== null)
+            ->values()
+            ->map(function ($td) {
+                $daysLeft = (int) Carbon::today()->diffInDays(Carbon::parse($td->membership_expiry_date)->startOfDay(), false);
+
+                return [
+                    'id' => $td->userDetail->id,
+                    'name' => $td->userDetail->name,
+                    'phone' => $td->userDetail->phone_number,
+                    'email' => $td->userDetail->email,
+                    'plan' => $td->membership?->title ?? 'Membership',
+                    'expiry_date' => $td->membership_expiry_date,
+                    'days_left' => $daysLeft,
+                ];
+            });
+
+        $unpaidInvoices = Invoice::where('parent_id', $orgId)
+            ->whereIn('status', ['unpaid', 'partial_paid'])
+            ->with(['types', 'payments'])
+            ->get();
+        $unpaidTotal = (float) $unpaidInvoices->sum(fn ($inv) => max(0, (float) $inv->getInvoiceTotalDueAmount()));
 
         return response()->json([
             'success' => true,
@@ -215,7 +300,10 @@ class MobileApiController extends Controller
                 'today_income' => (float) InvoicePayment::where('parent_id', $orgId)->where('payment_date', $today)->sum('amount'),
                 'today_expense' => (float) Expense::where('parent_id', $orgId)->where('date', $today)->sum('amount'),
                 'open_enquiries' => Contact::where('parent_id', $orgId)->whereIn('status', ['new', 'follow_up'])->count(),
+                'unpaid_invoices_count' => $unpaidInvoices->count(),
+                'unpaid_invoices_total' => $unpaidTotal,
             ],
+            'expiring_soon' => $expiringSoon,
             'outlets' => Outlet::forOrganization($orgId)->get(['id', 'name', 'city', 'is_active']),
         ]);
     }
@@ -230,7 +318,6 @@ class MobileApiController extends Controller
         $orgId = $this->orgIdFor($user);
         $raw = trim($data['qr_data']);
 
-        // Extract /checkin/{outletId}/{sig} from scanned URL
         if (! preg_match('#/checkin/([^/?#]+)/([^/?#]+)#', $raw, $m)) {
             return response()->json(['success' => false, 'message' => 'Not a valid Bengrid outlet check-in QR code.'], 422);
         }
@@ -299,28 +386,93 @@ class MobileApiController extends Controller
             ->where('assign_id', $user->id)
             ->orderByDesc('id')
             ->limit(15)
-            ->get(['id', 'start_date', 'end_date', 'notes']);
+            ->get()
+            ->map(function ($w) {
+                $decoded = json_decode((string) $w->workout_history, true);
+                $exercises = [];
+                if (is_array($decoded)) {
+                    foreach ($decoded as $row) {
+                        if (! is_array($row)) {
+                            continue;
+                        }
+                        $activityName = ! empty($row['activity'])
+                            ? (Workout::activities($row['activity']) ?: (string) $row['activity'])
+                            : 'Exercise';
+                        $exercises[] = [
+                            'day' => (string) ($row['days'] ?? 'Any Day'),
+                            'activity' => $activityName,
+                            'weight' => (string) ($row['weight'] ?? ''),
+                            'sets' => (string) ($row['sets'] ?? ''),
+                            'reps' => (string) ($row['reps'] ?? ''),
+                            'rest' => (string) ($row['rest'] ?? ''),
+                        ];
+                    }
+                }
+
+                return [
+                    'id' => $w->id,
+                    'start_date' => $w->start_date,
+                    'end_date' => $w->end_date,
+                    'notes' => $w->notes,
+                    'exercises' => $exercises,
+                ];
+            });
 
         $nutrition = NutritionSchedule::where('parent_id', $orgId)
             ->where('user_id', $user->id)
             ->orderByDesc('id')
             ->limit(15)
-            ->get(['id', 'start_date', 'end_date', 'notes']);
+            ->get()
+            ->map(function ($n) {
+                $decoded = json_decode((string) $n->schedules, true);
+                $selectedDays = is_array($decoded['selected_days'] ?? null) ? $decoded['selected_days'] : [];
+                $mealKeys = is_array($decoded['daily_nutrition_plan']['meals'] ?? null) ? $decoded['daily_nutrition_plan']['meals'] : [];
+                $mealDescs = is_array($decoded['daily_nutrition_plan']['meal_descriptions'] ?? null) ? $decoded['daily_nutrition_plan']['meal_descriptions'] : [];
+
+                $meals = [];
+                foreach ($mealKeys as $key) {
+                    $meals[] = [
+                        'meal' => ucwords(str_replace('_', ' ', (string) $key)),
+                        'description' => (string) ($mealDescs[$key] ?? ''),
+                    ];
+                }
+
+                return [
+                    'id' => $n->id,
+                    'start_date' => $n->start_date,
+                    'end_date' => $n->end_date,
+                    'days' => $selectedDays,
+                    'meals' => $meals,
+                ];
+            });
 
         $invoices = Invoice::where('parent_id', $orgId)
             ->where('user_id', $user->id)
+            ->with(['types.invoicetypes', 'payments'])
             ->orderByDesc('id')
-            ->limit(20)
+            ->limit(25)
             ->get()
-            ->map(fn ($inv) => [
-                'id' => $inv->id,
-                'invoice_no' => invoicePrefix() . $inv->invoice_id,
-                'date' => $inv->invoice_date,
-                'due_date' => $inv->invoice_due_date,
-                'status' => $inv->status,
-                'total' => (float) $inv->getInvoiceSubTotalAmount(),
-                'due' => (float) $inv->getInvoiceTotalDueAmount(),
-            ]);
+            ->map(function ($inv) {
+                $total = (float) $inv->getInvoiceSubTotalAmount();
+                $due = max(0, (float) $inv->getInvoiceTotalDueAmount());
+
+                return [
+                    'id' => $inv->id,
+                    'invoice_no' => invoicePrefix() . $inv->invoice_id,
+                    'date' => $inv->invoice_date,
+                    'due_date' => $inv->invoice_due_date,
+                    'status' => $inv->status,
+                    'notes' => $inv->notes,
+                    'total' => $total,
+                    'paid' => max(0, $total - $due),
+                    'due' => $due,
+                    'items' => $inv->types->map(fn ($item) => [
+                        'title' => $item->title ?: ($item->invoicetypes?->title ?? 'Item'),
+                        'amount' => (float) $item->amount,
+                        'description' => $item->description,
+                    ])->values(),
+                ];
+            });
 
         return response()->json([
             'success' => true,
@@ -334,6 +486,10 @@ class MobileApiController extends Controller
     public function ownerMembers(Request $request)
     {
         $user = $request->user();
+        if (! $this->ensureOwnerOrStaff($user)) {
+            return response()->json(['success' => false, 'message' => 'Owner or staff access required.'], 403);
+        }
+
         $orgId = $this->orgIdFor($user);
         $search = trim((string) $request->query('q', ''));
 
@@ -350,28 +506,264 @@ class MobileApiController extends Controller
             });
         }
 
-        $members = $query->limit(50)->get()->map(fn ($m) => [
-            'id' => $m->id,
-            'name' => $m->name,
-            'email' => $m->email,
-            'phone' => $m->phone_number,
-            'plan' => $m->traineeDetail?->membership?->title ?? 'No Plan',
-            'expiry' => $m->traineeDetail?->membership_expiry_date,
-        ]);
+        $members = $query->limit(50)->get()->map(function ($m) {
+            $expiry = $m->traineeDetail?->membership_expiry_date;
+            $daysLeft = $expiry ? (int) Carbon::today()->diffInDays(Carbon::parse($expiry)->startOfDay(), false) : null;
+
+            return [
+                'id' => $m->id,
+                'name' => $m->name,
+                'email' => $m->email,
+                'phone' => $m->phone_number,
+                'plan' => $m->traineeDetail?->membership?->title ?? 'No Plan',
+                'expiry' => $expiry,
+                'days_left' => $daysLeft,
+            ];
+        });
 
         return response()->json(['success' => true, 'members' => $members]);
+    }
+
+    public function ownerPlans(Request $request)
+    {
+        $user = $request->user();
+        if (! $this->ensureOwnerOrStaff($user)) {
+            return response()->json(['success' => false, 'message' => 'Owner or staff access required.'], 403);
+        }
+
+        $orgId = $this->orgIdFor($user);
+        $plans = Membership::where('parent_id', $orgId)
+            ->orderBy('title')
+            ->get(['id', 'title', 'package', 'amount']);
+
+        return response()->json(['success' => true, 'plans' => $plans]);
+    }
+
+    public function storeOwnerMember(Request $request)
+    {
+        $user = $request->user();
+        if (! $this->ensureOwnerOrStaff($user)) {
+            return response()->json(['success' => false, 'message' => 'Owner or staff access required.'], 403);
+        }
+
+        $orgId = $this->orgIdFor($user);
+        $owner = User::find($orgId);
+
+        if ($owner && $owner->isSubscriptionExpired()) {
+            return response()->json(['success' => false, 'message' => 'Your trial or subscription has ended. Please upgrade to add members.'], 403);
+        }
+
+        $subscription = $owner ? Subscription::find($owner->subscription) : null;
+        if ($owner && $subscription && (int) $subscription->trainee_limit > 0 && $owner->totalTrainee() >= (int) $subscription->trainee_limit) {
+            return response()->json(['success' => false, 'message' => 'Your member limit is reached. Please upgrade your subscription.'], 403);
+        }
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'unique:users,email'],
+            'phone_number' => ['nullable', 'string', 'max:30'],
+            'gender' => ['nullable', 'string', 'max:20'],
+            'membership_plan' => ['nullable', 'integer'],
+            'password' => ['nullable', 'string', 'min:6', 'max:64'],
+        ]);
+
+        $planId = ! empty($data['membership_plan']) ? (int) $data['membership_plan'] : 0;
+        if ($planId > 0 && ! Membership::where('parent_id', $orgId)->where('id', $planId)->exists()) {
+            return response()->json(['success' => false, 'message' => 'Selected membership plan was not found.'], 422);
+        }
+
+        $startDate = $planId > 0 ? Carbon::today()->toDateString() : null;
+        $expiryDate = $planId > 0 ? Membership::calculateExpiryDate($startDate, $planId) : null;
+
+        $member = DB::transaction(function () use ($data, $orgId, $planId, $startDate, $expiryDate) {
+            $newUser = new User();
+            $newUser->name = trim($data['name']);
+            $newUser->email = strtolower(trim($data['email']));
+            $newUser->phone_number = $data['phone_number'] ?? null;
+            $newUser->password = Hash::make($data['password'] ?? '123456');
+            $newUser->type = 'trainee';
+            $newUser->lang = 'english';
+            $newUser->profile = 'avatar.png';
+            $newUser->parent_id = $orgId;
+            $newUser->is_active = 1;
+            $newUser->email_verified_at = now();
+            $newUser->save();
+
+            $role = Role::where('parent_id', $orgId)->where('name', 'trainee')->first();
+            if ($role) {
+                $newUser->assignRole($role);
+            }
+
+            $latest = TraineeDetail::where('parent_id', $orgId)->latest('id')->first();
+            $nextNumber = $latest ? ((int) $latest->trainee_id + 1) : 1;
+
+            TraineeDetail::create([
+                'user_id' => $newUser->id,
+                'trainee_id' => $nextNumber,
+                'gender' => $data['gender'] ?? 'Male',
+                'membership_plan' => $planId,
+                'membership_start_date' => $startDate,
+                'membership_expiry_date' => $expiryDate,
+                'status' => 1,
+                'parent_id' => $orgId,
+            ]);
+
+            return $newUser;
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Member added successfully!',
+            'member' => [
+                'id' => $member->id,
+                'name' => $member->name,
+                'email' => $member->email,
+                'phone' => $member->phone_number,
+                'expiry' => $expiryDate,
+            ],
+        ], 201);
     }
 
     public function ownerEnquiries(Request $request)
     {
         $user = $request->user();
+        if (! $this->ensureOwnerOrStaff($user)) {
+            return response()->json(['success' => false, 'message' => 'Owner or staff access required.'], 403);
+        }
+
         $orgId = $this->orgIdFor($user);
 
         $enquiries = Contact::where('parent_id', $orgId)
             ->orderByDesc('id')
             ->limit(40)
-            ->get(['id', 'name', 'email', 'contact_number', 'subject', 'status', 'source', 'created_at']);
+            ->get(['id', 'name', 'email', 'contact_number', 'subject', 'message', 'status', 'source', 'created_at']);
 
         return response()->json(['success' => true, 'enquiries' => $enquiries]);
+    }
+
+    public function storeOwnerEnquiry(Request $request)
+    {
+        $user = $request->user();
+        if (! $this->ensureOwnerOrStaff($user)) {
+            return response()->json(['success' => false, 'message' => 'Owner or staff access required.'], 403);
+        }
+
+        $orgId = $this->orgIdFor($user);
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'contact_number' => ['required', 'string', 'max:30'],
+            'email' => ['nullable', 'email', 'max:255'],
+            'subject' => ['nullable', 'string', 'max:255'],
+            'message' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $contact = Contact::create([
+            'name' => trim($data['name']),
+            'email' => $data['email'] ?? '',
+            'contact_number' => trim($data['contact_number']),
+            'subject' => trim($data['subject'] ?? 'Walk-in / Mobile App Enquiry'),
+            'message' => $data['message'] ?? '',
+            'status' => 'new',
+            'source' => 'Mobile App',
+            'parent_id' => $orgId,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Enquiry logged successfully!',
+            'enquiry' => $contact,
+        ], 201);
+    }
+
+    public function ownerInvoices(Request $request)
+    {
+        $user = $request->user();
+        if (! $this->ensureOwnerOrStaff($user)) {
+            return response()->json(['success' => false, 'message' => 'Owner or staff access required.'], 403);
+        }
+
+        $orgId = $this->orgIdFor($user);
+        $invoices = Invoice::where('parent_id', $orgId)
+            ->with(['users', 'types.invoicetypes', 'payments'])
+            ->orderByDesc('id')
+            ->limit(40)
+            ->get()
+            ->map(function ($inv) {
+                $total = (float) $inv->getInvoiceSubTotalAmount();
+                $due = max(0, (float) $inv->getInvoiceTotalDueAmount());
+
+                return [
+                    'id' => $inv->id,
+                    'invoice_no' => invoicePrefix() . $inv->invoice_id,
+                    'member_name' => $inv->users?->name ?? 'Member',
+                    'member_phone' => $inv->users?->phone_number,
+                    'date' => $inv->invoice_date,
+                    'due_date' => $inv->invoice_due_date,
+                    'status' => $inv->status,
+                    'total' => $total,
+                    'paid' => max(0, $total - $due),
+                    'due' => $due,
+                    'items' => $inv->types->map(fn ($item) => [
+                        'title' => $item->title ?: ($item->invoicetypes?->title ?? 'Item'),
+                        'amount' => (float) $item->amount,
+                        'description' => $item->description,
+                    ])->values(),
+                ];
+            });
+
+        return response()->json(['success' => true, 'invoices' => $invoices]);
+    }
+
+    public function payOwnerInvoice(Request $request, int $id)
+    {
+        $user = $request->user();
+        if (! $this->ensureOwnerOrStaff($user)) {
+            return response()->json(['success' => false, 'message' => 'Owner or staff access required.'], 403);
+        }
+
+        $orgId = $this->orgIdFor($user);
+        $invoice = Invoice::where('parent_id', $orgId)->with(['types', 'payments'])->find($id);
+        if (! $invoice) {
+            return response()->json(['success' => false, 'message' => 'Invoice not found.'], 404);
+        }
+
+        $currentDue = max(0, (float) $invoice->getInvoiceTotalDueAmount());
+        if ($currentDue <= 0) {
+            return response()->json(['success' => false, 'message' => 'This invoice is already fully paid.'], 422);
+        }
+
+        $data = $request->validate([
+            'amount' => ['required', 'numeric', 'min:1'],
+            'payment_type' => ['nullable', 'string', 'max:50'],
+            'notes' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $payAmount = min((float) $data['amount'], $currentDue);
+
+        DB::transaction(function () use ($invoice, $payAmount, $data, $orgId) {
+            InvoicePayment::create([
+                'invoice_id' => $invoice->id,
+                'transaction_id' => md5(time() . $invoice->id),
+                'payment_type' => $data['payment_type'] ?? 'Cash',
+                'amount' => $payAmount,
+                'payment_date' => Carbon::today()->toDateString(),
+                'notes' => $data['notes'] ?? 'Recorded via Bengrid Mobile App',
+                'parent_id' => $orgId,
+            ]);
+
+            $invoice->refresh();
+            $remaining = (float) $invoice->getInvoiceTotalDueAmount();
+            $invoice->status = $remaining <= 0.01 ? 'paid' : 'partial_paid';
+            $invoice->save();
+        });
+
+        $invoice->refresh();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Payment recorded successfully!',
+            'status' => $invoice->status,
+            'due' => max(0, (float) $invoice->getInvoiceTotalDueAmount()),
+        ]);
     }
 }

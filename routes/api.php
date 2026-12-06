@@ -37,6 +37,11 @@ Route::prefix('v1')->group(function () {
         Route::post('/checkin/qr', [\App\Http\Controllers\Api\MobileApiController::class, 'checkinQr']);
         Route::get('/member/records', [\App\Http\Controllers\Api\MobileApiController::class, 'memberRecords']);
         Route::get('/owner/members', [\App\Http\Controllers\Api\MobileApiController::class, 'ownerMembers']);
+        Route::post('/owner/members', [\App\Http\Controllers\Api\MobileApiController::class, 'storeOwnerMember']);
+        Route::get('/owner/plans', [\App\Http\Controllers\Api\MobileApiController::class, 'ownerPlans']);
         Route::get('/owner/enquiries', [\App\Http\Controllers\Api\MobileApiController::class, 'ownerEnquiries']);
+        Route::post('/owner/enquiries', [\App\Http\Controllers\Api\MobileApiController::class, 'storeOwnerEnquiry']);
+        Route::get('/owner/invoices', [\App\Http\Controllers\Api\MobileApiController::class, 'ownerInvoices']);
+        Route::post('/owner/invoices/{id}/pay', [\App\Http\Controllers\Api\MobileApiController::class, 'payOwnerInvoice']);
     });
 });
