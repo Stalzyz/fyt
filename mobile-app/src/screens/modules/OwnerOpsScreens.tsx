@@ -625,10 +625,20 @@ export function ReportsScreen() {
 
 export function CrmPipelineScreen() {
   const { branding, theme } = useAuth();
+  const { showToast } = useToast();
   const [enquiries, setEnquiries] = useState<any[]>([]);
   const [filter, setFilter] = useState<string>('all');
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+
+  // New Lead Popup state
+  const [leadModalOpen, setLeadModalOpen] = useState(false);
+  const [lName, setLName] = useState('');
+  const [lPhone, setLPhone] = useState('');
+  const [lEmail, setLEmail] = useState('');
+  const [lSubject, setLSubject] = useState('Gym Membership Enquiry');
+  const [lMessage, setLMessage] = useState('');
+  const [savingLead, setSavingLead] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -679,6 +689,39 @@ export function CrmPipelineScreen() {
     );
   };
 
+  const handleCreateLead = async () => {
+    if (!lName.trim() || !lPhone.trim()) {
+      showToast('Enter lead name and phone number.', 'error');
+      return;
+    }
+    setSavingLead(true);
+    try {
+      await apiRequest('/owner/enquiries', {
+        method: 'POST',
+        body: {
+          name: lName.trim(),
+          contact_number: lPhone.trim(),
+          email: lEmail.trim() || undefined,
+          subject: lSubject.trim() || 'Walk-in Enquiry',
+          message: lMessage.trim() || undefined,
+        },
+      });
+      await hapticSuccess();
+      setLeadModalOpen(false);
+      setLName('');
+      setLPhone('');
+      setLEmail('');
+      setLMessage('');
+      showToast('Lead added!');
+      load();
+    } catch (err: any) {
+      await hapticError();
+      showToast(err?.message || 'Could not add lead.', 'error');
+    } finally {
+      setSavingLead(false);
+    }
+  };
+
   const filtered = filter === 'all' ? enquiries : enquiries.filter((e) => (e.status || 'new') === filter);
 
   return (
@@ -706,7 +749,7 @@ export function CrmPipelineScreen() {
       </View>
 
       <ScrollView
-        contentContainerStyle={styles.scroll}
+        contentContainerStyle={[styles.scroll, { paddingBottom: 96 }]}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor={theme.primary} />
         }
@@ -714,7 +757,14 @@ export function CrmPipelineScreen() {
         {loading ? (
           <ListSkeleton theme={theme} />
         ) : filtered.length === 0 ? (
-          <Text style={{ color: theme.textMuted, textAlign: 'center', marginTop: 24 }}>No leads in this stage.</Text>
+          <ActionEmptyState
+            icon="funnel-outline"
+            title="No Leads Here"
+            subtitle="Tap + below to log a walk-in, phone enquiry, or trial lead."
+            actionLabel="Add New Lead"
+            onAction={() => setLeadModalOpen(true)}
+            theme={theme}
+          />
         ) : (
           filtered.map((e) => (
             <View key={e.id} style={[styles.row, { backgroundColor: theme.surface, borderColor: theme.border }]}>
@@ -759,6 +809,67 @@ export function CrmPipelineScreen() {
           ))
         )}
       </ScrollView>
+
+      <FabButton onPress={() => setLeadModalOpen(true)} theme={theme} />
+
+      <PopupCardModal
+        visible={leadModalOpen}
+        title="New Lead"
+        onClose={() => setLeadModalOpen(false)}
+        theme={theme}
+      >
+        <Text style={[styles.label, { color: theme.textSecondary }]}>Full Name</Text>
+        <TextInput
+          style={[styles.input, { backgroundColor: theme.surfaceElevated, borderColor: 'transparent', color: theme.text }]}
+          placeholder="Priya Sharma"
+          placeholderTextColor={theme.textMuted}
+          value={lName}
+          onChangeText={setLName}
+        />
+        <Text style={[styles.label, { color: theme.textSecondary }]}>Phone Number</Text>
+        <TextInput
+          style={[styles.input, { backgroundColor: theme.surfaceElevated, borderColor: 'transparent', color: theme.text }]}
+          placeholder="+91 98765 43210"
+          placeholderTextColor={theme.textMuted}
+          keyboardType="phone-pad"
+          value={lPhone}
+          onChangeText={setLPhone}
+        />
+        <Text style={[styles.label, { color: theme.textSecondary }]}>Email (Optional)</Text>
+        <TextInput
+          style={[styles.input, { backgroundColor: theme.surfaceElevated, borderColor: 'transparent', color: theme.text }]}
+          placeholder="priya@example.com"
+          placeholderTextColor={theme.textMuted}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          value={lEmail}
+          onChangeText={setLEmail}
+        />
+        <Text style={[styles.label, { color: theme.textSecondary }]}>Interest</Text>
+        <TextInput
+          style={[styles.input, { backgroundColor: theme.surfaceElevated, borderColor: 'transparent', color: theme.text }]}
+          value={lSubject}
+          onChangeText={setLSubject}
+        />
+        <Text style={[styles.label, { color: theme.textSecondary }]}>Notes</Text>
+        <TextInput
+          style={[styles.input, { backgroundColor: theme.surfaceElevated, borderColor: 'transparent', color: theme.text, height: 74, textAlignVertical: 'top' }]}
+          multiline
+          placeholder="Preferred timing or follow-up note..."
+          placeholderTextColor={theme.textMuted}
+          value={lMessage}
+          onChangeText={setLMessage}
+        />
+        <TouchableOpacity
+          style={[styles.primaryBtn, { backgroundColor: theme.primary, marginTop: 18, marginBottom: 4, opacity: savingLead ? 0.6 : 1 }]}
+          onPress={handleCreateLead}
+          disabled={savingLead}
+        >
+          {savingLead ? <ActivityIndicator color={theme.primaryInk} /> : (
+            <Text style={{ color: theme.primaryInk, fontWeight: '700', fontSize: 15 }}>Save Lead</Text>
+          )}
+        </TouchableOpacity>
+      </PopupCardModal>
     </SafeAreaView>
   );
 }

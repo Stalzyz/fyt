@@ -43,6 +43,14 @@ export default function RecordsScreen() {
   const [invPayMode, setInvPayMode] = useState('UPI');
   const [creatingInv, setCreatingInv] = useState(false);
 
+  // New Lead Popup state (Owner Leads tab)
+  const [createLeadOpen, setCreateLeadOpen] = useState(false);
+  const [leadName, setLeadName] = useState('');
+  const [leadPhone, setLeadPhone] = useState('');
+  const [leadEmail, setLeadEmail] = useState('');
+  const [leadSubject, setLeadSubject] = useState('Gym Membership Enquiry');
+  const [savingLead, setSavingLead] = useState(false);
+
   const [memberTab, setMemberTab] = useState<MemberTab>('attendance');
   const [ownerTab, setOwnerTab] = useState<OwnerTab>('members');
   const [search, setSearch] = useState('');
@@ -142,6 +150,37 @@ export default function RecordsScreen() {
       Alert.alert('Payment Failed', err?.message || 'Unable to record payment.');
     } finally {
       setPaying(false);
+    }
+  };
+
+  const handleCreateLead = async () => {
+    if (!leadName.trim() || !leadPhone.trim()) {
+      showToast('Enter lead name and phone number.', 'error');
+      return;
+    }
+    setSavingLead(true);
+    try {
+      await apiRequest('/owner/enquiries', {
+        method: 'POST',
+        body: {
+          name: leadName.trim(),
+          contact_number: leadPhone.trim(),
+          email: leadEmail.trim() || undefined,
+          subject: leadSubject.trim() || 'Walk-in Enquiry',
+        },
+      });
+      await hapticSuccess();
+      setCreateLeadOpen(false);
+      setLeadName('');
+      setLeadPhone('');
+      setLeadEmail('');
+      showToast('Lead added!');
+      load();
+    } catch (err: any) {
+      await hapticError();
+      showToast(err?.message || 'Could not add lead.', 'error');
+    } finally {
+      setSavingLead(false);
     }
   };
 
@@ -582,6 +621,10 @@ export default function RecordsScreen() {
         )}
       </ScrollView>
 
+      {!isMember && ownerTab === 'enquiries' ? (
+        <FabButton theme={theme} onPress={() => setCreateLeadOpen(true)} />
+      ) : null}
+
       {!isMember && ownerTab === 'invoices' ? (
         <FabButton
           theme={theme}
@@ -655,6 +698,57 @@ export default function RecordsScreen() {
           </View>
         </View>
       </Modal>
+
+      {/* Owner New Lead Popup Card */}
+      <PopupCardModal
+        visible={createLeadOpen}
+        title="New Lead"
+        onClose={() => setCreateLeadOpen(false)}
+        theme={theme}
+      >
+        <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Full Name</Text>
+        <TextInput
+          style={[styles.input, { backgroundColor: theme.surfaceElevated, borderColor: 'transparent', color: theme.text }]}
+          value={leadName}
+          onChangeText={setLeadName}
+          placeholder="Priya Sharma"
+          placeholderTextColor={theme.textMuted}
+        />
+        <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Phone Number</Text>
+        <TextInput
+          style={[styles.input, { backgroundColor: theme.surfaceElevated, borderColor: 'transparent', color: theme.text }]}
+          keyboardType="phone-pad"
+          value={leadPhone}
+          onChangeText={setLeadPhone}
+          placeholder="+91 98765 43210"
+          placeholderTextColor={theme.textMuted}
+        />
+        <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Email (Optional)</Text>
+        <TextInput
+          style={[styles.input, { backgroundColor: theme.surfaceElevated, borderColor: 'transparent', color: theme.text }]}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          value={leadEmail}
+          onChangeText={setLeadEmail}
+          placeholder="priya@example.com"
+          placeholderTextColor={theme.textMuted}
+        />
+        <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Interest</Text>
+        <TextInput
+          style={[styles.input, { backgroundColor: theme.surfaceElevated, borderColor: 'transparent', color: theme.text }]}
+          value={leadSubject}
+          onChangeText={setLeadSubject}
+        />
+        <TouchableOpacity
+          style={[styles.submitBtn, { backgroundColor: theme.primary, opacity: savingLead ? 0.6 : 1 }]}
+          onPress={handleCreateLead}
+          disabled={savingLead}
+        >
+          {savingLead ? <ActivityIndicator color={theme.primaryInk} /> : (
+            <Text style={[styles.submitText, { color: theme.primaryInk }]}>Save Lead</Text>
+          )}
+        </TouchableOpacity>
+      </PopupCardModal>
 
       {/* Owner Custom Invoice Builder Popup Card */}
       <PopupCardModal
