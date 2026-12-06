@@ -98,6 +98,8 @@ class TraineeController extends Controller
                 'membership_start_date' => 'nullable|date|required_with:membership_plan',
                 'fitness_goal' => 'nullable|string|max:255',
                 'outlet_id' => 'nullable|string|max:36',
+                'profile' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:3072',
+                'document' => 'nullable|file|max:5120',
             ]
         );
 
@@ -142,7 +144,7 @@ class TraineeController extends Controller
         if ($request->hasFile('profile')) {
             $file = $request->file('profile');
             $fileNameToStore = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME) . '_' . time() . '.' . $file->getClientOriginalExtension();
-            $file->storeAs('upload/profile/', $fileNameToStore);
+            \App\Services\MediaUploadService::storeImage($file, 'upload/profile', $fileNameToStore, 480, 80);
             $profileFileName = $fileNameToStore;
         }
 

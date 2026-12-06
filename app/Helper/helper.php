@@ -2252,6 +2252,16 @@ if (!function_exists('gymMediaUrl')) {
 
         $cleanSub = trim($subDir, '/');
         $cleanFile = ltrim($filename, '/');
+        $disk = config('filesystems.default', 'local');
+
+        // When Cloudflare R2 or S3 is active, resolve directly from the CDN public URL
+        if (in_array($disk, ['r2', 's3'], true)) {
+            $baseUrl = rtrim((string) config("filesystems.disks.{$disk}.url", ''), '/');
+            if ($baseUrl !== '') {
+                return $baseUrl . '/' . $cleanSub . '/' . $cleanFile;
+            }
+            return \Illuminate\Support\Facades\Storage::disk($disk)->url($cleanSub . '/' . $cleanFile);
+        }
 
         // Ensure the file is actually web-accessible under public/storage/ before returning a /storage URL
         $publicStorageFile = public_path('storage/' . $cleanSub . '/' . $cleanFile);

@@ -132,16 +132,16 @@ class SettingController extends Controller
                 'application_name' => 'required',
             ];
             if ($request->logo) {
-                $rules['logo'] = 'required|mimes:png,jpg,jpeg,svg,webp';
+                $rules['logo'] = 'required|mimes:png,jpg,jpeg,svg,webp|max:3072';
             }
             if ($request->landing_logo) {
-                $rules['landing_logo'] = 'required|mimes:png,jpg,jpeg,svg,webp';
+                $rules['landing_logo'] = 'required|mimes:png,jpg,jpeg,svg,webp|max:3072';
             }
             if ($request->favicon) {
-                $rules['favicon'] = 'required|mimes:png,jpg,jpeg,svg,ico,webp';
+                $rules['favicon'] = 'required|mimes:png,jpg,jpeg,svg,ico,webp|max:1024';
             }
             if ($request->light_logo) {
-                $rules['light_logo'] = 'required|mimes:png,jpg,jpeg,svg,webp';
+                $rules['light_logo'] = 'required|mimes:png,jpg,jpeg,svg,webp|max:3072';
             }
             $validator = \Validator::make($request->all(), $rules);
 
@@ -162,27 +162,27 @@ class SettingController extends Controller
             if ($request->logo) {
                 $ext = strtolower($request->file('logo')->getClientOriginalExtension() ?: 'png');
                 $superadminLogoName = 'logo.' . $ext;
-                $request->file('logo')->storeAs('upload/logo/', $superadminLogoName);
+                \App\Services\MediaUploadService::storeImage($request->file('logo'), 'upload/logo', $superadminLogoName, 600, 85);
                 $themeSettings['company_logo'] = $superadminLogoName;
             }
 
             if ($request->landing_logo) {
                 $ext = strtolower($request->file('landing_logo')->getClientOriginalExtension() ?: 'png');
                 $superadminLandLogoName = 'landing_logo.' . $ext;
-                $request->file('landing_logo')->storeAs('upload/logo/', $superadminLandLogoName);
+                \App\Services\MediaUploadService::storeImage($request->file('landing_logo'), 'upload/logo', $superadminLandLogoName, 600, 85);
                 $themeSettings['landing_logo'] = $superadminLandLogoName;
             }
 
             if ($request->favicon) {
                 $ext = strtolower($request->file('favicon')->getClientOriginalExtension() ?: 'png');
                 $superadminFavicon = 'favicon.' . $ext;
-                $request->file('favicon')->storeAs('upload/logo/', $superadminFavicon);
+                \App\Services\MediaUploadService::storeImage($request->file('favicon'), 'upload/logo', $superadminFavicon, 192, 85);
                 $themeSettings['company_favicon'] = $superadminFavicon;
             }
             if ($request->light_logo) {
                 $ext = strtolower($request->file('light_logo')->getClientOriginalExtension() ?: 'png');
                 $superadminLightLogo = 'light_logo.' . $ext;
-                $request->file('light_logo')->storeAs('upload/logo/', $superadminLightLogo);
+                \App\Services\MediaUploadService::storeImage($request->file('light_logo'), 'upload/logo', $superadminLightLogo, 600, 85);
                 $themeSettings['light_logo'] = $superadminLightLogo;
             }
 
@@ -222,13 +222,13 @@ class SettingController extends Controller
                 'application_name' => 'required',
             ];
             if ($request->logo) {
-                $rules['logo'] = 'required|mimes:png,jpg,jpeg,svg,webp';
+                $rules['logo'] = 'required|mimes:png,jpg,jpeg,svg,webp|max:3072';
             }
             if ($request->favicon) {
-                $rules['favicon'] = 'required|mimes:png,jpg,jpeg,svg,ico,webp';
+                $rules['favicon'] = 'required|mimes:png,jpg,jpeg,svg,ico,webp|max:1024';
             }
             if ($request->light_logo) {
-                $rules['light_logo'] = 'required|mimes:png,jpg,jpeg,svg,webp';
+                $rules['light_logo'] = 'required|mimes:png,jpg,jpeg,svg,webp|max:3072';
             }
             $validator = \Validator::make($request->all(), $rules);
 
@@ -249,21 +249,21 @@ class SettingController extends Controller
             if ($request->logo) {
                 $ext = strtolower($request->file('logo')->getClientOriginalExtension() ?: 'png');
                 $ownerLogoName = parentId() . '_logo.' . $ext;
-                $request->file('logo')->storeAs('upload/logo/', $ownerLogoName);
+                \App\Services\MediaUploadService::storeImage($request->file('logo'), 'upload/logo', $ownerLogoName, 600, 85);
                 $ownerSettings['company_logo'] = $ownerLogoName;
             }
 
             if ($request->favicon) {
                 $ext = strtolower($request->file('favicon')->getClientOriginalExtension() ?: 'png');
                 $ownerFaviconName = parentId() . '_favicon.' . $ext;
-                $request->file('favicon')->storeAs('upload/logo/', $ownerFaviconName);
+                \App\Services\MediaUploadService::storeImage($request->file('favicon'), 'upload/logo', $ownerFaviconName, 192, 85);
                 $ownerSettings['company_favicon'] = $ownerFaviconName;
             }
 
             if ($request->light_logo) {
                 $ext = strtolower($request->file('light_logo')->getClientOriginalExtension() ?: 'png');
                 $ownerLightLogoName = parentId() . '_light_logo.' . $ext;
-                $request->file('light_logo')->storeAs('upload/logo/', $ownerLightLogoName);
+                \App\Services\MediaUploadService::storeImage($request->file('light_logo'), 'upload/logo', $ownerLightLogoName, 600, 85);
                 $ownerSettings['light_logo'] = $ownerLightLogoName;
             }
 
