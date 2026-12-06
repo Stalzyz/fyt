@@ -101,9 +101,39 @@
 
                                         <td>{{ $user->email }} </td>
                                         @if (\Auth::user()->type == 'super admin')
-                                            <td>{{ !empty($user->subscriptions) ? $user->subscriptions->title : '-' }}
+                                            @php $acc = $user->subscriptionAccessState(); @endphp
+                                            <td>
+                                                <div>{{ !empty($user->subscriptions) ? $user->subscriptions->title : '-' }}</div>
+                                                @if ($acc['state'] === 'suspended')
+                                                    <span class="badge bg-danger mt-1">{{ __('Suspended') }}</span>
+                                                @elseif ($acc['state'] === 'locked')
+                                                    <span class="badge bg-danger mt-1">{{ __('Locked') }}</span>
+                                                @elseif ($acc['state'] === 'grace')
+                                                    <span class="badge bg-warning text-dark mt-1">{{ __('Grace (Read-Only)') }}</span>
+                                                @else
+                                                    <span class="badge bg-success mt-1">{{ __('Active') }}</span>
+                                                @endif
                                             </td>
-                                            <td>{{ !empty($user->subscription_expire_date) ? dateFormat($user->subscription_expire_date) : __('Unlimited') }}
+                                            <td>
+                                                <div>{{ !empty($user->subscription_expire_date) ? dateFormat($user->subscription_expire_date) : __('Unlimited') }}</div>
+                                                <div class="d-flex gap-1 mt-1 flex-wrap">
+                                                    <form method="POST" action="{{ route('superadmin.users.extend', encrypt($user->id)) }}" class="d-inline">
+                                                        @csrf
+                                                        <input type="hidden" name="days" value="7">
+                                                        <button type="submit" class="btn btn-xs btn-outline-warning py-0 px-2" style="font-size:11px;">+7d</button>
+                                                    </form>
+                                                    <form method="POST" action="{{ route('superadmin.users.extend', encrypt($user->id)) }}" class="d-inline">
+                                                        @csrf
+                                                        <input type="hidden" name="days" value="30">
+                                                        <button type="submit" class="btn btn-xs btn-outline-success py-0 px-2" style="font-size:11px;">+30d</button>
+                                                    </form>
+                                                    <form method="POST" action="{{ route('superadmin.users.suspend', encrypt($user->id)) }}" class="d-inline">
+                                                        @csrf
+                                                        <button type="submit" class="btn btn-xs {{ (int)($user->is_active ?? 1) === 1 ? 'btn-outline-danger' : 'btn-success' }} py-0 px-2" style="font-size:11px;">
+                                                            {{ (int)($user->is_active ?? 1) === 1 ? __('Suspend') : __('Activate') }}
+                                                        </button>
+                                                    </form>
+                                                </div>
                                             </td>
                                         @else
                                             <td>{{ ucfirst($user->type) }} </td>

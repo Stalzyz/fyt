@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import {
   ActivityIndicator,
   Image,
+  Linking,
   SafeAreaView,
   StyleSheet,
   Text,
@@ -143,8 +144,47 @@ function MainTabs() {
   );
 }
 
+function SubscriptionLockedScreen() {
+  const { user, branding, theme, subscriptionAccess, refreshSession, signOut } = useAuth();
+  const isOwner = user?.role === 'owner';
+
+  return (
+    <SafeAreaView style={[styles.lockSafe, { backgroundColor: theme.bg }]}>
+      <View style={styles.lockCard}>
+        <Ionicons name="alert-circle-outline" size={52} color={theme.danger} style={{ marginBottom: 14 }} />
+        <Text style={[styles.lockTitle, { color: theme.text }]}>
+          {subscriptionAccess?.is_suspended ? 'Workspace Suspended' : 'Subscription Expired'}
+        </Text>
+        <Text style={{ color: theme.textSecondary, textAlign: 'center', marginTop: 8, marginBottom: 26, fontSize: 14.5, lineHeight: 21 }}>
+          {subscriptionAccess?.message ||
+            `${branding.name} workspace is currently paused. Please renew the subscription to continue.`}
+        </Text>
+        {isOwner && !subscriptionAccess?.is_suspended ? (
+          <TouchableOpacity
+            style={[styles.unlockBtn, { backgroundColor: theme.primary, marginBottom: 10 }]}
+            onPress={() => Linking.openURL('https://bengrid.grekam.in/subscriptions')}
+          >
+            <Text style={{ color: theme.primaryInk, fontWeight: '700', fontSize: 15 }}>
+              Renew Subscription on Web
+            </Text>
+          </TouchableOpacity>
+        ) : null}
+        <TouchableOpacity
+          style={[styles.unlockBtn, { backgroundColor: theme.surface }]}
+          onPress={refreshSession}
+        >
+          <Text style={{ color: theme.text, fontWeight: '600', fontSize: 15 }}>Refresh Status</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={{ marginTop: 20 }} onPress={signOut}>
+          <Text style={{ color: theme.textSecondary, fontSize: 14.5 }}>Sign Out</Text>
+        </TouchableOpacity>
+      </View>
+    </SafeAreaView>
+  );
+}
+
 export default function AppNavigator() {
-  const { user, loading, theme, biometricLocked } = useAuth();
+  const { user, loading, theme, biometricLocked, subscriptionAccess } = useAuth();
 
   if (loading) {
     return (
@@ -156,6 +196,10 @@ export default function AppNavigator() {
 
   if (!user) {
     return <LoginScreen />;
+  }
+
+  if (subscriptionAccess?.is_locked) {
+    return <SubscriptionLockedScreen />;
   }
 
   if (biometricLocked) {

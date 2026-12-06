@@ -33,7 +33,9 @@ Route::prefix('v1')->group(function () {
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/logout', [\App\Http\Controllers\Api\MobileApiController::class, 'logout']);
         Route::get('/me', [\App\Http\Controllers\Api\MobileApiController::class, 'me']);
-        Route::get('/dashboard', [\App\Http\Controllers\Api\MobileApiController::class, 'dashboard']);
+
+        Route::middleware('subscription.api')->group(function () {
+            Route::get('/dashboard', [\App\Http\Controllers\Api\MobileApiController::class, 'dashboard']);
         Route::post('/checkin/qr', [\App\Http\Controllers\Api\MobileApiController::class, 'checkinQr']);
         Route::get('/member/records', [\App\Http\Controllers\Api\MobileApiController::class, 'memberRecords']);
         Route::get('/owner/members', [\App\Http\Controllers\Api\MobileApiController::class, 'ownerMembers']);
@@ -127,5 +129,6 @@ Route::prefix('v1')->group(function () {
         Route::get('/notifications', [\App\Http\Controllers\Api\MobileApiController::class, 'notifications']);
         Route::post('/notifications/{id}/read', [\App\Http\Controllers\Api\MobileApiController::class, 'markNotificationRead']);
         Route::post('/notifications/read-all', [\App\Http\Controllers\Api\MobileApiController::class, 'markAllNotificationsRead']);
+        });
     });
 });

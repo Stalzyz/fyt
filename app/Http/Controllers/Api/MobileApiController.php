@@ -157,6 +157,16 @@ class MobileApiController extends Controller
             return response()->json(['success' => false, 'message' => 'Your account is inactive. Please contact your gym administrator.'], 403);
         }
 
+        $access = $user->subscriptionAccessState();
+        if ($access['is_locked']) {
+            return response()->json([
+                'success' => false,
+                'subscription_locked' => true,
+                'access_state' => $access['state'],
+                'message' => $access['message'],
+            ], 403);
+        }
+
         $token = $user->createToken($data['device_name'] ?? 'bengrid-mobile')->plainTextToken;
         $orgId = $this->orgIdFor($user);
 
@@ -165,6 +175,7 @@ class MobileApiController extends Controller
             'token' => $token,
             'user' => $this->userPayload($user),
             'branding' => $this->orgBranding($orgId),
+            'subscription_access' => $user->subscriptionAccessState(),
         ]);
     }
 
@@ -184,6 +195,7 @@ class MobileApiController extends Controller
             'success' => true,
             'user' => $this->userPayload($user),
             'branding' => $this->orgBranding($orgId),
+            'subscription_access' => $user->subscriptionAccessState(),
         ]);
     }
 

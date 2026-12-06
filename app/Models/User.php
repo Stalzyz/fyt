@@ -199,6 +199,8 @@ class User extends Authenticatable
         ];
     }
 
+    public const SUBSCRIPTION_GRACE_DAYS = 3;
+
     public function isSubscriptionExpired(): bool
     {
         if ($this->type === 'super admin') {
@@ -210,6 +212,110 @@ class User extends Authenticatable
         }
 
         return (bool) ($owner->subscriptionStatus()['is_expired'] ?? false);
+    }
+
+    /**
+     * Option B Fail-Proof Access State Machine:
+     * - active: full read + write
+     * - grace: 1..3 days past expiry -> read-only (all writes, invoices, check-ins blocked)
+     * - locked: >3 days past expiry -> hard lockout (only subscriptions/logout allowed)
+     * - suspended: manually disabled by Super Admin (is_active = 0) -> immediate hard lockout
+     */
+    public function subscriptionAccessState(): array
+    {
+        if ($this->type === 'super admin') {
+            return [
+                'state' => 'active',
+                'can_write' => true,
+                'is_locked' => false,
+                'is_grace' => false,
+                'is_suspended' => false,
+                'days_overdue' => 0,
+                'grace_days_left' => 0,
+                'expires_at' => null,
+                'message' => null,
+            ];
+        }
+
+        $owner = $this->type === 'owner' ? $this : User::find($this->parent_id);
+        if (! $owner) {
+            return [
+                'state' => 'active',
+                'can_write' => true,
+                'is_locked' => false,
+                'is_grace' => false,
+                'is_suspended' => false,
+                'days_overdue' => 0,
+                'grace_days_left' => 0,
+                'expires_at' => null,
+                'message' => null,
+            ];
+        }
+
+        if ((int) ($owner->is_active ?? 1) === 0) {
+            return [
+                'state' => 'suspended',
+                'can_write' => false,
+                'is_locked' => true,
+                'is_grace' => false,
+                'is_suspended' => true,
+                'days_overdue' => 0,
+                'grace_days_left' => 0,
+                'expires_at' => $owner->subscription_expire_date,
+                'message' => __('This gym workspace has been suspended by the administrator. Please contact support.'),
+            ];
+        }
+
+        $st = $owner->subscriptionStatus();
+        if (! ($st['is_expired'] ?? false) || empty($owner->subscription_expire_date)) {
+            return [
+                'state' => 'active',
+                'can_write' => true,
+                'is_locked' => false,
+                'is_grace' => false,
+                'is_suspended' => false,
+                'days_overdue' => 0,
+                'grace_days_left' => 0,
+                'expires_at' => $st['expires_at'] ?? null,
+                'message' => null,
+            ];
+        }
+
+        $expiry = \Carbon\Carbon::parse($owner->subscription_expire_date)->startOfDay();
+        $daysOverdue = (int) $expiry->diffInDays(\Carbon\Carbon::today(), false);
+
+        if ($daysOverdue >= 1 && $daysOverdue <= self::SUBSCRIPTION_GRACE_DAYS) {
+            $graceLeft = (self::SUBSCRIPTION_GRACE_DAYS + 1) - $daysOverdue;
+
+            return [
+                'state' => 'grace',
+                'can_write' => false,
+                'is_locked' => false,
+                'is_grace' => true,
+                'is_suspended' => false,
+                'days_overdue' => $daysOverdue,
+                'grace_days_left' => $graceLeft,
+                'expires_at' => $expiry->toDateString(),
+                'message' => __('Read-Only Grace Period (:days day(s) left): Your plan expired on :date. Invoices, payments, check-ins, and edits are paused until you renew.', [
+                    'days' => $graceLeft,
+                    'date' => $expiry->toDateString(),
+                ]),
+            ];
+        }
+
+        return [
+            'state' => 'locked',
+            'can_write' => false,
+            'is_locked' => true,
+            'is_grace' => false,
+            'is_suspended' => false,
+            'days_overdue' => max(self::SUBSCRIPTION_GRACE_DAYS + 1, $daysOverdue),
+            'grace_days_left' => 0,
+            'expires_at' => $expiry->toDateString(),
+            'message' => __('Your gym subscription expired on :date. Please renew your plan to unlock invoices, check-ins, and workspace access.', [
+                'date' => $expiry->toDateString(),
+            ]),
+        ];
     }
 
     public function SubscriptionLeftDay()

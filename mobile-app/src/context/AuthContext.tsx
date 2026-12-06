@@ -33,10 +33,23 @@ export interface OrgBranding {
   currency_symbol: string;
 }
 
+export interface SubscriptionAccess {
+  state: 'active' | 'grace' | 'locked' | 'suspended';
+  can_write: boolean;
+  is_locked: boolean;
+  is_grace: boolean;
+  is_suspended: boolean;
+  days_overdue: number;
+  grace_days_left: number;
+  expires_at?: string | null;
+  message?: string | null;
+}
+
 interface AuthContextValue {
   user: MobileUser | null;
   branding: OrgBranding;
   theme: BrandTheme;
+  subscriptionAccess: SubscriptionAccess | null;
   loading: boolean;
   offlineMode: boolean;
   biometricAvailable: boolean;
@@ -44,6 +57,7 @@ interface AuthContextValue {
   biometricLocked: boolean;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
+  refreshSession: () => Promise<void>;
   unlockWithBiometrics: () => Promise<boolean>;
   toggleBiometricLock: (next: boolean) => Promise<boolean>;
   updateUserLocal: (nextUser: MobileUser) => void;
@@ -62,6 +76,7 @@ const AuthContext = createContext<AuthContextValue>({
   user: null,
   branding: DEFAULT_BRANDING,
   theme: DEFAULT_THEME,
+  subscriptionAccess: null,
   loading: true,
   offlineMode: false,
   biometricAvailable: false,
@@ -69,6 +84,7 @@ const AuthContext = createContext<AuthContextValue>({
   biometricLocked: false,
   signIn: async () => {},
   signOut: async () => {},
+  refreshSession: async () => {},
   unlockWithBiometrics: async () => false,
   toggleBiometricLock: async () => false,
   updateUserLocal: () => {},
@@ -77,6 +93,7 @@ const AuthContext = createContext<AuthContextValue>({
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<MobileUser | null>(null);
   const [branding, setBranding] = useState<OrgBranding>(DEFAULT_BRANDING);
+  const [subscriptionAccess, setSubscriptionAccess] = useState<SubscriptionAccess | null>(null);
   const [loading, setLoading] = useState(true);
   const [offlineMode, setOfflineMode] = useState(false);
   const [biometricAvailable, setBiometricAvailable] = useState(false);
@@ -103,9 +120,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
         if (token) {
           try {
-            const res = await apiRequest<{ user: MobileUser; branding: OrgBranding }>('/me', { token });
+            const res = await apiRequest<{ user: MobileUser; branding: OrgBranding; subscription_access?: SubscriptionAccess }>('/me', { token });
             setUser(res.user);
             if (res.branding) setBranding(res.branding);
+            if (res.subscription_access) setSubscriptionAccess(res.subscription_access);
             setOfflineMode(false);
             await saveCachedSession(res.user, res.branding || DEFAULT_BRANDING);
             if (supported && enabled) {
@@ -138,7 +156,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const signIn = async (email: string, password: string) => {
-    const res = await apiRequest<{ token: string; user: MobileUser; branding: OrgBranding }>('/login', {
+    const res = await apiRequest<{ token: string; user: MobileUser; branding: OrgBranding; subscription_access?: SubscriptionAccess }>('/login', {
       method: 'POST',
       token: null,
       body: { email: email.trim(), password, device_name: 'bengrid-mobile-app' },
@@ -146,10 +164,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     await saveStoredToken(res.token);
     setUser(res.user);
     if (res.branding) setBranding(res.branding);
+    setSubscriptionAccess(res.subscription_access || null);
     setOfflineMode(false);
     setBiometricLocked(false);
     await saveCachedSession(res.user, res.branding || DEFAULT_BRANDING);
     registerPushTokenIfAvailable().catch(() => {});
+  };
+
+  const refreshSession = async () => {
+    try {
+      const res = await apiRequest<{ user: MobileUser; branding: OrgBranding; subscription_access?: SubscriptionAccess }>('/me');
+      setUser(res.user);
+      if (res.branding) setBranding(res.branding);
+      if (res.subscription_access) setSubscriptionAccess(res.subscription_access);
+    } catch {
+      // ignore
+    }
   };
 
   const signOut = async () => {
@@ -163,6 +193,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       await clearOfflineCache();
       setUser(null);
       setBranding(DEFAULT_BRANDING);
+      setSubscriptionAccess(null);
       setOfflineMode(false);
       setBiometricEnabledState(false);
       setBiometricLocked(false);
@@ -196,6 +227,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         user,
         branding,
         theme,
+        subscriptionAccess,
         loading,
         offlineMode,
         biometricAvailable,
@@ -203,6 +235,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         biometricLocked,
         signIn,
         signOut,
+        refreshSession,
         unlockWithBiometrics,
         toggleBiometricLock,
         updateUserLocal,

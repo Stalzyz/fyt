@@ -290,4 +290,53 @@ class UserController extends Controller
             return redirect()->back()->with('error', __('Permission Denied.'));
         }
     }
+
+    public function toggleSuspend(string $id)
+    {
+        if (Auth::user()->type !== 'super admin') {
+            return redirect()->back()->with('error', __('Permission Denied.'));
+        }
+
+        $owner = User::where('type', 'owner')->findOrFail(decrypt($id));
+        $owner->is_active = (int) ($owner->is_active ?? 1) === 1 ? 0 : 1;
+        $owner->save();
+
+        if ((int) $owner->is_active === 0) {
+            $orgUserIds = User::where('id', $owner->id)
+                ->orWhere('parent_id', $owner->id)
+                ->pluck('id');
+            \DB::table('personal_access_tokens')
+                ->where('tokenable_type', User::class)
+                ->whereIn('tokenable_id', $orgUserIds)
+                ->delete();
+
+            return redirect()->back()->with('success', __(':name has been suspended and all active mobile sessions revoked.', ['name' => $owner->name]));
+        }
+
+        return redirect()->back()->with('success', __(':name has been reactivated.', ['name' => $owner->name]));
+    }
+
+    public function extendSubscription(Request $request, string $id)
+    {
+        if (Auth::user()->type !== 'super admin') {
+            return redirect()->back()->with('error', __('Permission Denied.'));
+        }
+
+        $days = max(1, min(3650, (int) $request->input('days', 30)));
+        $owner = User::where('type', 'owner')->findOrFail(decrypt($id));
+
+        $base = (! empty($owner->subscription_expire_date) && Carbon::parse($owner->subscription_expire_date)->isFuture())
+            ? Carbon::parse($owner->subscription_expire_date)
+            : Carbon::today();
+
+        $owner->subscription_expire_date = $base->copy()->addDays($days)->toDateString();
+        $owner->is_active = 1;
+        $owner->save();
+
+        return redirect()->back()->with('success', __('Extended :name by :days days (new expiry: :date).', [
+            'name' => $owner->name,
+            'days' => $days,
+            'date' => $owner->subscription_expire_date,
+        ]));
+    }
 }

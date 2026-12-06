@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
+  Linking,
   Modal,
   Platform,
   RefreshControl,
@@ -25,7 +26,7 @@ import { loadCachedPass, saveCachedPass } from '../utils/nativeFeatures';
 import { hapticError, hapticSuccess, hapticTap, openWhatsApp } from '../utils/whatsapp';
 
 export default function DashboardScreen() {
-  const { user, branding, theme, offlineMode } = useAuth();
+  const { user, branding, theme, offlineMode, subscriptionAccess } = useAuth();
   const { showToast } = useToast();
   const navigation = useNavigation<any>();
   const [data, setData] = useState<any>(null);
@@ -265,6 +266,25 @@ export default function DashboardScreen() {
             </TouchableOpacity>
           </View>
         </View>
+
+        {subscriptionAccess?.is_grace ? (
+          <View style={[styles.appleCard, { backgroundColor: 'rgba(239,90,90,0.14)', padding: 14, marginBottom: 16 }]}>
+            <Text style={{ color: theme.danger, fontSize: 13.5, fontWeight: '700', marginBottom: 3 }}>
+              Read-Only Grace Period ({subscriptionAccess.grace_days_left}d left)
+            </Text>
+            <Text style={{ color: theme.textSecondary, fontSize: 12.5, lineHeight: 18 }}>
+              Invoices, payments, check-ins, and edits are paused until your plan is renewed.
+            </Text>
+            {isOwnerOrStaff ? (
+              <TouchableOpacity
+                style={{ marginTop: 10, alignSelf: 'flex-start', backgroundColor: theme.primary, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8 }}
+                onPress={() => Linking.openURL('https://bengrid.grekam.in/subscriptions')}
+              >
+                <Text style={{ color: theme.primaryInk, fontSize: 12.5, fontWeight: '700' }}>Renew Now</Text>
+              </TouchableOpacity>
+            ) : null}
+          </View>
+        ) : null}
 
         {offlineMode || usingCache ? (
           <View style={[styles.appleCard, { backgroundColor: theme.surface, padding: 12, marginBottom: 16 }]}>

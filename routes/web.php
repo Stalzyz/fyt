@@ -112,6 +112,12 @@ Route::group(
     function () {
 
         Route::resource('subscriptions', SubscriptionController::class);
+        Route::get('/subscription/locked', function () {
+            $access = auth()->check() ? auth()->user()->subscriptionAccessState() : ['state' => 'locked', 'is_suspended' => false, 'message' => null];
+            return view('subscription.locked', compact('access'));
+        })->name('subscription.locked');
+        Route::post('/superadmin/users/{id}/suspend', [\App\Http\Controllers\UserController::class, 'toggleSuspend'])->name('superadmin.users.suspend');
+        Route::post('/superadmin/users/{id}/extend', [\App\Http\Controllers\UserController::class, 'extendSubscription'])->name('superadmin.users.extend');
         Route::get('coupons/history', [CouponController::class, 'history'])->name('coupons.history');
         Route::delete('coupons/history/{id}/destroy', [CouponController::class, 'historyDestroy'])->name('coupons.history.destroy');
         Route::get('coupons/apply', [CouponController::class, 'apply'])->name('coupons.apply');

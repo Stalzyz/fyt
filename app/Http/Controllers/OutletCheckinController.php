@@ -177,7 +177,9 @@ class OutletCheckinController extends Controller
         }
 
         $brand = $this->orgBranding((int) $outlet->organization_id);
-        $paused = ! ($outlet->is_active ?? true);
+        $orgOwner = User::find($outlet->organization_id);
+        $orgBlocked = $orgOwner && $orgOwner->subscriptionAccessState()['state'] !== 'active';
+        $paused = ! ($outlet->is_active ?? true) || $orgBlocked;
         $result = null;
         $checkedInMember = null;
 
