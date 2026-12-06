@@ -142,8 +142,8 @@ export default function ProfileScreen() {
           {biometricAvailable ? (
             <>
               <View style={styles.row}>
-                <View style={[styles.squircle, { backgroundColor: '#30D158' }]}>
-                  <Ionicons name="scan" size={17} color="#FFF" />
+                <View style={[styles.squircle, { backgroundColor: theme.surfaceElevated }]}>
+                  <Ionicons name="scan-outline" size={16} color={theme.primary} />
                 </View>
                 <Text style={[styles.rowLabel, { color: theme.text }]}>Face ID / Touch ID</Text>
                 <Switch
@@ -167,8 +167,8 @@ export default function ProfileScreen() {
               setPwOpen(true);
             }}
           >
-            <View style={[styles.squircle, { backgroundColor: '#0A84FF' }]}>
-              <Ionicons name="key" size={17} color="#FFF" />
+            <View style={[styles.squircle, { backgroundColor: theme.surfaceElevated }]}>
+              <Ionicons name="key-outline" size={16} color={theme.primary} />
             </View>
             <Text style={[styles.rowLabel, { color: theme.text }]}>Change Password</Text>
             <Ionicons name="chevron-forward" size={17} color={theme.textMuted} />
@@ -176,8 +176,8 @@ export default function ProfileScreen() {
           <View style={[styles.divider, { backgroundColor: theme.border }]} />
 
           <TouchableOpacity style={styles.row} onPress={handleEnablePush} disabled={pushChecking}>
-            <View style={[styles.squircle, { backgroundColor: '#FF453A' }]}>
-              <Ionicons name="notifications" size={17} color="#FFF" />
+            <View style={[styles.squircle, { backgroundColor: theme.surfaceElevated }]}>
+              <Ionicons name="notifications-outline" size={16} color={theme.primary} />
             </View>
             <Text style={[styles.rowLabel, { color: theme.text }]}>Push Notifications</Text>
             {pushChecking ? (

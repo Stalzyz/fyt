@@ -14,19 +14,19 @@ export interface BrandTheme {
   info: string;
 }
 
-// Apple iOS Dark Mode (Human Interface Guidelines) + Bengrid Amber Accent
+// Minimal Bengrid Web Identity (#141517 charcoal + #1E2024 surface + #F7AC2B amber)
 export const DEFAULT_THEME: BrandTheme = {
-  bg: '#000000',
-  surface: '#1C1C1E',
-  surfaceElevated: '#2C2C2E',
-  border: 'rgba(255, 255, 255, 0.10)',
+  bg: '#141517',
+  surface: '#1E2024',
+  surfaceElevated: '#272A30',
+  border: 'rgba(255, 255, 255, 0.08)',
   primary: '#F7AC2B',
-  primaryInk: '#000000',
-  text: '#FFFFFF',
-  textSecondary: 'rgba(235, 235, 245, 0.68)',
-  textMuted: 'rgba(235, 235, 245, 0.42)',
-  success: '#30D158',
-  warning: '#FF9F0A',
-  danger: '#FF453A',
-  info: '#0A84FF',
+  primaryInk: '#141517',
+  text: '#F8F9FA',
+  textSecondary: '#A1A7B3',
+  textMuted: '#6F7685',
+  success: '#22C985',
+  warning: '#F7AC2B',
+  danger: '#EF5A5A',
+  info: '#60A5FA',
 };

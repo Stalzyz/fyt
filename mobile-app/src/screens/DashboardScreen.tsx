@@ -209,13 +209,15 @@ export default function DashboardScreen() {
           />
         }
       >
-        {/* Apple Health / Fitness style Large Title Header */}
+        {/* Minimal Bengrid Header */}
         <View style={styles.header}>
           <View>
-            <Text style={[styles.dateText, { color: theme.textSecondary }]}>
-              {todayLabel.toUpperCase()}
+            <Text style={[styles.dateText, { color: theme.primary }]}>
+              {branding.name.toUpperCase()}
             </Text>
-            <Text style={[styles.largeTitle, { color: theme.text }]}>Summary</Text>
+            <Text style={[styles.largeTitle, { color: theme.text }]}>
+              {user?.name?.split(' ')[0] || 'Dashboard'}
+            </Text>
           </View>
           <View style={styles.headerRight}>
             {isOwnerOrStaff ? (
@@ -357,8 +359,8 @@ export default function DashboardScreen() {
                       item.onPress();
                     }}
                   >
-                    <View style={[styles.squircle, { backgroundColor: item.bg }]}>
-                      <Ionicons name={item.icon} size={17} color="#FFF" />
+                    <View style={[styles.squircle, { backgroundColor: theme.surfaceElevated }]}>
+                      <Ionicons name={item.icon} size={16} color={theme.primary} />
                     </View>
                     <Text style={[styles.rowLabel, { color: theme.text }]}>{item.label}</Text>
                     <Ionicons name="chevron-forward" size={17} color={theme.textMuted} />
@@ -486,8 +488,8 @@ export default function DashboardScreen() {
                       item.onPress();
                     }}
                   >
-                    <View style={[styles.squircle, { backgroundColor: item.bg }]}>
-                      <Ionicons name={item.icon} size={17} color="#FFF" />
+                    <View style={[styles.squircle, { backgroundColor: theme.surfaceElevated }]}>
+                      <Ionicons name={item.icon} size={16} color={theme.primary} />
                     </View>
                     <Text style={[styles.rowLabel, { color: theme.text }]}>{item.label}</Text>
                     {item.value ? (
@@ -587,8 +589,8 @@ export default function DashboardScreen() {
             ].map((item, idx, arr) => (
               <View key={item.label}>
                 <TouchableOpacity style={styles.listRow} onPress={() => { hapticTap(); item.action(); }}>
-                  <View style={[styles.squircle, { backgroundColor: item.bg }]}>
-                    <Ionicons name={item.icon} size={17} color="#FFF" />
+                  <View style={[styles.squircle, { backgroundColor: theme.surfaceElevated }]}>
+                    <Ionicons name={item.icon} size={16} color={theme.primary} />
                   </View>
                   <Text style={[styles.rowLabel, { color: theme.text }]}>{item.label}</Text>
                   <Ionicons name="chevron-forward" size={17} color={theme.textMuted} />

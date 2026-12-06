@@ -69,7 +69,7 @@ export default function ModulesHubScreen() {
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.bg }]}>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <Text style={[styles.largeTitle, { color: theme.text }]}>Browse</Text>
+        <Text style={[styles.largeTitle, { color: theme.text }]}>Modules</Text>
 
         {isOwner ? (
           <TouchableOpacity
@@ -108,11 +108,11 @@ export default function ModulesHubScreen() {
                         navigation.navigate(mod.route);
                       }}
                     >
-                      <View style={[styles.squircle, { backgroundColor: mod.squircleBg }]}>
-                        <Ionicons name={mod.icon} size={17} color="#FFFFFF" />
+                      <View style={[styles.squircle, { backgroundColor: theme.surfaceElevated }]}>
+                        <Ionicons name={mod.icon} size={16} color={theme.primary} />
                       </View>
                       <Text style={[styles.rowLabel, { color: theme.text }]}>{mod.title}</Text>
-                      <Ionicons name="chevron-forward" size={17} color={theme.textMuted} />
+                      <Ionicons name="chevron-forward" size={16} color={theme.textMuted} />
                     </TouchableOpacity>
                     {idx < items.length - 1 ? (
                       <View style={[styles.insetDivider, { backgroundColor: theme.border }]} />

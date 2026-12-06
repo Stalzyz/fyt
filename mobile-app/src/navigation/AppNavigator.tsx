@@ -85,7 +85,7 @@ function MainTabs() {
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarStyle: {
-          backgroundColor: '#121214',
+          backgroundColor: theme.surface,
           borderTopColor: theme.border,
           borderTopWidth: StyleSheet.hairlineWidth,
           height: 58,
@@ -93,7 +93,7 @@ function MainTabs() {
           paddingTop: 6,
         },
         tabBarActiveTintColor: theme.primary,
-        tabBarInactiveTintColor: 'rgba(235,235,245,0.45)',
+        tabBarInactiveTintColor: theme.textMuted,
         tabBarLabelStyle: { fontSize: 10.5, fontWeight: '500', marginTop: 1 },
         tabBarIcon: ({ color, focused }) => {
           let iconName: keyof typeof Ionicons.glyphMap = 'heart-outline';
