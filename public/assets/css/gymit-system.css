@@ -1574,6 +1574,289 @@ body.gymit-app .dropdown-item {
 body.gymit-app .dropdown-item:hover,
 body.gymit-app .dropdown-item:focus,
 body.gymit-app .dropdown-item.active {
-    background-color: rgba(247, 172, 43, 0.15) !important;
+    background-color: var(--gm-primary-soft, rgba(247, 172, 43, 0.15)) !important;
     color: var(--gm-primary, #F7AC2B) !important;
+}
+
+/* ==========================================================================
+   Unified Theme-Aware Notification System (Toasts, Alerts, SweetAlert2)
+   Automatically follows the active workspace theme (--gm-* CSS variables)
+   ========================================================================== */
+.notifier-container {
+    z-index: 1095 !important;
+    top: calc(14px + env(safe-area-inset-top, 0px)) !important;
+    right: 16px !important;
+    padding: 0 !important;
+    width: 360px !important;
+    max-width: calc(100vw - 24px) !important;
+    font-family: var(--gm-font-sans, 'Inter', -apple-system, BlinkMacSystemFont, sans-serif) !important;
+}
+
+@media (max-width: 575.98px) {
+    .notifier-container {
+        left: 12px !important;
+        right: 12px !important;
+        width: auto !important;
+        max-width: none !important;
+    }
+}
+
+.notifier-container .notifier,
+[data-pc-theme="dark"] .notifier-container .notifier {
+    position: relative !important;
+    display: grid !important;
+    grid-template-columns: 36px 1fr !important;
+    column-gap: 12px !important;
+    row-gap: 2px !important;
+    align-items: start !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    margin-bottom: 10px !important;
+    padding: 13px 38px 13px 14px !important;
+    background: var(--gm-surface-elevated, #282A30) !important;
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid var(--gm-border, #32353E) !important;
+    border-left: 1px solid var(--gm-border, #32353E) !important;
+    border-radius: var(--gm-radius-lg, 14px) !important;
+    box-shadow: var(--gm-shadow-lg, 0 20px 48px rgba(0, 0, 0, 0.52)) !important;
+    color: var(--gm-text-primary, #FFFFFF) !important;
+    transform: translateY(-10px) scale(0.98);
+    transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.24s ease !important;
+}
+
+.notifier-container .notifier.shown {
+    opacity: 1 !important;
+    transform: translateY(0) scale(1) !important;
+}
+
+/* Hide legacy raster PNG icons & render crisp theme-matched vector badge */
+.notifier-container .notifier-img {
+    grid-column: 1 !important;
+    grid-row: 1 / span 2 !important;
+    float: none !important;
+    margin: 0 !important;
+    width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    border-radius: 10px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: var(--gm-primary-soft, rgba(247, 172, 43, 0.14)) !important;
+    border: 1px solid var(--gm-primary-border, rgba(247, 172, 43, 0.34)) !important;
+    color: var(--gm-primary, #F7AC2B) !important;
+}
+
+.notifier-container .notifier-img img,
+.notifier-container .notifier-img .img {
+    display: none !important;
+}
+
+.notifier-container .notifier-img::before {
+    font-family: "tabler-icons" !important;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 19px;
+    line-height: 1;
+    content: "\eac5";
+}
+
+/* Success follows the active workspace theme primary color */
+.notifier-container .notifier.success {
+    border-color: var(--gm-primary-border, rgba(247, 172, 43, 0.34)) !important;
+}
+
+.notifier-container .notifier.success .notifier-img {
+    background: var(--gm-primary-soft, rgba(247, 172, 43, 0.14)) !important;
+    border-color: var(--gm-primary-border, rgba(247, 172, 43, 0.34)) !important;
+    color: var(--gm-primary, #F7AC2B) !important;
+}
+
+.notifier-container .notifier.success .notifier-img::before {
+    content: "\ea5e";
+}
+
+/* Error / Danger */
+.notifier-container .notifier.error,
+.notifier-container .notifier.danger {
+    border-color: var(--gm-error-border, rgba(240, 100, 100, 0.34)) !important;
+}
+
+.notifier-container .notifier.error .notifier-img,
+.notifier-container .notifier.danger .notifier-img {
+    background: var(--gm-error-soft, rgba(240, 100, 100, 0.14)) !important;
+    border-color: var(--gm-error-border, rgba(240, 100, 100, 0.34)) !important;
+    color: var(--gm-error, #F06464) !important;
+}
+
+.notifier-container .notifier.error .notifier-img::before,
+.notifier-container .notifier.danger .notifier-img::before {
+    content: "\ea05";
+}
+
+/* Warning */
+.notifier-container .notifier.warning {
+    border-color: var(--gm-warning-border, rgba(245, 185, 66, 0.34)) !important;
+}
+
+.notifier-container .notifier.warning .notifier-img {
+    background: var(--gm-warning-soft, rgba(245, 185, 66, 0.14)) !important;
+    border-color: var(--gm-warning-border, rgba(245, 185, 66, 0.34)) !important;
+    color: var(--gm-warning, #F5B942) !important;
+}
+
+.notifier-container .notifier.warning .notifier-img::before {
+    content: "\ea06";
+}
+
+/* Info follows active workspace accent/info color */
+.notifier-container .notifier.info {
+    border-color: var(--gm-info-border, rgba(85, 155, 255, 0.34)) !important;
+}
+
+.notifier-container .notifier.info .notifier-img {
+    background: var(--gm-info-soft, rgba(85, 155, 255, 0.14)) !important;
+    border-color: var(--gm-info-border, rgba(85, 155, 255, 0.34)) !important;
+    color: var(--gm-info, #559BFF) !important;
+}
+
+.notifier-container .notifier.info .notifier-img::before {
+    content: "\eac5";
+}
+
+.notifier-container .notifier-title {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    line-height: 1.3 !important;
+    letter-spacing: -0.01em !important;
+    color: var(--gm-text-primary, #FFFFFF) !important;
+}
+
+.notifier-container .notifier-body {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    margin: 0 !important;
+    font-size: 13px !important;
+    line-height: 1.45 !important;
+    color: var(--gm-text-secondary, #B6BECA) !important;
+}
+
+.notifier-container .notifier-close {
+    position: absolute !important;
+    top: 10px !important;
+    right: 10px !important;
+    width: 24px !important;
+    height: 24px !important;
+    border-radius: 50% !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 16px !important;
+    line-height: 1 !important;
+    color: var(--gm-text-muted, #8993A3) !important;
+    background: transparent !important;
+    opacity: 0.85 !important;
+    transition: background-color 0.15s ease, color 0.15s ease !important;
+}
+
+.notifier-container .notifier-close:hover,
+.notifier-container .notifier-close:focus {
+    background: var(--gm-surface-hover, rgba(255, 255, 255, 0.08)) !important;
+    color: var(--gm-text-primary, #FFFFFF) !important;
+    opacity: 1 !important;
+}
+
+/* SweetAlert2 Theme-Aware Dialogs */
+body.gymit-app .swal2-popup {
+    background: var(--gm-surface-elevated, #282A30) !important;
+    border: 1px solid var(--gm-border, #32353E) !important;
+    color: var(--gm-text-primary, #FFFFFF) !important;
+    border-radius: var(--gm-radius-lg, 14px) !important;
+    box-shadow: var(--gm-shadow-lg, 0 24px 56px rgba(0, 0, 0, 0.56)) !important;
+    font-family: var(--gm-font-sans, 'Inter', -apple-system, sans-serif) !important;
+}
+
+body.gymit-app .swal2-title {
+    color: var(--gm-text-primary, #FFFFFF) !important;
+    font-size: 18px !important;
+    font-weight: 600 !important;
+}
+
+body.gymit-app .swal2-html-container {
+    color: var(--gm-text-secondary, #B6BECA) !important;
+    font-size: 14px !important;
+}
+
+body.gymit-app .swal2-styled.swal2-confirm {
+    background: var(--gm-primary, #F7AC2B) !important;
+    color: var(--gm-primary-ink, #141517) !important;
+    border: none !important;
+    border-radius: var(--gm-radius-sm, 8px) !important;
+    font-weight: 600 !important;
+    box-shadow: none !important;
+}
+
+body.gymit-app .swal2-styled.swal2-cancel {
+    background: var(--gm-surface, #202226) !important;
+    color: var(--gm-text-secondary, #B6BECA) !important;
+    border: 1px solid var(--gm-border, #32353E) !important;
+    border-radius: var(--gm-radius-sm, 8px) !important;
+    font-weight: 500 !important;
+    box-shadow: none !important;
+}
+
+body.gymit-app .swal2-icon.swal2-warning {
+    border-color: var(--gm-primary-border, rgba(247, 172, 43, 0.4)) !important;
+    color: var(--gm-primary, #F7AC2B) !important;
+}
+
+body.gymit-app .swal2-icon.swal2-success {
+    border-color: var(--gm-primary-border, rgba(247, 172, 43, 0.4)) !important;
+    color: var(--gm-primary, #F7AC2B) !important;
+}
+
+body.gymit-app .swal2-icon.swal2-success [class^="swal2-success-line"] {
+    background-color: var(--gm-primary, #F7AC2B) !important;
+}
+
+body.gymit-app .swal2-icon.swal2-success .swal2-success-ring {
+    border-color: var(--gm-primary-border, rgba(247, 172, 43, 0.34)) !important;
+}
+
+/* Inline Bootstrap Alerts — Theme-Aware */
+body.gymit-app .alert {
+    background: var(--gm-surface-elevated, #282A30) !important;
+    border: 1px solid var(--gm-border, #32353E) !important;
+    border-radius: var(--gm-radius-md, 12px) !important;
+    color: var(--gm-text-primary, #FFFFFF) !important;
+}
+
+body.gymit-app .alert-success,
+body.gymit-app .alert-primary {
+    background: var(--gm-primary-soft, rgba(247, 172, 43, 0.12)) !important;
+    border-color: var(--gm-primary-border, rgba(247, 172, 43, 0.34)) !important;
+    color: var(--gm-text-primary, #FFFFFF) !important;
+}
+
+body.gymit-app .alert-danger {
+    background: var(--gm-error-soft, rgba(240, 100, 100, 0.14)) !important;
+    border-color: var(--gm-error-border, rgba(240, 100, 100, 0.32)) !important;
+    color: var(--gm-text-primary, #FFFFFF) !important;
+}
+
+body.gymit-app .alert-warning {
+    background: var(--gm-warning-soft, rgba(245, 185, 66, 0.14)) !important;
+    border-color: var(--gm-warning-border, rgba(245, 185, 66, 0.3)) !important;
+    color: var(--gm-text-primary, #FFFFFF) !important;
+}
+
+body.gymit-app .alert-info {
+    background: var(--gm-info-soft, rgba(85, 155, 255, 0.14)) !important;
+    border-color: var(--gm-info-border, rgba(85, 155, 255, 0.3)) !important;
+    color: var(--gm-text-primary, #FFFFFF) !important;
 }

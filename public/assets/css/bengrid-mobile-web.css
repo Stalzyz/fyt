@@ -7,7 +7,7 @@
 
 @media (max-width: 991.98px) {
     body.gymit-app {
-        background-color: #141517 !important;
+        background-color: var(--gm-bg, #141517) !important;
         -webkit-tap-highlight-color: transparent;
         overflow-x: hidden;
     }
@@ -15,10 +15,10 @@
     /* Clean compact app-like top bar */
     .pc-header {
         min-height: 56px !important;
-        background: rgba(20, 21, 23, 0.94) !important;
+        background: rgba(var(--gm-bg-rgb, 20, 21, 23), 0.92) !important;
         backdrop-filter: blur(12px);
         -webkit-backdrop-filter: blur(12px);
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+        border-bottom: 1px solid var(--gm-border, rgba(255, 255, 255, 0.08)) !important;
     }
 
     /* Fix top-right Account button icon visibility on mobile */
@@ -75,10 +75,10 @@
         color: #F8F9FA !important;
     }
 
-    /* Minimal Bengrid cards matching the native mobile app */
+    /* Minimal Bengrid cards matching the active theme */
     .gymit-app .card {
-        background-color: #1E2024 !important;
-        border: 1px solid rgba(255, 255, 255, 0.06) !important;
+        background-color: var(--gm-surface, #1E2024) !important;
+        border: 1px solid var(--gm-border, rgba(255, 255, 255, 0.06)) !important;
         border-radius: 14px !important;
         box-shadow: none !important;
         margin-bottom: 14px !important;
@@ -86,7 +86,7 @@
 
     .gymit-app .card-header {
         background: transparent !important;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+        border-bottom: 1px solid var(--gm-border, rgba(255, 255, 255, 0.06)) !important;
         padding: 13px 15px !important;
     }
 
@@ -99,8 +99,8 @@
     .gymit-app .form-select {
         min-height: 44px;
         border-radius: 10px !important;
-        background-color: #272A30 !important;
-        border-color: rgba(255, 255, 255, 0.08) !important;
+        background-color: var(--gm-surface-elevated, #272A30) !important;
+        border-color: var(--gm-border, rgba(255, 255, 255, 0.08)) !important;
         font-size: 15px !important;
     }
 
@@ -124,8 +124,8 @@
     }
 
     .gymit-app .modal-content {
-        background-color: #1E2024 !important;
-        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        background-color: var(--gm-surface, #1E2024) !important;
+        border: 1px solid var(--gm-border, rgba(255, 255, 255, 0.08)) !important;
         border-radius: 20px !important;
         overflow: hidden;
         box-shadow: 0 20px 44px rgba(0, 0, 0, 0.65) !important;
@@ -139,10 +139,10 @@
         right: 0;
         bottom: 0;
         z-index: 1045;
-        background: rgba(30, 32, 36, 0.96);
+        background: var(--gm-surface, #1E2024);
         backdrop-filter: blur(14px);
         -webkit-backdrop-filter: blur(14px);
-        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        border-top: 1px solid var(--gm-border, rgba(255, 255, 255, 0.08));
         padding: 6px 4px calc(8px + env(safe-area-inset-bottom, 0px));
         justify-content: space-around;
         align-items: center;
@@ -186,7 +186,7 @@
         height: 52px;
         border-radius: 26px;
         background: var(--gm-primary, #F7AC2B);
-        color: #141517 !important;
+        color: var(--gm-primary-ink, #141517) !important;
         border: none;
         align-items: center;
         justify-content: center;
@@ -213,8 +213,8 @@
     .bg-mobile-quick-card {
         width: 100%;
         max-width: 380px;
-        background: #1E2024;
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: var(--gm-surface, #1E2024);
+        border: 1px solid var(--gm-border, rgba(255, 255, 255, 0.08));
         border-radius: 20px;
         padding: 18px;
         box-shadow: 0 20px 44px rgba(0, 0, 0, 0.6);
@@ -231,16 +231,16 @@
         margin: 0;
         font-size: 17px;
         font-weight: 700;
-        color: #F8F9FA;
+        color: var(--gm-text-primary, #F8F9FA);
     }
 
     .bg-mobile-quick-close {
         width: 30px;
         height: 30px;
         border-radius: 15px;
-        background: #272A30;
+        background: var(--gm-surface-elevated, #272A30);
         border: none;
-        color: #A1A7B3;
+        color: var(--gm-text-secondary, #A1A7B3);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -253,20 +253,20 @@
         padding: 11px 10px;
         border-radius: 12px;
         text-decoration: none !important;
-        color: #F8F9FA !important;
+        color: var(--gm-text-primary, #F8F9FA) !important;
         font-size: 14.5px;
         font-weight: 500;
     }
 
     .bg-mobile-quick-item:active {
-        background: #272A30;
+        background: var(--gm-surface-elevated, #272A30);
     }
 
     .bg-mobile-quick-icon {
         width: 34px;
         height: 34px;
         border-radius: 9px;
-        background: #272A30;
+        background: var(--gm-surface-elevated, #272A30);
         color: var(--gm-primary, #F7AC2B);
         display: flex;
         align-items: center;

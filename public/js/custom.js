@@ -54,8 +54,6 @@ $(document).on("click", ".confirm_dialog", function (e) {
         text: text,
         icon: "warning",
         showCancelButton: true,
-        confirmButtonColor: "#3085d6",
-        cancelButtonColor: "#d33",
         confirmButtonText: "Yes",
     }).then((data) => {
         if (data.isConfirmed) {
@@ -77,8 +75,6 @@ $(document).on("click", ".common_confirm_dialog", function (e) {
             " can not be restore after delete. Do you want to confirm?",
         icon: "warning",
         showCancelButton: true,
-        confirmButtonColor: "#3085d6",
-        cancelButtonColor: "#d33",
         confirmButtonText: "Yes",
     }).then((data) => {
         if (data.isConfirmed) {
@@ -108,11 +104,22 @@ $(document).on("click", ".fc-day-grid-event", function (e) {
 
 function toastrs(title, message, status) {
     "use strict";
-    if (status == "success") {
-        notifier.show("Success!", message, "success", successImg, 4000);
-    } else {
-        notifier.show("Success!", message, "success", errorImg, 4000);
+    var type = (status || "info").toLowerCase();
+    if (type === "danger") {
+        type = "error";
     }
+    var heading =
+        title && String(title).trim().length > 0
+            ? title
+            : type === "success"
+            ? "Success!"
+            : type === "error"
+            ? "Error!"
+            : type === "warning"
+            ? "Warning"
+            : "Notice";
+    var img = type === "success" ? successImg : errorImg;
+    notifier.show(heading, message, type, img, 4000);
 }
 
 function convertArrayToJson(form) {
