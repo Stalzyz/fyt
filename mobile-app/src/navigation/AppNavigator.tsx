@@ -1,20 +1,18 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import {
   ActivityIndicator,
   Image,
-  Modal,
   SafeAreaView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
-import { NavigationContainer, DarkTheme, useNavigation } from '@react-navigation/native';
+import { NavigationContainer, DarkTheme } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
-import { hapticTap } from '../utils/whatsapp';
 import LoginScreen from '../screens/LoginScreen';
 import DashboardScreen from '../screens/DashboardScreen';
 import QrScannerScreen from '../screens/QrScannerScreen';
@@ -42,10 +40,6 @@ import { DietBuilderScreen, WorkoutBuilderScreen } from '../screens/modules/Trai
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
 
-function DummyQuickScreen() {
-  return null;
-}
-
 function BiometricLockScreen() {
   const { branding, theme, unlockWithBiometrics, signOut } = useAuth();
 
@@ -59,21 +53,21 @@ function BiometricLockScreen() {
         {branding.logo_url ? (
           <Image source={{ uri: branding.logo_url }} style={styles.lockLogo} resizeMode="contain" />
         ) : null}
-        <Ionicons name="finger-print-outline" size={56} color={theme.primary} style={{ marginVertical: 18 }} />
-        <Text style={[styles.lockTitle, { color: theme.text }]}>{branding.name} Locked</Text>
-        <Text style={{ color: theme.textMuted, textAlign: 'center', marginTop: 6, marginBottom: 24 }}>
-          Use Face ID or Touch ID to unlock your workspace.
+        <Ionicons name="lock-closed" size={44} color={theme.textSecondary} style={{ marginVertical: 18 }} />
+        <Text style={[styles.lockTitle, { color: theme.text }]}>{branding.name} is Locked</Text>
+        <Text style={{ color: theme.textSecondary, textAlign: 'center', marginTop: 6, marginBottom: 28, fontSize: 15 }}>
+          Authenticate with Face ID or Touch ID to continue.
         </Text>
         <TouchableOpacity
           style={[styles.unlockBtn, { backgroundColor: theme.primary }]}
           onPress={unlockWithBiometrics}
         >
-          <Text style={{ color: theme.primaryInk, fontWeight: '700', fontSize: 15 }}>
-            Unlock with Biometrics
+          <Text style={{ color: theme.primaryInk, fontWeight: '600', fontSize: 16 }}>
+            Unlock
           </Text>
         </TouchableOpacity>
-        <TouchableOpacity style={{ marginTop: 18 }} onPress={signOut}>
-          <Text style={{ color: theme.textMuted, fontSize: 13.5 }}>Sign in with password instead</Text>
+        <TouchableOpacity style={{ marginTop: 20 }} onPress={signOut}>
+          <Text style={{ color: theme.info, fontSize: 15 }}>Sign in with Password</Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>
@@ -82,154 +76,69 @@ function BiometricLockScreen() {
 
 function MainTabs() {
   const { user, theme } = useAuth();
-  const navigation = useNavigation<any>();
-  const [quickOpen, setQuickOpen] = useState(false);
-
   const role = user?.role || 'member';
   const isOwner = role === 'owner' || role === 'super_admin';
   const isCoach = role === 'coach';
 
-  const quickActions: Array<{
-    label: string;
-    sub: string;
-    icon: keyof typeof Ionicons.glyphMap;
-    route: string;
-  }> = [
-    { label: 'Manual Check-In', sub: 'Mark member attendance now', icon: 'checkmark-circle-outline', route: 'AttendanceFeed' },
-    { label: 'Log Expense', sub: 'Record daily gym spend', icon: 'wallet-outline', route: 'Expenses' },
-    { label: 'CRM Leads & Convert', sub: 'Follow up or convert walk-ins', icon: 'funnel-outline', route: 'CrmPipeline' },
-    { label: 'Build Workout Plan', sub: 'Assign exercises to a member', icon: 'barbell-outline', route: 'WorkoutBuilder' },
-    { label: 'Build Diet Plan', sub: 'Assign meal schedule', icon: 'nutrition-outline', route: 'DietBuilder' },
-    { label: 'Post Gym Notice', sub: 'Publish announcement + push', icon: 'megaphone-outline', route: 'NoticeBoard' },
-    { label: 'Scan Outlet QR', sub: 'Open camera check-in scanner', icon: 'qr-code-outline', route: 'QrScanner' },
-  ];
-
   return (
-    <>
-      <Tab.Navigator
-        screenOptions={({ route }) => ({
-          headerShown: false,
-          tabBarStyle: {
-            backgroundColor: theme.surface,
-            borderTopColor: theme.border,
-            height: 66,
-            paddingBottom: 9,
-            paddingTop: 6,
-          },
-          tabBarActiveTintColor: theme.primary,
-          tabBarInactiveTintColor: theme.textMuted,
-          tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
-          tabBarIcon: ({ color, size, focused }) => {
-            let iconName: keyof typeof Ionicons.glyphMap = 'home-outline';
-            if (route.name === 'Home') iconName = focused ? 'home' : 'home-outline';
-            else if (route.name === 'Records') iconName = focused ? 'people' : 'people-outline';
-            else if (route.name === 'Money') iconName = focused ? 'wallet' : 'wallet-outline';
-            else if (route.name === 'Modules') iconName = focused ? 'grid' : 'grid-outline';
-            else if (route.name === 'Profile') iconName = focused ? 'person-circle' : 'person-circle-outline';
-            else if (route.name === 'CheckIns') iconName = focused ? 'checkmark-done-circle' : 'checkmark-done-circle-outline';
-            return <Ionicons name={iconName} size={size} color={color} />;
-          },
-        })}
-      >
-        <Tab.Screen name="Home" component={DashboardScreen} />
+    <Tab.Navigator
+      screenOptions={({ route }) => ({
+        headerShown: false,
+        tabBarStyle: {
+          backgroundColor: '#121214',
+          borderTopColor: theme.border,
+          borderTopWidth: StyleSheet.hairlineWidth,
+          height: 58,
+          paddingBottom: 6,
+          paddingTop: 6,
+        },
+        tabBarActiveTintColor: theme.primary,
+        tabBarInactiveTintColor: 'rgba(235,235,245,0.45)',
+        tabBarLabelStyle: { fontSize: 10.5, fontWeight: '500', marginTop: 1 },
+        tabBarIcon: ({ color, focused }) => {
+          let iconName: keyof typeof Ionicons.glyphMap = 'heart-outline';
+          if (route.name === 'Home') iconName = focused ? 'sparkles' : 'sparkles-outline';
+          else if (route.name === 'Records') iconName = focused ? 'people' : 'people-outline';
+          else if (route.name === 'Money') iconName = focused ? 'creditcard' as any : 'wallet-outline';
+          else if (route.name === 'Modules') iconName = focused ? 'square-grid' as any : 'grid-outline';
+          else if (route.name === 'QR') iconName = focused ? 'qr-code' : 'qr-code-outline';
+          else if (route.name === 'CheckIns') iconName = focused ? 'checkmark-circle' : 'checkmark-circle-outline';
+          else if (route.name === 'Profile') iconName = focused ? 'person-circle' : 'person-circle-outline';
 
-        {isCoach ? (
-          <Tab.Screen name="CheckIns" component={AttendanceFeedScreen} options={{ title: 'Check-Ins' }} />
-        ) : (
-          <Tab.Screen
-            name="Records"
-            component={RecordsScreen}
-            options={{ title: isOwner ? 'Members' : 'My Gym' }}
-          />
-        )}
+          // Ensure strictly valid Ionicons names
+          if (route.name === 'Home') iconName = focused ? 'today' : 'today-outline';
+          if (route.name === 'Money') iconName = focused ? 'wallet' : 'wallet-outline';
+          if (route.name === 'Modules') iconName = focused ? 'grid' : 'grid-outline';
 
-        {isOwner ? (
-          <Tab.Screen
-            name="QuickAction"
-            component={DummyQuickScreen}
-            options={{
-              title: '',
-              tabBarButton: () => (
-                <TouchableOpacity
-                  style={styles.centerBtnWrap}
-                  onPress={() => {
-                    hapticTap();
-                    setQuickOpen(true);
-                  }}
-                >
-                  <View style={[styles.centerBtn, { backgroundColor: theme.primary }]}>
-                    <Ionicons name="add" size={28} color={theme.primaryInk} />
-                  </View>
-                </TouchableOpacity>
-              ),
-            }}
-          />
-        ) : (
-          <Tab.Screen
-            name="QR"
-            component={QrScannerScreen}
-            options={{
-              title: '',
-              tabBarButton: ({ onPress }) => (
-                <TouchableOpacity
-                  style={styles.centerBtnWrap}
-                  onPress={(e) => {
-                    hapticTap();
-                    onPress?.(e);
-                  }}
-                >
-                  <View style={[styles.centerBtn, { backgroundColor: theme.primary }]}>
-                    <Ionicons name="qr-code-outline" size={24} color={theme.primaryInk} />
-                  </View>
-                </TouchableOpacity>
-              ),
-            }}
-          />
-        )}
+          return <Ionicons name={iconName} size={22} color={color} />;
+        },
+      })}
+    >
+      <Tab.Screen name="Home" component={DashboardScreen} options={{ title: 'Summary' }} />
 
-        {isOwner ? (
-          <>
-            <Tab.Screen name="Money" component={MoneyHubScreen} />
-            <Tab.Screen name="Modules" component={ModulesHubScreen} options={{ title: 'More' }} />
-          </>
-        ) : (
-          <>
-            <Tab.Screen name="Modules" component={ModulesHubScreen} options={{ title: isCoach ? 'Tools' : 'Explore' }} />
-            <Tab.Screen name="Profile" component={ProfileScreen} />
-          </>
-        )}
-      </Tab.Navigator>
+      {isCoach ? (
+        <Tab.Screen name="CheckIns" component={AttendanceFeedScreen} options={{ title: 'Check-Ins' }} />
+      ) : (
+        <Tab.Screen
+          name="Records"
+          component={RecordsScreen}
+          options={{ title: isOwner ? 'Members' : 'Activity' }}
+        />
+      )}
 
-      {/* Owner Global Quick-Action Sheet */}
-      <Modal visible={quickOpen} transparent animationType="fade" onRequestClose={() => setQuickOpen(false)}>
-        <TouchableOpacity style={styles.sheetOverlay} activeOpacity={1} onPress={() => setQuickOpen(false)}>
-          <View style={[styles.sheetCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            <View style={styles.sheetHandle} />
-            <Text style={[styles.sheetTitle, { color: theme.text }]}>Quick Action</Text>
-            {quickActions.map((act) => (
-              <TouchableOpacity
-                key={act.label}
-                style={[styles.sheetRow, { borderColor: theme.border }]}
-                onPress={() => {
-                  hapticTap();
-                  setQuickOpen(false);
-                  navigation.navigate(act.route);
-                }}
-              >
-                <View style={[styles.sheetIcon, { backgroundColor: 'rgba(247,172,43,0.14)' }]}>
-                  <Ionicons name={act.icon} size={20} color={theme.primary} />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={{ color: theme.text, fontWeight: '700', fontSize: 14.5 }}>{act.label}</Text>
-                  <Text style={{ color: theme.textMuted, fontSize: 12 }}>{act.sub}</Text>
-                </View>
-                <Ionicons name="chevron-forward" size={18} color={theme.textMuted} />
-              </TouchableOpacity>
-            ))}
-          </View>
-        </TouchableOpacity>
-      </Modal>
-    </>
+      {isOwner ? (
+        <>
+          <Tab.Screen name="Money" component={MoneyHubScreen} options={{ title: 'Money' }} />
+          <Tab.Screen name="Modules" component={ModulesHubScreen} options={{ title: 'Browse' }} />
+        </>
+      ) : (
+        <>
+          <Tab.Screen name="QR" component={QrScannerScreen} options={{ title: 'Check-In' }} />
+          <Tab.Screen name="Modules" component={ModulesHubScreen} options={{ title: 'Browse' }} />
+          <Tab.Screen name="Profile" component={ProfileScreen} options={{ title: 'Profile' }} />
+        </>
+      )}
+    </Tab.Navigator>
   );
 }
 
@@ -239,7 +148,7 @@ export default function AppNavigator() {
   if (loading) {
     return (
       <View style={{ flex: 1, backgroundColor: theme.bg, justifyContent: 'center', alignItems: 'center' }}>
-        <ActivityIndicator size="large" color={theme.primary} />
+        <ActivityIndicator size="large" color={theme.textSecondary} />
       </View>
     );
   }
@@ -258,7 +167,7 @@ export default function AppNavigator() {
       ...DarkTheme.colors,
       primary: theme.primary,
       background: theme.bg,
-      card: theme.surface,
+      card: theme.bg,
       text: theme.text,
       border: theme.border,
     },
@@ -268,29 +177,31 @@ export default function AppNavigator() {
     <NavigationContainer theme={navTheme}>
       <Stack.Navigator
         screenOptions={{
-          headerStyle: { backgroundColor: theme.surface },
+          headerStyle: { backgroundColor: theme.bg },
+          headerShadowVisible: false,
           headerTintColor: theme.primary,
-          headerTitleStyle: { color: theme.text, fontWeight: '700' },
+          headerTitleStyle: { color: theme.text, fontWeight: '600', fontSize: 17 },
+          headerBackButtonDisplayMode: 'minimal',
           contentStyle: { backgroundColor: theme.bg },
         }}
       >
         <Stack.Screen name="MainTabs" component={MainTabs} options={{ headerShown: false }} />
-        <Stack.Screen name="ProfileScreen" component={ProfileScreen} options={{ title: 'Account & Security' }} />
-        <Stack.Screen name="QrScanner" component={QrScannerScreen} options={{ title: 'Outlet QR Check-In' }} />
-        <Stack.Screen name="MemberDetail" component={MemberDetailScreen} options={{ title: 'Member Profile' }} />
-        <Stack.Screen name="Plans" component={PlansScreen} options={{ title: 'Membership Plans' }} />
-        <Stack.Screen name="Coaches" component={CoachesScreen} options={{ title: 'Coaches & Trainers' }} />
-        <Stack.Screen name="Outlets" component={OutletsScreen} options={{ title: 'Outlets & QR' }} />
-        <Stack.Screen name="Expenses" component={ExpensesScreen} options={{ title: 'Expenses & Cash' }} />
-        <Stack.Screen name="AttendanceFeed" component={AttendanceFeedScreen} options={{ title: 'Today Check-Ins' }} />
-        <Stack.Screen name="Reports" component={ReportsScreen} options={{ title: 'Revenue Reports' }} />
-        <Stack.Screen name="CrmPipeline" component={CrmPipelineScreen} options={{ title: 'CRM Pipeline' }} />
-        <Stack.Screen name="HealthTracker" component={HealthTrackerScreen} options={{ title: 'Health & BMI' }} />
-        <Stack.Screen name="WorkoutBuilder" component={WorkoutBuilderScreen} options={{ title: 'Workout Builder' }} />
-        <Stack.Screen name="DietBuilder" component={DietBuilderScreen} options={{ title: 'Diet Builder' }} />
+        <Stack.Screen name="ProfileScreen" component={ProfileScreen} options={{ title: 'Account' }} />
+        <Stack.Screen name="QrScanner" component={QrScannerScreen} options={{ title: 'QR Check-In' }} />
+        <Stack.Screen name="MemberDetail" component={MemberDetailScreen} options={{ title: 'Member' }} />
+        <Stack.Screen name="Plans" component={PlansScreen} options={{ title: 'Plans' }} />
+        <Stack.Screen name="Coaches" component={CoachesScreen} options={{ title: 'Coaches' }} />
+        <Stack.Screen name="Outlets" component={OutletsScreen} options={{ title: 'Outlets' }} />
+        <Stack.Screen name="Expenses" component={ExpensesScreen} options={{ title: 'Expenses' }} />
+        <Stack.Screen name="AttendanceFeed" component={AttendanceFeedScreen} options={{ title: 'Check-Ins' }} />
+        <Stack.Screen name="Reports" component={ReportsScreen} options={{ title: 'Reports' }} />
+        <Stack.Screen name="CrmPipeline" component={CrmPipelineScreen} options={{ title: 'Leads' }} />
+        <Stack.Screen name="HealthTracker" component={HealthTrackerScreen} options={{ title: 'Body Measurements' }} />
+        <Stack.Screen name="WorkoutBuilder" component={WorkoutBuilderScreen} options={{ title: 'Workouts' }} />
+        <Stack.Screen name="DietBuilder" component={DietBuilderScreen} options={{ title: 'Nutrition' }} />
         <Stack.Screen name="ClassesEvents" component={ClassesEventsScreen} options={{ title: 'Classes & Events' }} />
-        <Stack.Screen name="NoticeBoard" component={NoticeBoardScreen} options={{ title: 'Notice Board' }} />
-        <Stack.Screen name="Products" component={ProductsScreen} options={{ title: 'Store & Products' }} />
+        <Stack.Screen name="NoticeBoard" component={NoticeBoardScreen} options={{ title: 'Notices' }} />
+        <Stack.Screen name="Products" component={ProductsScreen} options={{ title: 'Store' }} />
         <Stack.Screen name="Lockers" component={LockersScreen} options={{ title: 'Lockers' }} />
       </Stack.Navigator>
     </NavigationContainer>
@@ -298,62 +209,9 @@ export default function AppNavigator() {
 }
 
 const styles = StyleSheet.create({
-  lockSafe: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24 },
+  lockSafe: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 28 },
   lockCard: { width: '100%', alignItems: 'center' },
-  lockLogo: { width: 140, height: 48, marginBottom: 8 },
-  lockTitle: { fontSize: 22, fontWeight: '700' },
+  lockLogo: { width: 132, height: 42, marginBottom: 8 },
+  lockTitle: { fontSize: 22, fontWeight: '700', letterSpacing: -0.4 },
   unlockBtn: { width: '100%', paddingVertical: 14, borderRadius: 12, alignItems: 'center' },
-  centerBtnWrap: {
-    top: -14,
-    justifyContent: 'center',
-    alignItems: 'center',
-    width: 66,
-  },
-  centerBtn: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
-    justifyContent: 'center',
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOpacity: 0.35,
-    shadowRadius: 8,
-    elevation: 8,
-  },
-  sheetOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.68)',
-    justifyContent: 'flex-end',
-  },
-  sheetCard: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    borderWidth: 1,
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    paddingBottom: 34,
-  },
-  sheetHandle: {
-    width: 40,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    alignSelf: 'center',
-    marginBottom: 14,
-  },
-  sheetTitle: { fontSize: 18, fontWeight: '700', marginBottom: 10 },
-  sheetRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-  },
-  sheetIcon: {
-    width: 38,
-    height: 38,
-    borderRadius: 11,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
 });

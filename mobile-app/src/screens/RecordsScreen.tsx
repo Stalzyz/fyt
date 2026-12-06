@@ -192,29 +192,23 @@ export default function RecordsScreen() {
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.bg }]}>
       <View style={styles.header}>
-        <Text style={[styles.title, { color: theme.text }]}>
-          {isMember ? 'My Gym Records' : 'Operations & CRM'}
+        <Text style={[styles.largeTitle, { color: theme.text }]}>
+          {isMember ? 'Activity' : 'Members'}
         </Text>
 
         {isMember ? (
-          <View style={styles.tabs}>
+          <View style={[styles.segTrack, { backgroundColor: theme.surface }]}>
             {(
               [
-                ['attendance', 'Attendance'],
+                ['attendance', 'Visits'],
                 ['workouts', 'Workouts'],
                 ['diet', 'Diet'],
-                ['invoices', 'Invoices'],
+                ['invoices', 'Bills'],
               ] as [MemberTab, string][]
             ).map(([key, label]) => (
               <TouchableOpacity
                 key={key}
-                style={[
-                  styles.tabBtn,
-                  {
-                    backgroundColor: memberTab === key ? theme.primary : theme.surface,
-                    borderColor: memberTab === key ? theme.primary : theme.border,
-                  },
-                ]}
+                style={[styles.segThumb, memberTab === key && { backgroundColor: '#3A3A3C' }]}
                 onPress={() => {
                   hapticTap();
                   setMemberTab(key);
@@ -222,9 +216,9 @@ export default function RecordsScreen() {
               >
                 <Text
                   style={{
-                    color: memberTab === key ? theme.primaryInk : theme.textSecondary,
-                    fontWeight: '700',
-                    fontSize: 12,
+                    color: memberTab === key ? '#FFFFFF' : theme.textSecondary,
+                    fontWeight: memberTab === key ? '600' : '500',
+                    fontSize: 13,
                   }}
                 >
                   {label}
@@ -233,23 +227,17 @@ export default function RecordsScreen() {
             ))}
           </View>
         ) : (
-          <View style={styles.tabs}>
+          <View style={[styles.segTrack, { backgroundColor: theme.surface }]}>
             {(
               [
                 ['members', 'Members'],
-                ['enquiries', 'Enquiries'],
+                ['enquiries', 'Leads'],
                 ['invoices', 'Invoices'],
               ] as [OwnerTab, string][]
             ).map(([key, label]) => (
               <TouchableOpacity
                 key={key}
-                style={[
-                  styles.tabBtn,
-                  {
-                    backgroundColor: ownerTab === key ? theme.primary : theme.surface,
-                    borderColor: ownerTab === key ? theme.primary : theme.border,
-                  },
-                ]}
+                style={[styles.segThumb, ownerTab === key && { backgroundColor: '#3A3A3C' }]}
                 onPress={() => {
                   hapticTap();
                   setOwnerTab(key);
@@ -257,9 +245,9 @@ export default function RecordsScreen() {
               >
                 <Text
                   style={{
-                    color: ownerTab === key ? theme.primaryInk : theme.textSecondary,
-                    fontWeight: '700',
-                    fontSize: 12.5,
+                    color: ownerTab === key ? '#FFFFFF' : theme.textSecondary,
+                    fontWeight: ownerTab === key ? '600' : '500',
+                    fontSize: 13.5,
                   }}
                 >
                   {label}
@@ -270,13 +258,16 @@ export default function RecordsScreen() {
         )}
 
         {!isMember && ownerTab === 'members' ? (
-          <TextInput
-            style={[styles.search, { backgroundColor: theme.surface, borderColor: theme.border, color: theme.text }]}
-            placeholder="Search members by name, email or phone..."
-            placeholderTextColor={theme.textMuted}
-            value={search}
-            onChangeText={setSearch}
-          />
+          <View style={[styles.iosSearch, { backgroundColor: theme.surface }]}>
+            <Ionicons name="search" size={16} color={theme.textMuted} />
+            <TextInput
+              style={{ flex: 1, color: theme.text, fontSize: 16, paddingVertical: 8 }}
+              placeholder="Search"
+              placeholderTextColor={theme.textMuted}
+              value={search}
+              onChangeText={setSearch}
+            />
+          </View>
         ) : null}
       </View>
 
@@ -806,13 +797,13 @@ function EmptyState({ text, theme }: { text: string; theme: any }) {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  header: { padding: 18, paddingBottom: 8 },
-  title: { fontSize: 20, fontWeight: '700', marginBottom: 12 },
-  tabs: { flexDirection: 'row', gap: 8, marginBottom: 12 },
-  tabBtn: { flex: 1, paddingVertical: 9, borderRadius: 10, borderWidth: 1, alignItems: 'center' },
-  search: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10, fontSize: 14 },
-  scroll: { padding: 18, paddingTop: 8, paddingBottom: 40 },
-  row: { borderRadius: 12, borderWidth: 1, padding: 14, marginBottom: 10 },
+  header: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 8 },
+  largeTitle: { fontSize: 34, fontWeight: '700', letterSpacing: -0.6, marginBottom: 14, marginLeft: 2 },
+  segTrack: { flexDirection: 'row', borderRadius: 9, padding: 2, marginBottom: 10 },
+  segThumb: { flex: 1, paddingVertical: 7, borderRadius: 7, alignItems: 'center' },
+  iosSearch: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 10, paddingHorizontal: 10 },
+  scroll: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 40 },
+  row: { borderRadius: 12, padding: 14, marginBottom: 10 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   rowTitle: { fontSize: 15, fontWeight: '600', marginBottom: 2 },
   exerciseRow: {

@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
-  Image,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -19,13 +18,15 @@ import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { apiRequest } from '../api/client';
 import { DashboardSkeleton } from '../components/SkeletonCard';
-import { InitialsAvatar, StatusPill } from '../components/UiPrimitives';
+import { InitialsAvatar } from '../components/UiPrimitives';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import { loadCachedPass, saveCachedPass } from '../utils/nativeFeatures';
 import { hapticError, hapticSuccess, hapticTap, openWhatsApp } from '../utils/whatsapp';
 
 export default function DashboardScreen() {
   const { user, branding, theme, offlineMode } = useAuth();
+  const { showToast } = useToast();
   const navigation = useNavigation<any>();
   const [data, setData] = useState<any>(null);
   const [plans, setPlans] = useState<any[]>([]);
@@ -34,10 +35,10 @@ export default function DashboardScreen() {
   const [error, setError] = useState<string | null>(null);
   const [usingCache, setUsingCache] = useState(false);
 
-  // Global Quick-Create FAB sheet
-  const [fabOpen, setFabOpen] = useState(false);
+  // Top-right "+" Quick Action Sheet (Apple-style action sheet)
+  const [quickSheetOpen, setQuickSheetOpen] = useState(false);
 
-  // Push Broadcast modal state (Owner / Staff)
+  // Push Broadcast modal state
   const [broadcastOpen, setBroadcastOpen] = useState(false);
   const [bTitle, setBTitle] = useState('');
   const [bMessage, setBMessage] = useState('');
@@ -65,6 +66,12 @@ export default function DashboardScreen() {
   const role = user?.role || 'member';
   const isOwnerOrStaff = role === 'owner' || role === 'super_admin';
 
+  const todayLabel = new Date().toLocaleDateString('en-US', {
+    weekday: 'long',
+    month: 'short',
+    day: 'numeric',
+  });
+
   const load = useCallback(async () => {
     try {
       setError(null);
@@ -84,7 +91,7 @@ export default function DashboardScreen() {
         setUsingCache(true);
         setError(null);
       } else {
-        setError(err?.message || 'Unable to load dashboard.');
+        setError(err?.message || 'Unable to load summary.');
       }
     } finally {
       setLoading(false);
@@ -98,7 +105,7 @@ export default function DashboardScreen() {
 
   const handleAddMember = async () => {
     if (!mName.trim() || !mEmail.trim()) {
-      Alert.alert('Missing Details', 'Please enter member name and email.');
+      showToast('Enter member name and email.', 'error');
       return;
     }
     setSavingMember(true);
@@ -119,11 +126,11 @@ export default function DashboardScreen() {
       setMEmail('');
       setMPhone('');
       setMPlanId(null);
-      Alert.alert('Member Added', 'New member account created (default password: 123456).');
+      showToast('Member added (password: 123456).');
       load();
     } catch (err: any) {
       await hapticError();
-      Alert.alert('Could Not Add Member', err?.message || 'Please check the details and try again.');
+      showToast(err?.message || 'Could not add member.', 'error');
     } finally {
       setSavingMember(false);
     }
@@ -131,7 +138,7 @@ export default function DashboardScreen() {
 
   const handleAddEnquiry = async () => {
     if (!eName.trim() || !ePhone.trim()) {
-      Alert.alert('Missing Details', 'Please enter lead name and phone number.');
+      showToast('Enter lead name and phone.', 'error');
       return;
     }
     setSavingEnquiry(true);
@@ -152,11 +159,11 @@ export default function DashboardScreen() {
       setEPhone('');
       setEEmail('');
       setEMessage('');
-      Alert.alert('Enquiry Logged', 'Lead added to your CRM inbox.');
+      showToast('Enquiry logged.');
       load();
     } catch (err: any) {
       await hapticError();
-      Alert.alert('Could Not Save Enquiry', err?.message || 'Please try again.');
+      showToast(err?.message || 'Could not save enquiry.', 'error');
     } finally {
       setSavingEnquiry(false);
     }
@@ -164,27 +171,23 @@ export default function DashboardScreen() {
 
   const handleSendBroadcast = async () => {
     if (!bTitle.trim() || !bMessage.trim()) {
-      Alert.alert('Missing Content', 'Please enter an announcement title and message.');
+      showToast('Enter a title and message.', 'error');
       return;
     }
     setSendingBroadcast(true);
     try {
       const res = await apiRequest<{ message: string }>('/owner/broadcast', {
         method: 'POST',
-        body: {
-          title: bTitle.trim(),
-          message: bMessage.trim(),
-          audience: bAudience,
-        },
+        body: { title: bTitle.trim(), message: bMessage.trim(), audience: bAudience },
       });
       await hapticSuccess();
       setBroadcastOpen(false);
       setBTitle('');
       setBMessage('');
-      Alert.alert('Broadcast Sent', res.message);
+      Alert.alert('Announcement Sent', res.message);
     } catch (err: any) {
       await hapticError();
-      Alert.alert('Broadcast Failed', err?.message || 'Unable to send push announcement.');
+      showToast(err?.message || 'Unable to send push announcement.', 'error');
     } finally {
       setSendingBroadcast(false);
     }
@@ -194,6 +197,7 @@ export default function DashboardScreen() {
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.bg }]}>
       <ScrollView
         contentContainerStyle={styles.scroll}
+        showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -201,39 +205,45 @@ export default function DashboardScreen() {
               setRefreshing(true);
               load();
             }}
-            tintColor={theme.primary}
+            tintColor={theme.textSecondary}
           />
         }
       >
-        {/* Top Brand Bar */}
+        {/* Apple Health / Fitness style Large Title Header */}
         <View style={styles.header}>
-          <View style={{ flex: 1, paddingRight: 10 }}>
-            <Text style={[styles.kicker, { color: theme.primary }]}>
-              {branding.name.toUpperCase()} &middot; {role.toUpperCase()}
+          <View>
+            <Text style={[styles.dateText, { color: theme.textSecondary }]}>
+              {todayLabel.toUpperCase()}
             </Text>
-            <Text style={[styles.greeting, { color: theme.text }]} numberOfLines={1}>
-              Hi, {user?.name}
-            </Text>
+            <Text style={[styles.largeTitle, { color: theme.text }]}>Summary</Text>
           </View>
-          <TouchableOpacity
-            onPress={() => {
-              hapticTap();
-              navigation.navigate(isOwnerOrStaff ? 'ProfileScreen' : 'Profile');
-            }}
-          >
-            <InitialsAvatar name={user?.name} size={42} />
-          </TouchableOpacity>
+          <View style={styles.headerRight}>
+            {isOwnerOrStaff ? (
+              <TouchableOpacity
+                style={[styles.iconCircle, { backgroundColor: theme.surface }]}
+                onPress={() => {
+                  hapticTap();
+                  setQuickSheetOpen(true);
+                }}
+              >
+                <Ionicons name="add" size={22} color={theme.primary} />
+              </TouchableOpacity>
+            ) : null}
+            <TouchableOpacity
+              onPress={() => {
+                hapticTap();
+                navigation.navigate(isOwnerOrStaff ? 'ProfileScreen' : 'Profile');
+              }}
+            >
+              <InitialsAvatar name={user?.name} size={36} />
+            </TouchableOpacity>
+          </View>
         </View>
 
         {offlineMode || usingCache ? (
-          <View
-            style={[
-              styles.card,
-              { backgroundColor: 'rgba(247,172,43,0.12)', borderColor: theme.primary, paddingVertical: 10 },
-            ]}
-          >
-            <Text style={{ color: theme.primary, fontSize: 12.5, fontWeight: '600' }}>
-              Offline Mode — showing your saved membership pass. Pull down to refresh when back online.
+          <View style={[styles.appleCard, { backgroundColor: theme.surface, padding: 12, marginBottom: 16 }]}>
+            <Text style={{ color: theme.warning, fontSize: 13.5, fontWeight: '500' }}>
+              Offline — showing saved pass. Pull down to refresh.
             </Text>
           </View>
         ) : null}
@@ -241,446 +251,395 @@ export default function DashboardScreen() {
         {loading ? (
           <DashboardSkeleton theme={theme} />
         ) : error ? (
-          <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.danger }]}>
-            <Text style={{ color: theme.danger }}>{error}</Text>
+          <View style={[styles.appleCard, { backgroundColor: theme.surface, padding: 16 }]}>
+            <Text style={{ color: theme.danger, fontSize: 15 }}>{error}</Text>
           </View>
         ) : role === 'member' ? (
           <>
-            {/* Digital Membership Pass */}
-            <View style={[styles.heroCard, { backgroundColor: theme.surface, borderColor: theme.primary }]}>
+            {/* Apple Wallet style Membership Card */}
+            <View style={[styles.appleCard, { backgroundColor: theme.surface, padding: 18, marginBottom: 20 }]}>
               <View style={styles.rowBetween}>
-                <Text style={[styles.cardEyebrow, { color: theme.primary }]}>DIGITAL MEMBERSHIP PASS</Text>
+                <Text style={{ color: theme.textSecondary, fontSize: 13, fontWeight: '500' }}>
+                  {branding.name}
+                </Text>
                 {data?.membership?.member_code ? (
-                  <Text style={{ color: theme.textMuted, fontSize: 12, fontWeight: '700' }}>
+                  <Text style={{ color: theme.textMuted, fontSize: 13, fontVariant: ['tabular-nums'] }}>
                     {data.membership.member_code}
                   </Text>
                 ) : null}
               </View>
-              <Text style={[styles.planTitle, { color: theme.text }]}>
+              <Text style={[styles.walletTitle, { color: theme.text }]}>
                 {data?.membership?.plan_name || 'No Active Plan'}
               </Text>
-              <Text style={[styles.planMeta, { color: theme.textSecondary }]}>
+              <Text style={{ color: theme.textSecondary, fontSize: 14, marginTop: 2 }}>
                 {data?.membership?.days_left !== null && data?.membership?.days_left !== undefined
                   ? data.membership.days_left >= 0
-                    ? `${data.membership.days_left} days remaining • Expires ${data.membership.expiry_date}`
+                    ? `${data.membership.days_left} days remaining · Expires ${data.membership.expiry_date}`
                     : `Expired on ${data.membership.expiry_date}`
                   : 'Contact front desk to activate a plan'}
               </Text>
-              <View style={styles.pillRow}>
-                <View style={[styles.pill, { backgroundColor: 'rgba(247,172,43,0.14)', flexDirection: 'row', alignItems: 'center', gap: 5 }]}>
-                  <Ionicons name="person-outline" size={13} color={theme.primary} />
-                  <Text style={{ color: theme.primary, fontSize: 12, fontWeight: '600' }}>
+
+              <View style={[styles.fullDivider, { backgroundColor: theme.border, marginVertical: 14 }]} />
+
+              <View style={styles.rowBetween}>
+                <View>
+                  <Text style={{ color: theme.textMuted, fontSize: 11.5 }}>Coach</Text>
+                  <Text style={{ color: theme.text, fontSize: 14.5, fontWeight: '500', marginTop: 2 }}>
                     {data?.membership?.coach_name || 'Unassigned'}
                   </Text>
                 </View>
-                <View style={[styles.pill, { backgroundColor: 'rgba(247,172,43,0.18)', flexDirection: 'row', alignItems: 'center', gap: 4 }]}>
-                  <Ionicons name="flame" size={13} color={theme.primary} />
-                  <Text style={{ color: theme.primary, fontSize: 12, fontWeight: '700' }}>
-                    {data?.stats?.streak_days ?? 0}-Day Streak
+                <View style={{ alignItems: 'flex-end' }}>
+                  <Text style={{ color: theme.textMuted, fontSize: 11.5 }}>Streak</Text>
+                  <Text style={{ color: theme.primary, fontSize: 14.5, fontWeight: '600', marginTop: 2, fontVariant: ['tabular-nums'] }}>
+                    {data?.stats?.streak_days ?? 0} days
                   </Text>
                 </View>
-                {data?.stats?.checked_in_today ? (
-                  <StatusPill label={`In ${data.stats.checked_in_time}`} tone="success" />
-                ) : null}
               </View>
             </View>
 
-            {/* Member Quick Shortcuts */}
-            <View style={styles.shortcutRow}>
-              {[
-                { label: 'Workouts', icon: 'barbell-outline' as const, onPress: () => navigation.navigate('Records') },
-                { label: 'Log Weight', icon: 'fitness-outline' as const, onPress: () => navigation.navigate('HealthTracker') },
-                { label: 'Classes', icon: 'calendar-outline' as const, onPress: () => navigation.navigate('ClassesEvents') },
-                { label: 'Notices', icon: 'megaphone-outline' as const, onPress: () => navigation.navigate('NoticeBoard') },
-              ].map((sc) => (
-                <TouchableOpacity
-                  key={sc.label}
-                  style={[styles.shortcutTile, { backgroundColor: theme.surface, borderColor: theme.border }]}
-                  onPress={() => {
-                    hapticTap();
-                    sc.onPress();
-                  }}
-                >
-                  <Ionicons name={sc.icon} size={20} color={theme.primary} />
-                  <Text style={{ color: theme.textSecondary, fontSize: 11, fontWeight: '600', marginTop: 5 }}>
-                    {sc.label}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-
-            {/* 14-Day Attendance Activity Strip */}
+            {/* 14-Day Activity Card */}
             {Array.isArray(data?.attendance_strip) && data.attendance_strip.length > 0 ? (
-              <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-                <View style={[styles.rowBetween, { marginBottom: 12 }]}>
-                  <Text style={{ color: theme.text, fontSize: 14, fontWeight: '700' }}>
-                    Last 14 Days Activity
-                  </Text>
-                  <Text style={{ color: theme.primary, fontSize: 12, fontWeight: '600' }}>
-                    {data.attendance_strip.filter((d: any) => d.checked_in).length} / 14 days
-                  </Text>
-                </View>
-                <View style={styles.stripRow}>
-                  {data.attendance_strip.map((d: any) => (
-                    <View key={d.date} style={styles.stripCol}>
-                      <Text style={{ color: theme.textMuted, fontSize: 10, marginBottom: 5 }}>
-                        {d.day_label}
-                      </Text>
-                      <View
-                        style={[
-                          styles.stripDot,
-                          {
-                            backgroundColor: d.checked_in ? theme.primary : 'rgba(255,255,255,0.06)',
-                            borderColor: d.is_today ? theme.text : 'transparent',
-                            borderWidth: d.is_today ? 1.5 : 0,
-                          },
-                        ]}
-                      >
-                        <Text
-                          style={{
-                            fontSize: 9.5,
-                            fontWeight: '700',
-                            color: d.checked_in ? theme.primaryInk : theme.textMuted,
-                          }}
-                        >
-                          {d.day_num}
+              <>
+                <Text style={[styles.sectionTitle, { color: theme.text }]}>Activity</Text>
+                <View style={[styles.appleCard, { backgroundColor: theme.surface, padding: 16, marginBottom: 20 }]}>
+                  <View style={[styles.rowBetween, { marginBottom: 14 }]}>
+                    <Text style={{ color: theme.textSecondary, fontSize: 13.5 }}>Last 14 Days</Text>
+                    <Text style={{ color: theme.text, fontSize: 14, fontWeight: '600', fontVariant: ['tabular-nums'] }}>
+                      {data.attendance_strip.filter((d: any) => d.checked_in).length} / 14
+                    </Text>
+                  </View>
+                  <View style={styles.stripRow}>
+                    {data.attendance_strip.map((d: any) => (
+                      <View key={d.date} style={styles.stripCol}>
+                        <Text style={{ color: theme.textMuted, fontSize: 10, marginBottom: 6 }}>
+                          {d.day_label}
                         </Text>
+                        <View
+                          style={[
+                            styles.stripDot,
+                            {
+                              backgroundColor: d.checked_in ? theme.primary : '#2C2C2E',
+                            },
+                          ]}
+                        >
+                          <Text
+                            style={{
+                              fontSize: 9.5,
+                              fontWeight: '600',
+                              color: d.checked_in ? '#000000' : theme.textMuted,
+                            }}
+                          >
+                            {d.day_num}
+                          </Text>
+                        </View>
                       </View>
-                    </View>
-                  ))}
+                    ))}
+                  </View>
                 </View>
-              </View>
+              </>
             ) : null}
 
-            <View style={styles.kpiGrid}>
-              <KpiBox label="Total Check-Ins" value={String(data?.stats?.total_checkins ?? 0)} theme={theme} />
-              <KpiBox label="Current Streak" value={`${data?.stats?.streak_days ?? 0}d`} theme={theme} />
-              <KpiBox label="Enrolled Classes" value={String(data?.stats?.classes_count ?? 0)} theme={theme} />
-              <KpiBox label="Open Invoices" value={String(data?.stats?.open_invoices ?? 0)} theme={theme} />
+            {/* Clean Apple Health Inset Grouped Shortcuts */}
+            <Text style={[styles.sectionTitle, { color: theme.text }]}>Shortcuts</Text>
+            <View style={[styles.appleCard, { backgroundColor: theme.surface }]}>
+              {[
+                { label: 'Workouts & Nutrition', icon: 'barbell' as const, bg: '#FF9F0A', onPress: () => navigation.navigate('Records') },
+                { label: 'Body Measurements', icon: 'heart' as const, bg: '#FF375F', onPress: () => navigation.navigate('HealthTracker') },
+                { label: 'Classes & Events', icon: 'calendar' as const, bg: '#BF5AF2', onPress: () => navigation.navigate('ClassesEvents') },
+                { label: 'Notices', icon: 'megaphone' as const, bg: '#0A84FF', onPress: () => navigation.navigate('NoticeBoard') },
+              ].map((item, idx, arr) => (
+                <View key={item.label}>
+                  <TouchableOpacity
+                    activeOpacity={0.65}
+                    style={styles.listRow}
+                    onPress={() => {
+                      hapticTap();
+                      item.onPress();
+                    }}
+                  >
+                    <View style={[styles.squircle, { backgroundColor: item.bg }]}>
+                      <Ionicons name={item.icon} size={17} color="#FFF" />
+                    </View>
+                    <Text style={[styles.rowLabel, { color: theme.text }]}>{item.label}</Text>
+                    <Ionicons name="chevron-forward" size={17} color={theme.textMuted} />
+                  </TouchableOpacity>
+                  {idx < arr.length - 1 ? <View style={[styles.insetDivider, { backgroundColor: theme.border }]} /> : null}
+                </View>
+              ))}
             </View>
           </>
         ) : role === 'coach' ? (
           <>
-            <View style={styles.kpiGrid}>
-              <KpiBox label="Assigned Members" value={String(data?.stats?.assigned_members ?? 0)} theme={theme} />
-              <KpiBox label="My Classes" value={String(data?.stats?.assigned_classes ?? 0)} theme={theme} />
-              <KpiBox label="Today Check-Ins" value={String(data?.stats?.today_checkins ?? 0)} theme={theme} />
+            <View style={[styles.appleCard, { backgroundColor: theme.surface, padding: 16, marginBottom: 20 }]}>
+              <View style={styles.metricRow}>
+                <View style={styles.metricCol}>
+                  <Text style={[styles.metricValue, { color: theme.text }]}>{data?.stats?.assigned_members ?? 0}</Text>
+                  <Text style={[styles.metricLabel, { color: theme.textSecondary }]}>Members</Text>
+                </View>
+                <View style={[styles.vertDivider, { backgroundColor: theme.border }]} />
+                <View style={styles.metricCol}>
+                  <Text style={[styles.metricValue, { color: theme.text }]}>{data?.stats?.assigned_classes ?? 0}</Text>
+                  <Text style={[styles.metricLabel, { color: theme.textSecondary }]}>Classes</Text>
+                </View>
+                <View style={[styles.vertDivider, { backgroundColor: theme.border }]} />
+                <View style={styles.metricCol}>
+                  <Text style={[styles.metricValue, { color: theme.primary }]}>{data?.stats?.today_checkins ?? 0}</Text>
+                  <Text style={[styles.metricLabel, { color: theme.textSecondary }]}>Check-Ins</Text>
+                </View>
+              </View>
             </View>
 
             <Text style={[styles.sectionTitle, { color: theme.text }]}>Assigned Classes</Text>
-            {(data?.classes || []).length === 0 ? (
-              <Text style={{ color: theme.textMuted }}>No classes assigned yet.</Text>
-            ) : (
-              data.classes.map((c: any) => (
-                <View key={c.id} style={[styles.listRow, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-                  <Text style={[styles.rowTitle, { color: theme.text }]}>{c.title}</Text>
-                  <Text style={{ color: theme.textMuted, fontSize: 12 }}>{c.notes || 'Scheduled session'}</Text>
-                </View>
-              ))
-            )}
+            <View style={[styles.appleCard, { backgroundColor: theme.surface }]}>
+              {(data?.classes || []).length === 0 ? (
+                <Text style={{ color: theme.textSecondary, padding: 16 }}>No classes assigned yet.</Text>
+              ) : (
+                data.classes.map((c: any, idx: number) => (
+                  <View key={c.id}>
+                    <View style={styles.listRow}>
+                      <Text style={[styles.rowLabel, { color: theme.text }]}>{c.title}</Text>
+                      <Text style={{ color: theme.textSecondary, fontSize: 13 }}>{c.notes || 'Scheduled'}</Text>
+                    </View>
+                    {idx < data.classes.length - 1 ? <View style={[styles.plainDivider, { backgroundColor: theme.border }]} /> : null}
+                  </View>
+                ))
+              )}
+            </View>
           </>
         ) : (
           <>
-            {/* Today's Pulse Hero Card */}
-            <View style={[styles.heroCard, { backgroundColor: theme.surface, borderColor: theme.primary }]}>
-              <View style={styles.rowBetween}>
-                <Text style={[styles.cardEyebrow, { color: theme.primary }]}>TODAY’S PULSE</Text>
-                {data?.subscription ? (
-                  <StatusPill
-                    label={data.subscription.is_expired ? 'Expired' : data.subscription.plan_name}
-                    tone={data.subscription.is_expired ? 'danger' : 'warning'}
-                  />
-                ) : null}
-              </View>
-              <View style={styles.pulseRow}>
-                <View style={styles.pulseCol}>
-                  <Text style={{ color: theme.primary, fontSize: 22, fontWeight: '800' }}>
+            {/* Owner Today Metrics Card (Clean Apple Numbers, Zero Colored Borders) */}
+            <View style={[styles.appleCard, { backgroundColor: theme.surface, paddingVertical: 18, paddingHorizontal: 14, marginBottom: 22 }]}>
+              <View style={styles.metricRow}>
+                <View style={styles.metricCol}>
+                  <Text style={[styles.metricValue, { color: theme.primary }]}>
                     {branding.currency_symbol}{data?.stats?.today_income ?? 0}
                   </Text>
-                  <Text style={{ color: theme.textMuted, fontSize: 11.5, marginTop: 2 }}>Collected Today</Text>
+                  <Text style={[styles.metricLabel, { color: theme.textSecondary }]}>Collected</Text>
                 </View>
-                <View style={[styles.pulseDivider, { backgroundColor: theme.border }]} />
-                <TouchableOpacity style={styles.pulseCol} onPress={() => { hapticTap(); navigation.navigate('AttendanceFeed'); }}>
-                  <Text style={{ color: theme.text, fontSize: 22, fontWeight: '800' }}>
+                <View style={[styles.vertDivider, { backgroundColor: theme.border }]} />
+                <TouchableOpacity
+                  style={styles.metricCol}
+                  onPress={() => { hapticTap(); navigation.navigate('AttendanceFeed'); }}
+                >
+                  <Text style={[styles.metricValue, { color: theme.text }]}>
                     {data?.stats?.today_checkins ?? 0}
                   </Text>
-                  <Text style={{ color: theme.textMuted, fontSize: 11.5, marginTop: 2 }}>Check-Ins</Text>
+                  <Text style={[styles.metricLabel, { color: theme.textSecondary }]}>Check-Ins</Text>
                 </TouchableOpacity>
-                <View style={[styles.pulseDivider, { backgroundColor: theme.border }]} />
-                <TouchableOpacity style={styles.pulseCol} onPress={() => { hapticTap(); navigation.navigate('Records'); }}>
-                  <Text style={{ color: theme.text, fontSize: 22, fontWeight: '800' }}>
+                <View style={[styles.vertDivider, { backgroundColor: theme.border }]} />
+                <TouchableOpacity
+                  style={styles.metricCol}
+                  onPress={() => { hapticTap(); navigation.navigate('Records'); }}
+                >
+                  <Text style={[styles.metricValue, { color: theme.text }]}>
                     {data?.stats?.total_members ?? 0}
                   </Text>
-                  <Text style={{ color: theme.textMuted, fontSize: 11.5, marginTop: 2 }}>Members</Text>
+                  <Text style={[styles.metricLabel, { color: theme.textSecondary }]}>Members</Text>
                 </TouchableOpacity>
               </View>
             </View>
 
-            {/* Needs Attention Strip */}
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, marginBottom: 14 }}>
-              <TouchableOpacity
-                style={[styles.alertChip, { backgroundColor: 'rgba(239,68,68,0.12)', borderColor: 'rgba(239,68,68,0.3)' }]}
-                onPress={() => { hapticTap(); navigation.navigate('Records'); }}
-              >
-                <Ionicons name="alert-circle-outline" size={15} color={theme.danger} />
-                <Text style={{ color: theme.danger, fontSize: 12, fontWeight: '700' }}>
-                  {data?.stats?.unpaid_invoices_count ?? 0} Unpaid ({branding.currency_symbol}{data?.stats?.unpaid_invoices_total ?? 0})
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.alertChip, { backgroundColor: 'rgba(247,172,43,0.12)', borderColor: 'rgba(247,172,43,0.35)' }]}
-                onPress={() => { hapticTap(); navigation.navigate('CrmPipeline'); }}
-              >
-                <Ionicons name="funnel-outline" size={15} color={theme.primary} />
-                <Text style={{ color: theme.primary, fontSize: 12, fontWeight: '700' }}>
-                  {data?.stats?.open_enquiries ?? 0} Open Leads
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.alertChip, { backgroundColor: 'rgba(96,165,250,0.12)', borderColor: 'rgba(96,165,250,0.3)' }]}
-                onPress={() => { hapticTap(); navigation.navigate('Outlets'); }}
-              >
-                <Ionicons name="business-outline" size={15} color="#60A5FA" />
-                <Text style={{ color: '#60A5FA', fontSize: 12, fontWeight: '700' }}>
-                  {(data?.outlets || []).length} Outlet(s)
-                </Text>
-              </TouchableOpacity>
-            </ScrollView>
-
-            {/* Owner Quick Actions */}
-            <View style={styles.quickActionRow}>
-              <TouchableOpacity
-                style={[styles.quickBtn, { backgroundColor: theme.primary, flexDirection: 'row', justifyContent: 'center', gap: 6 }]}
-                onPress={() => {
-                  hapticTap();
-                  setMemberModalOpen(true);
-                }}
-              >
-                <Ionicons name="person-add-outline" size={16} color={theme.primaryInk} />
-                <Text style={[styles.quickBtnText, { color: theme.primaryInk }]}>Add Member</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.quickBtn, { backgroundColor: theme.surface, borderColor: theme.border, borderWidth: 1, flexDirection: 'row', justifyContent: 'center', gap: 6 }]}
-                onPress={() => {
-                  hapticTap();
-                  setEnquiryModalOpen(true);
-                }}
-              >
-                <Ionicons name="call-outline" size={16} color={theme.primary} />
-                <Text style={[styles.quickBtnText, { color: theme.text }]}>Log Lead</Text>
-              </TouchableOpacity>
+            {/* Highlights (Apple Health style inset grouped list) */}
+            <Text style={[styles.sectionTitle, { color: theme.text }]}>Highlights</Text>
+            <View style={[styles.appleCard, { backgroundColor: theme.surface, marginBottom: 24 }]}>
+              {[
+                {
+                  label: 'Unpaid Invoices',
+                  value: `${data?.stats?.unpaid_invoices_count ?? 0} (${branding.currency_symbol}${data?.stats?.unpaid_invoices_total ?? 0})`,
+                  valueColor: (data?.stats?.unpaid_invoices_count ?? 0) > 0 ? theme.danger : theme.textSecondary,
+                  icon: 'receipt' as const,
+                  bg: '#FF453A',
+                  onPress: () => navigation.navigate('Records'),
+                },
+                {
+                  label: 'Open Enquiries',
+                  value: String(data?.stats?.open_enquiries ?? 0),
+                  valueColor: theme.textSecondary,
+                  icon: 'funnel' as const,
+                  bg: '#0A84FF',
+                  onPress: () => navigation.navigate('CrmPipeline'),
+                },
+                {
+                  label: 'Outlets',
+                  value: String((data?.outlets || []).length),
+                  valueColor: theme.textSecondary,
+                  icon: 'business' as const,
+                  bg: '#5E5CE6',
+                  onPress: () => navigation.navigate('Outlets'),
+                },
+                {
+                  label: 'Send Push Announcement',
+                  value: '',
+                  valueColor: theme.textSecondary,
+                  icon: 'megaphone' as const,
+                  bg: '#FF9F0A',
+                  onPress: () => setBroadcastOpen(true),
+                },
+              ].map((item, idx, arr) => (
+                <View key={item.label}>
+                  <TouchableOpacity
+                    activeOpacity={0.65}
+                    style={styles.listRow}
+                    onPress={() => {
+                      hapticTap();
+                      item.onPress();
+                    }}
+                  >
+                    <View style={[styles.squircle, { backgroundColor: item.bg }]}>
+                      <Ionicons name={item.icon} size={17} color="#FFF" />
+                    </View>
+                    <Text style={[styles.rowLabel, { color: theme.text }]}>{item.label}</Text>
+                    {item.value ? (
+                      <Text style={{ color: item.valueColor, fontSize: 15, marginRight: 6, fontVariant: ['tabular-nums'] }}>
+                        {item.value}
+                      </Text>
+                    ) : null}
+                    <Ionicons name="chevron-forward" size={17} color={theme.textMuted} />
+                  </TouchableOpacity>
+                  {idx < arr.length - 1 ? <View style={[styles.insetDivider, { backgroundColor: theme.border }]} /> : null}
+                </View>
+              ))}
             </View>
 
-            <TouchableOpacity
-              style={[
-                styles.broadcastBar,
-                { backgroundColor: theme.surface, borderColor: theme.border },
-              ]}
-              onPress={() => {
-                hapticTap();
-                setBroadcastOpen(true);
-              }}
-            >
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                <View style={{ width: 32, height: 32, borderRadius: 9, backgroundColor: 'rgba(247,172,43,0.14)', justifyContent: 'center', alignItems: 'center' }}>
-                  <Ionicons name="megaphone-outline" size={17} color={theme.primary} />
-                </View>
-                <Text style={{ color: theme.text, fontWeight: '700', fontSize: 13.5 }}>
-                  Send Push Announcement
-                </Text>
-              </View>
-              <Ionicons name="chevron-forward" size={18} color={theme.textMuted} />
-            </TouchableOpacity>
-
-            {/* Expiring Soon Queue + 1-Tap WhatsApp Renewal Reminder */}
-            <Text style={[styles.sectionTitle, { color: theme.text }]}>
-              Expiring Soon (±7 Days)
-            </Text>
+            {/* Expiring Soon (Apple Inset Grouped List) */}
+            <Text style={[styles.sectionTitle, { color: theme.text }]}>Expiring Soon</Text>
             {(data?.expiring_soon || []).length === 0 ? (
-              <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-                <Text style={{ color: theme.textMuted, fontSize: 13 }}>
-                  No memberships expiring in the next 7 days. You’re all caught up!
+              <View style={[styles.appleCard, { backgroundColor: theme.surface, padding: 16 }]}>
+                <Text style={{ color: theme.textSecondary, fontSize: 15 }}>
+                  No memberships expiring in the next 7 days.
                 </Text>
               </View>
             ) : (
-              data.expiring_soon.map((m: any) => {
-                const isExpired = m.days_left < 0;
-                const badgeText = isExpired
-                  ? `Expired ${Math.abs(m.days_left)}d ago`
-                  : m.days_left === 0
-                  ? 'Expires Today'
-                  : `${m.days_left}d left`;
-                const handleSendBroadcast = async () => {
-    if (!bTitle.trim() || !bMessage.trim()) {
-      Alert.alert('Missing Content', 'Please enter an announcement title and message.');
-      return;
-    }
-    setSendingBroadcast(true);
-    try {
-      const res = await apiRequest<{ message: string }>('/owner/broadcast', {
-        method: 'POST',
-        body: {
-          title: bTitle.trim(),
-          message: bMessage.trim(),
-          audience: bAudience,
-        },
-      });
-      await hapticSuccess();
-      setBroadcastOpen(false);
-      setBTitle('');
-      setBMessage('');
-      Alert.alert('Broadcast Sent', res.message);
-    } catch (err: any) {
-      await hapticError();
-      Alert.alert('Broadcast Failed', err?.message || 'Unable to send push announcement.');
-    } finally {
-      setSendingBroadcast(false);
-    }
-  };
-
-  return (
-                  <View
-                    key={m.id}
-                    style={[styles.listRow, { backgroundColor: theme.surface, borderColor: theme.border }]}
-                  >
-                    <TouchableOpacity
-                      style={styles.rowBetween}
-                      onPress={() => {
-                        hapticTap();
-                        navigation.navigate('MemberDetail', { memberId: m.id });
-                      }}
-                    >
-                      <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1, paddingRight: 10 }}>
-                        <InitialsAvatar name={m.name} size={38} />
-                        <View style={{ marginLeft: 10, flex: 1 }}>
-                          <Text style={[styles.rowTitle, { color: theme.text }]}>{m.name}</Text>
-                          <Text style={{ color: theme.textSecondary, fontSize: 12 }}>
-                            {m.plan} &middot; {m.expiry_date}
-                          </Text>
-                        </View>
+              <View style={[styles.appleCard, { backgroundColor: theme.surface }]}>
+                {data.expiring_soon.map((m: any, idx: number) => {
+                  const isExpired = m.days_left < 0;
+                  const statusText = isExpired
+                    ? `${Math.abs(m.days_left)}d ago`
+                    : m.days_left === 0
+                    ? 'Today'
+                    : `${m.days_left}d left`;
+                  return (
+                    <View key={m.id}>
+                      <View style={styles.expRow}>
+                        <TouchableOpacity
+                          activeOpacity={0.65}
+                          style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}
+                          onPress={() => {
+                            hapticTap();
+                            navigation.navigate('MemberDetail', { memberId: m.id });
+                          }}
+                        >
+                          <InitialsAvatar name={m.name} size={38} />
+                          <View style={{ marginLeft: 12, flex: 1 }}>
+                            <Text style={{ color: theme.text, fontSize: 16, fontWeight: '500' }} numberOfLines={1}>
+                              {m.name}
+                            </Text>
+                            <Text style={{ color: theme.textSecondary, fontSize: 13 }} numberOfLines={1}>
+                              {m.plan} &middot;{' '}
+                              <Text style={{ color: isExpired ? theme.danger : theme.warning }}>{statusText}</Text>
+                            </Text>
+                          </View>
+                        </TouchableOpacity>
+                        {m.phone ? (
+                          <TouchableOpacity
+                            style={styles.waIconBtn}
+                            onPress={() =>
+                              openWhatsApp(
+                                m.phone,
+                                `Hi ${m.name}, this is a quick reminder from ${branding.name}. Your ${m.plan} membership ${
+                                  isExpired ? `expired on ${m.expiry_date}` : `is expiring on ${m.expiry_date}`
+                                }. Reply here to renew!`
+                              )
+                            }
+                          >
+                            <Ionicons name="logo-whatsapp" size={20} color={theme.success} />
+                          </TouchableOpacity>
+                        ) : null}
+                        <Ionicons name="chevron-forward" size={17} color={theme.textMuted} />
                       </View>
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                        <StatusPill label={badgeText} tone={isExpired ? 'danger' : 'warning'} />
-                        <Ionicons name="chevron-forward" size={16} color={theme.textMuted} />
-                      </View>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      style={[styles.waBtn, { backgroundColor: 'rgba(34,201,133,0.12)', borderColor: theme.success, flexDirection: 'row', justifyContent: 'center', gap: 6 }]}
-                      onPress={() =>
-                        openWhatsApp(
-                          m.phone,
-                          `Hi ${m.name}, this is a quick reminder from ${branding.name}. Your ${m.plan} membership ${
-                            isExpired ? `expired on ${m.expiry_date}` : `is expiring on ${m.expiry_date}`
-                          }. Reply here to renew smoothly!`
-                        )
-                      }
-                    >
-                      <Ionicons name="logo-whatsapp" size={15} color={theme.success} />
-                      <Text style={{ color: theme.success, fontSize: 12.5, fontWeight: '700' }}>
-                        Send Renewal Reminder
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
-                );
-              })
+                      {idx < data.expiring_soon.length - 1 ? (
+                        <View style={[styles.insetDivider, { backgroundColor: theme.border, marginLeft: 64 }]} />
+                      ) : null}
+                    </View>
+                  );
+                })}
+              </View>
             )}
           </>
         )}
       </ScrollView>
 
-      {/* Quick Add Member Modal */}
+      {/* Apple-style Top-Right "+" Quick Action Sheet */}
+      <Modal visible={quickSheetOpen} transparent animationType="fade" onRequestClose={() => setQuickSheetOpen(false)}>
+        <TouchableOpacity style={styles.modalOverlay} activeOpacity={1} onPress={() => setQuickSheetOpen(false)}>
+          <View style={[styles.sheet, { backgroundColor: theme.surface }]}>
+            <View style={styles.grabber} />
+            <Text style={[styles.sheetHeading, { color: theme.text }]}>New</Text>
+            {[
+              { label: 'Member', icon: 'person-add' as const, bg: '#0A84FF', action: () => { setQuickSheetOpen(false); setMemberModalOpen(true); } },
+              { label: 'Enquiry / Lead', icon: 'call' as const, bg: '#30D158', action: () => { setQuickSheetOpen(false); setEnquiryModalOpen(true); } },
+              { label: 'Manual Check-In', icon: 'checkmark' as const, bg: '#30D158', action: () => { setQuickSheetOpen(false); navigation.navigate('AttendanceFeed'); } },
+              { label: 'Expense', icon: 'wallet' as const, bg: '#FF453A', action: () => { setQuickSheetOpen(false); navigation.navigate('Expenses'); } },
+              { label: 'Workout Plan', icon: 'barbell' as const, bg: '#FF9F0A', action: () => { setQuickSheetOpen(false); navigation.navigate('WorkoutBuilder'); } },
+              { label: 'Diet Plan', icon: 'nutrition' as const, bg: '#30D158', action: () => { setQuickSheetOpen(false); navigation.navigate('DietBuilder'); } },
+              { label: 'Scan Outlet QR', icon: 'qr-code' as const, bg: '#636366', action: () => { setQuickSheetOpen(false); navigation.navigate('QrScanner'); } },
+            ].map((item, idx, arr) => (
+              <View key={item.label}>
+                <TouchableOpacity style={styles.listRow} onPress={() => { hapticTap(); item.action(); }}>
+                  <View style={[styles.squircle, { backgroundColor: item.bg }]}>
+                    <Ionicons name={item.icon} size={17} color="#FFF" />
+                  </View>
+                  <Text style={[styles.rowLabel, { color: theme.text }]}>{item.label}</Text>
+                  <Ionicons name="chevron-forward" size={17} color={theme.textMuted} />
+                </TouchableOpacity>
+                {idx < arr.length - 1 ? <View style={[styles.insetDivider, { backgroundColor: theme.border }]} /> : null}
+              </View>
+            ))}
+          </View>
+        </TouchableOpacity>
+      </Modal>
+
+      {/* Quick Add Member Sheet */}
       <Modal visible={memberModalOpen} transparent animationType="slide" onRequestClose={() => setMemberModalOpen(false)}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalOverlay}>
-          <View style={[styles.modalSheet, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            <View style={styles.rowBetween}>
-              <Text style={[styles.modalTitle, { color: theme.text }]}>Quick Add Member</Text>
+          <View style={[styles.sheet, { backgroundColor: theme.surface }]}>
+            <View style={styles.sheetBar}>
               <TouchableOpacity onPress={() => setMemberModalOpen(false)}>
-                <Text style={{ color: theme.textMuted, fontSize: 15, fontWeight: '600' }}>Close</Text>
+                <Text style={{ color: theme.info, fontSize: 16 }}>Cancel</Text>
+              </TouchableOpacity>
+              <Text style={{ color: theme.text, fontSize: 17, fontWeight: '600' }}>New Member</Text>
+              <TouchableOpacity onPress={handleAddMember} disabled={savingMember}>
+                <Text style={{ color: theme.primary, fontSize: 16, fontWeight: '600' }}>
+                  {savingMember ? 'Saving' : 'Add'}
+                </Text>
               </TouchableOpacity>
             </View>
             <ScrollView style={{ maxHeight: 420 }} showsVerticalScrollIndicator={false}>
-              <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Full Name *</Text>
-              <TextInput
-                style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]}
-                placeholder="e.g. Arjun Kumar"
-                placeholderTextColor={theme.textMuted}
-                value={mName}
-                onChangeText={setMName}
-              />
-
-              <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Email *</Text>
-              <TextInput
-                style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]}
-                placeholder="arjun@example.com"
-                placeholderTextColor={theme.textMuted}
-                keyboardType="email-address"
-                autoCapitalize="none"
-                value={mEmail}
-                onChangeText={setMEmail}
-              />
-
-              <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>WhatsApp / Phone</Text>
-              <TextInput
-                style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]}
-                placeholder="+91 98765 43210"
-                placeholderTextColor={theme.textMuted}
-                keyboardType="phone-pad"
-                value={mPhone}
-                onChangeText={setMPhone}
-              />
-
+              <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Full Name</Text>
+              <TextInput style={[styles.input, { backgroundColor: theme.surfaceElevated, color: theme.text }]} placeholder="Arjun Kumar" placeholderTextColor={theme.textMuted} value={mName} onChangeText={setMName} />
+              <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Email</Text>
+              <TextInput style={[styles.input, { backgroundColor: theme.surfaceElevated, color: theme.text }]} placeholder="arjun@example.com" placeholderTextColor={theme.textMuted} keyboardType="email-address" autoCapitalize="none" value={mEmail} onChangeText={setMEmail} />
+              <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Phone</Text>
+              <TextInput style={[styles.input, { backgroundColor: theme.surfaceElevated, color: theme.text }]} placeholder="+91 98765 43210" placeholderTextColor={theme.textMuted} keyboardType="phone-pad" value={mPhone} onChangeText={setMPhone} />
               <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Gender</Text>
-              <View style={styles.chipRow}>
+              <View style={styles.segTrack}>
                 {['Male', 'Female', 'Other'].map((g) => (
-                  <TouchableOpacity
-                    key={g}
-                    style={[
-                      styles.chip,
-                      {
-                        backgroundColor: mGender === g ? theme.primary : theme.bg,
-                        borderColor: mGender === g ? theme.primary : theme.border,
-                      },
-                    ]}
-                    onPress={() => setMGender(g)}
-                  >
-                    <Text style={{ color: mGender === g ? theme.primaryInk : theme.textSecondary, fontWeight: '600', fontSize: 12.5 }}>
-                      {g}
-                    </Text>
+                  <TouchableOpacity key={g} style={[styles.segThumb, mGender === g && { backgroundColor: '#3A3A3C' }]} onPress={() => setMGender(g)}>
+                    <Text style={{ color: mGender === g ? '#FFF' : theme.textSecondary, fontWeight: '500', fontSize: 13.5 }}>{g}</Text>
                   </TouchableOpacity>
                 ))}
               </View>
-
               {plans.length > 0 ? (
                 <>
-                  <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Membership Plan (Optional)</Text>
+                  <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Plan (Optional)</Text>
                   <View style={styles.chipRow}>
-                    <TouchableOpacity
-                      style={[
-                        styles.chip,
-                        {
-                          backgroundColor: mPlanId === null ? theme.primary : theme.bg,
-                          borderColor: mPlanId === null ? theme.primary : theme.border,
-                        },
-                      ]}
-                      onPress={() => setMPlanId(null)}
-                    >
-                      <Text style={{ color: mPlanId === null ? theme.primaryInk : theme.textSecondary, fontWeight: '600', fontSize: 12 }}>
-                        Skip Plan
-                      </Text>
+                    <TouchableOpacity style={[styles.chip, { backgroundColor: mPlanId === null ? '#3A3A3C' : theme.surfaceElevated }]} onPress={() => setMPlanId(null)}>
+                      <Text style={{ color: mPlanId === null ? '#FFF' : theme.textSecondary, fontSize: 13 }}>None</Text>
                     </TouchableOpacity>
                     {plans.map((p: any) => (
-                      <TouchableOpacity
-                        key={p.id}
-                        style={[
-                          styles.chip,
-                          {
-                            backgroundColor: mPlanId === p.id ? theme.primary : theme.bg,
-                            borderColor: mPlanId === p.id ? theme.primary : theme.border,
-                          },
-                        ]}
-                        onPress={() => setMPlanId(p.id)}
-                      >
-                        <Text style={{ color: mPlanId === p.id ? theme.primaryInk : theme.textSecondary, fontWeight: '600', fontSize: 12 }}>
+                      <TouchableOpacity key={p.id} style={[styles.chip, { backgroundColor: mPlanId === p.id ? theme.primary : theme.surfaceElevated }]} onPress={() => setMPlanId(p.id)}>
+                        <Text style={{ color: mPlanId === p.id ? '#000' : theme.textSecondary, fontSize: 13, fontWeight: mPlanId === p.id ? '600' : '400' }}>
                           {p.title} ({branding.currency_symbol}{p.amount})
                         </Text>
                       </TouchableOpacity>
@@ -689,175 +648,82 @@ export default function DashboardScreen() {
                 </>
               ) : null}
             </ScrollView>
-
-            <TouchableOpacity
-              style={[styles.submitBtn, { backgroundColor: theme.primary, opacity: savingMember ? 0.6 : 1 }]}
-              onPress={handleAddMember}
-              disabled={savingMember}
-            >
-              {savingMember ? (
-                <ActivityIndicator color={theme.primaryInk} />
-              ) : (
-                <Text style={[styles.submitText, { color: theme.primaryInk }]}>Save Member</Text>
-              )}
-            </TouchableOpacity>
           </View>
         </KeyboardAvoidingView>
       </Modal>
 
-      {/* Quick Log Enquiry Modal */}
+      {/* Quick Log Enquiry Sheet */}
       <Modal visible={enquiryModalOpen} transparent animationType="slide" onRequestClose={() => setEnquiryModalOpen(false)}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalOverlay}>
-          <View style={[styles.modalSheet, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            <View style={styles.rowBetween}>
-              <Text style={[styles.modalTitle, { color: theme.text }]}>Log Walk-In / Lead</Text>
+          <View style={[styles.sheet, { backgroundColor: theme.surface }]}>
+            <View style={styles.sheetBar}>
               <TouchableOpacity onPress={() => setEnquiryModalOpen(false)}>
-                <Text style={{ color: theme.textMuted, fontSize: 15, fontWeight: '600' }}>Close</Text>
+                <Text style={{ color: theme.info, fontSize: 16 }}>Cancel</Text>
+              </TouchableOpacity>
+              <Text style={{ color: theme.text, fontSize: 17, fontWeight: '600' }}>New Lead</Text>
+              <TouchableOpacity onPress={handleAddEnquiry} disabled={savingEnquiry}>
+                <Text style={{ color: theme.primary, fontSize: 16, fontWeight: '600' }}>
+                  {savingEnquiry ? 'Saving' : 'Save'}
+                </Text>
               </TouchableOpacity>
             </View>
             <ScrollView style={{ maxHeight: 400 }} showsVerticalScrollIndicator={false}>
-              <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Lead Name *</Text>
-              <TextInput
-                style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]}
-                placeholder="e.g. Priya Sharma"
-                placeholderTextColor={theme.textMuted}
-                value={eName}
-                onChangeText={setEName}
-              />
-
-              <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Phone Number *</Text>
-              <TextInput
-                style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]}
-                placeholder="+91 98765 43210"
-                placeholderTextColor={theme.textMuted}
-                keyboardType="phone-pad"
-                value={ePhone}
-                onChangeText={setEPhone}
-              />
-
+              <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Name</Text>
+              <TextInput style={[styles.input, { backgroundColor: theme.surfaceElevated, color: theme.text }]} placeholder="Priya Sharma" placeholderTextColor={theme.textMuted} value={eName} onChangeText={setEName} />
+              <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Phone</Text>
+              <TextInput style={[styles.input, { backgroundColor: theme.surfaceElevated, color: theme.text }]} placeholder="+91 98765 43210" placeholderTextColor={theme.textMuted} keyboardType="phone-pad" value={ePhone} onChangeText={setEPhone} />
               <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Email (Optional)</Text>
-              <TextInput
-                style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]}
-                placeholder="priya@example.com"
-                placeholderTextColor={theme.textMuted}
-                keyboardType="email-address"
-                autoCapitalize="none"
-                value={eEmail}
-                onChangeText={setEEmail}
-              />
-
-              <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Interest / Subject</Text>
-              <TextInput
-                style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]}
-                placeholder="Personal Training / Monthly Plan"
-                placeholderTextColor={theme.textMuted}
-                value={eSubject}
-                onChangeText={setESubject}
-              />
-
+              <TextInput style={[styles.input, { backgroundColor: theme.surfaceElevated, color: theme.text }]} placeholder="priya@example.com" placeholderTextColor={theme.textMuted} keyboardType="email-address" autoCapitalize="none" value={eEmail} onChangeText={setEEmail} />
+              <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Interest</Text>
+              <TextInput style={[styles.input, { backgroundColor: theme.surfaceElevated, color: theme.text }]} value={eSubject} onChangeText={setESubject} />
               <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Notes</Text>
-              <TextInput
-                style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text, height: 74, textAlignVertical: 'top' }]}
-                placeholder="Preferred batch, follow-up date..."
-                placeholderTextColor={theme.textMuted}
-                multiline
-                value={eMessage}
-                onChangeText={setEMessage}
-              />
+              <TextInput style={[styles.input, { backgroundColor: theme.surfaceElevated, color: theme.text, height: 74, textAlignVertical: 'top' }]} multiline value={eMessage} onChangeText={setEMessage} />
             </ScrollView>
-
-            <TouchableOpacity
-              style={[styles.submitBtn, { backgroundColor: theme.primary, opacity: savingEnquiry ? 0.6 : 1 }]}
-              onPress={handleAddEnquiry}
-              disabled={savingEnquiry}
-            >
-              {savingEnquiry ? (
-                <ActivityIndicator color={theme.primaryInk} />
-              ) : (
-                <Text style={[styles.submitText, { color: theme.primaryInk }]}>Save Enquiry</Text>
-              )}
-            </TouchableOpacity>
           </View>
         </KeyboardAvoidingView>
       </Modal>
 
-      {/* Owner Push Broadcast Modal */}
+      {/* Push Announcement Sheet */}
       <Modal visible={broadcastOpen} transparent animationType="slide" onRequestClose={() => setBroadcastOpen(false)}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalOverlay}>
-          <View style={[styles.modalSheet, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            <View style={styles.rowBetween}>
-              <Text style={[styles.modalTitle, { color: theme.text }]}>Push Announcement</Text>
+          <View style={[styles.sheet, { backgroundColor: theme.surface }]}>
+            <View style={styles.sheetBar}>
               <TouchableOpacity onPress={() => setBroadcastOpen(false)}>
-                <Text style={{ color: theme.textMuted, fontSize: 15, fontWeight: '600' }}>Close</Text>
+                <Text style={{ color: theme.info, fontSize: 16 }}>Cancel</Text>
+              </TouchableOpacity>
+              <Text style={{ color: theme.text, fontSize: 17, fontWeight: '600' }}>Announcement</Text>
+              <TouchableOpacity onPress={handleSendBroadcast} disabled={sendingBroadcast}>
+                {sendingBroadcast ? (
+                  <ActivityIndicator size="small" color={theme.primary} />
+                ) : (
+                  <Text style={{ color: theme.primary, fontSize: 16, fontWeight: '600' }}>Send</Text>
+                )}
               </TouchableOpacity>
             </View>
-
-            <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Target Audience</Text>
-            <View style={styles.chipRow}>
+            <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Audience</Text>
+            <View style={styles.segTrack}>
               {(
                 [
-                  ['all', 'All Members'],
-                  ['active', 'Active Only'],
-                  ['expiring', 'Expiring (±7d)'],
-                ] as ['all' | 'active' | 'expiring', string][]
+                  ['all', 'All'],
+                  ['active', 'Active'],
+                  ['expiring', 'Expiring'],
+                ] as const
               ).map(([key, label]) => (
                 <TouchableOpacity
                   key={key}
-                  style={[
-                    styles.chip,
-                    {
-                      backgroundColor: bAudience === key ? theme.primary : theme.bg,
-                      borderColor: bAudience === key ? theme.primary : theme.border,
-                    },
-                  ]}
+                  style={[styles.segThumb, bAudience === key && { backgroundColor: '#3A3A3C' }]}
                   onPress={() => setBAudience(key)}
                 >
-                  <Text
-                    style={{
-                      color: bAudience === key ? theme.primaryInk : theme.textSecondary,
-                      fontWeight: '600',
-                      fontSize: 12.5,
-                    }}
-                  >
+                  <Text style={{ color: bAudience === key ? '#FFF' : theme.textSecondary, fontWeight: '500', fontSize: 13.5 }}>
                     {label}
                   </Text>
                 </TouchableOpacity>
               ))}
             </View>
-
-            <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Title *</Text>
-            <TextInput
-              style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]}
-              placeholder="e.g. Sunday Holiday Notice / Special Offer"
-              placeholderTextColor={theme.textMuted}
-              value={bTitle}
-              onChangeText={setBTitle}
-            />
-
-            <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Message *</Text>
-            <TextInput
-              style={[
-                styles.input,
-                { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text, height: 84, textAlignVertical: 'top' },
-              ]}
-              placeholder="Write your announcement for members..."
-              placeholderTextColor={theme.textMuted}
-              multiline
-              value={bMessage}
-              onChangeText={setBMessage}
-            />
-
-            <TouchableOpacity
-              style={[styles.submitBtn, { backgroundColor: theme.primary, opacity: sendingBroadcast ? 0.6 : 1 }]}
-              onPress={handleSendBroadcast}
-              disabled={sendingBroadcast}
-            >
-              {sendingBroadcast ? (
-                <ActivityIndicator color={theme.primaryInk} />
-              ) : (
-                <Text style={[styles.submitText, { color: theme.primaryInk }]}>Send Push Notification</Text>
-              )}
-            </TouchableOpacity>
+            <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Title</Text>
+            <TextInput style={[styles.input, { backgroundColor: theme.surfaceElevated, color: theme.text }]} placeholder="Holiday Notice" placeholderTextColor={theme.textMuted} value={bTitle} onChangeText={setBTitle} />
+            <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Message</Text>
+            <TextInput style={[styles.input, { backgroundColor: theme.surfaceElevated, color: theme.text, height: 86, textAlignVertical: 'top' }]} multiline placeholder="Write your announcement..." placeholderTextColor={theme.textMuted} value={bMessage} onChangeText={setBMessage} />
           </View>
         </KeyboardAvoidingView>
       </Modal>
@@ -865,103 +731,48 @@ export default function DashboardScreen() {
   );
 }
 
-function KpiBox({ label, value, theme }: { label: string; value: string; theme: any }) {
-  return (
-    <View style={[styles.kpiCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-      <Text style={[styles.kpiVal, { color: theme.primary }]}>{value}</Text>
-      <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>{label}</Text>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  scroll: { padding: 18, paddingBottom: 40 },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 },
-  kicker: { fontSize: 11, fontWeight: '700', letterSpacing: 1.2, marginBottom: 3 },
-  greeting: { fontSize: 22, fontWeight: '700' },
-  logo: { width: 92, height: 34 },
-  card: { borderRadius: 14, borderWidth: 1, padding: 15, marginBottom: 16 },
-  heroCard: { borderRadius: 16, borderWidth: 1.2, padding: 18, marginBottom: 16 },
+  scroll: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 40 },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-end',
+    marginBottom: 20,
+  },
+  dateText: { fontSize: 12.5, fontWeight: '600', letterSpacing: 0.4, marginBottom: 2 },
+  largeTitle: { fontSize: 34, fontWeight: '700', letterSpacing: -0.6 },
+  headerRight: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 4 },
+  iconCircle: { width: 36, height: 36, borderRadius: 18, justifyContent: 'center', alignItems: 'center' },
+  appleCard: { borderRadius: 12, overflow: 'hidden' },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  cardEyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 1.2, marginBottom: 6 },
-  planTitle: { fontSize: 20, fontWeight: '700', marginBottom: 4 },
-  planMeta: { fontSize: 13.5 },
-  pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 },
-  pill: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 },
+  walletTitle: { fontSize: 24, fontWeight: '700', letterSpacing: -0.4, marginTop: 6 },
+  fullDivider: { height: StyleSheet.hairlineWidth },
+  sectionTitle: { fontSize: 20, fontWeight: '700', letterSpacing: -0.3, marginBottom: 10, marginLeft: 2 },
+  metricRow: { flexDirection: 'row', alignItems: 'center' },
+  metricCol: { flex: 1, alignItems: 'center' },
+  metricValue: { fontSize: 22, fontWeight: '700', fontVariant: ['tabular-nums'], letterSpacing: -0.4 },
+  metricLabel: { fontSize: 12.5, marginTop: 3 },
+  vertDivider: { width: StyleSheet.hairlineWidth, height: 34 },
+  listRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 11, paddingHorizontal: 14 },
+  expRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 11, paddingHorizontal: 14 },
+  squircle: { width: 29, height: 29, borderRadius: 7, justifyContent: 'center', alignItems: 'center', marginRight: 13 },
+  rowLabel: { flex: 1, fontSize: 16.5, fontWeight: '400' },
+  insetDivider: { height: StyleSheet.hairlineWidth, marginLeft: 56 },
+  plainDivider: { height: StyleSheet.hairlineWidth, marginLeft: 14 },
+  waIconBtn: { paddingHorizontal: 10, paddingVertical: 6 },
   stripRow: { flexDirection: 'row', justifyContent: 'space-between' },
   stripCol: { alignItems: 'center', width: 20 },
-  stripDot: { width: 20, height: 20, borderRadius: 6, justifyContent: 'center', alignItems: 'center' },
-  pulseRow: { flexDirection: 'row', alignItems: 'center', marginTop: 10 },
-  pulseCol: { flex: 1, alignItems: 'center' },
-  pulseDivider: { width: 1, height: 32 },
-  alertChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 999,
-    borderWidth: 1,
-  },
-  shortcutRow: { flexDirection: 'row', gap: 8, marginBottom: 16 },
-  shortcutTile: {
-    flex: 1,
-    borderRadius: 14,
-    borderWidth: 1,
-    paddingVertical: 12,
-    alignItems: 'center',
-  },
-  quickActionRow: { flexDirection: 'row', gap: 10, marginBottom: 10 },
-  quickBtn: { flex: 1, paddingVertical: 12, borderRadius: 12, alignItems: 'center' },
-  quickBtnText: { fontSize: 14, fontWeight: '700' },
-  broadcastBar: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-    borderRadius: 12,
-    borderWidth: 1,
-    marginBottom: 16,
-  },
-  kpiGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  kpiCard: { width: '47.5%', borderRadius: 14, borderWidth: 1, padding: 15 },
-  kpiVal: { fontSize: 20, fontWeight: '700', marginBottom: 4 },
-  kpiLbl: { fontSize: 12 },
-  sectionTitle: { fontSize: 16, fontWeight: '700', marginTop: 22, marginBottom: 10 },
-  listRow: { borderRadius: 12, borderWidth: 1, padding: 14, marginBottom: 10 },
-  rowTitle: { fontSize: 15, fontWeight: '600', marginBottom: 2 },
-  badge: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 },
-  waBtn: { marginTop: 10, paddingVertical: 9, paddingHorizontal: 12, borderRadius: 9, borderWidth: 1, alignItems: 'center' },
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.68)', justifyContent: 'flex-end' },
-  modalSheet: { borderTopLeftRadius: 22, borderTopRightRadius: 22, borderWidth: 1, padding: 20, paddingBottom: 32 },
-  modalTitle: { fontSize: 18, fontWeight: '700', marginBottom: 14 },
-  inputLabel: { fontSize: 12.5, fontWeight: '600', marginTop: 10, marginBottom: 5 },
-  input: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 13, paddingVertical: 10, fontSize: 14.5 },
-  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
-  chip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1 },
-  submitBtn: { borderRadius: 12, paddingVertical: 14, alignItems: 'center', marginTop: 18 },
-  submitText: { fontSize: 15, fontWeight: '700' },
-  fab: {
-    position: 'absolute',
-    right: 20,
-    bottom: 20,
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    justifyContent: 'center',
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOpacity: 0.35,
-    shadowRadius: 8,
-    elevation: 8,
-  },
-  fabRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 13,
-    borderBottomWidth: 1,
-  },
+  stripDot: { width: 20, height: 20, borderRadius: 10, justifyContent: 'center', alignItems: 'center' },
+  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
+  sheet: { borderTopLeftRadius: 18, borderTopRightRadius: 18, padding: 18, paddingBottom: 34 },
+  grabber: { width: 38, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.22)', alignSelf: 'center', marginBottom: 12 },
+  sheetHeading: { fontSize: 20, fontWeight: '700', marginBottom: 10, marginLeft: 4 },
+  sheetBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
+  inputLabel: { fontSize: 13, marginTop: 12, marginBottom: 6 },
+  input: { borderRadius: 10, paddingHorizontal: 14, paddingVertical: 11, fontSize: 16 },
+  segTrack: { flexDirection: 'row', backgroundColor: '#2C2C2E', borderRadius: 9, padding: 2 },
+  segThumb: { flex: 1, paddingVertical: 7, borderRadius: 7, alignItems: 'center' },
+  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10 },
 });

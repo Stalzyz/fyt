@@ -85,8 +85,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const theme: BrandTheme = {
     ...DEFAULT_THEME,
-    bg: branding.bg || DEFAULT_THEME.bg,
-    surface: branding.surface || DEFAULT_THEME.surface,
+    bg: branding.bg && branding.bg !== '#141517' ? branding.bg : DEFAULT_THEME.bg,
+    surface: branding.surface && branding.surface !== '#202226' ? branding.surface : DEFAULT_THEME.surface,
     primary: branding.primary || DEFAULT_THEME.primary,
   };
 

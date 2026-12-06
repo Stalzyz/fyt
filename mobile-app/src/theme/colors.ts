@@ -14,18 +14,19 @@ export interface BrandTheme {
   info: string;
 }
 
+// Apple iOS Dark Mode (Human Interface Guidelines) + Bengrid Amber Accent
 export const DEFAULT_THEME: BrandTheme = {
-  bg: '#141517',
-  surface: '#202226',
-  surfaceElevated: '#282A30',
-  border: '#32353E',
+  bg: '#000000',
+  surface: '#1C1C1E',
+  surfaceElevated: '#2C2C2E',
+  border: 'rgba(255, 255, 255, 0.10)',
   primary: '#F7AC2B',
-  primaryInk: '#141517',
+  primaryInk: '#000000',
   text: '#FFFFFF',
-  textSecondary: '#D1D5DB',
-  textMuted: '#9CA3AF',
-  success: '#22C985',
-  warning: '#F5B942',
-  danger: '#F06464',
-  info: '#559BFF',
+  textSecondary: 'rgba(235, 235, 245, 0.68)',
+  textMuted: 'rgba(235, 235, 245, 0.42)',
+  success: '#30D158',
+  warning: '#FF9F0A',
+  danger: '#FF453A',
+  info: '#0A84FF',
 };

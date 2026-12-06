@@ -11,12 +11,13 @@ export default function MoneyHubScreen() {
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.bg }]}>
-      <View style={[styles.header, { borderBottomColor: theme.border }]}>
-        <Text style={[styles.title, { color: theme.text }]}>Money &amp; Billing</Text>
-        <View style={[styles.segWrap, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+      <View style={styles.header}>
+        <Text style={[styles.largeTitle, { color: theme.text }]}>Money</Text>
+        {/* Native Apple iOS Segmented Control */}
+        <View style={[styles.segTrack, { backgroundColor: theme.surface }]}>
           {(
             [
-              ['expenses', 'Cash & Expenses'],
+              ['expenses', 'Expenses'],
               ['reports', 'Reports'],
               ['plans', 'Plans'],
             ] as const
@@ -25,7 +26,8 @@ export default function MoneyHubScreen() {
             return (
               <TouchableOpacity
                 key={key}
-                style={[styles.segBtn, active && { backgroundColor: theme.primary }]}
+                activeOpacity={0.8}
+                style={[styles.segThumb, active && { backgroundColor: '#3A3A3C' }]}
                 onPress={() => {
                   hapticTap();
                   setSegment(key);
@@ -33,9 +35,9 @@ export default function MoneyHubScreen() {
               >
                 <Text
                   style={{
-                    color: active ? theme.primaryInk : theme.textSecondary,
-                    fontWeight: '700',
-                    fontSize: 12.5,
+                    color: active ? '#FFFFFF' : theme.textSecondary,
+                    fontWeight: active ? '600' : '500',
+                    fontSize: 13.5,
                   }}
                 >
                   {label}
@@ -61,8 +63,8 @@ export default function MoneyHubScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  header: { paddingHorizontal: 18, paddingTop: 14, paddingBottom: 12, borderBottomWidth: 1 },
-  title: { fontSize: 21, fontWeight: '700', marginBottom: 12 },
-  segWrap: { flexDirection: 'row', borderRadius: 12, borderWidth: 1, padding: 3 },
-  segBtn: { flex: 1, paddingVertical: 9, borderRadius: 9, alignItems: 'center' },
+  header: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 10 },
+  largeTitle: { fontSize: 34, fontWeight: '700', letterSpacing: -0.6, marginBottom: 14, marginLeft: 2 },
+  segTrack: { flexDirection: 'row', borderRadius: 9, padding: 2 },
+  segThumb: { flex: 1, paddingVertical: 7, borderRadius: 7, alignItems: 'center' },
 });

@@ -15,8 +15,11 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { apiRequest } from '../api/client';
+import { InitialsAvatar } from '../components/UiPrimitives';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import { registerPushTokenIfAvailable } from '../utils/nativeFeatures';
 import { hapticError, hapticSuccess, hapticTap } from '../utils/whatsapp';
 
@@ -31,25 +34,22 @@ export default function ProfileScreen() {
     updateUserLocal,
     signOut,
   } = useAuth();
+  const { showToast } = useToast();
 
-  // Edit profile modal
   const [editOpen, setEditOpen] = useState(false);
   const [name, setName] = useState(user?.name || '');
   const [phone, setPhone] = useState(user?.phone || '');
   const [savingProfile, setSavingProfile] = useState(false);
 
-  // Change password modal
   const [pwOpen, setPwOpen] = useState(false);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [savingPw, setSavingPw] = useState(false);
-
-  // Push status
   const [pushChecking, setPushChecking] = useState(false);
 
   const handleSaveProfile = async () => {
     if (!name.trim()) {
-      Alert.alert('Name Required', 'Please enter your name.');
+      showToast('Name is required.', 'error');
       return;
     }
     setSavingProfile(true);
@@ -61,10 +61,10 @@ export default function ProfileScreen() {
       await hapticSuccess();
       if (res.user) updateUserLocal(res.user);
       setEditOpen(false);
-      Alert.alert('Updated', 'Your profile details have been saved.');
+      showToast('Profile updated.');
     } catch (err: any) {
       await hapticError();
-      Alert.alert('Update Failed', err?.message || 'Unable to update profile.');
+      showToast(err?.message || 'Unable to update profile.', 'error');
     } finally {
       setSavingProfile(false);
     }
@@ -72,7 +72,7 @@ export default function ProfileScreen() {
 
   const handleChangePassword = async () => {
     if (!currentPassword || newPassword.length < 6) {
-      Alert.alert('Invalid Password', 'Enter your current password and a new password (min 6 characters).');
+      showToast('Enter current password and new password (min 6 chars).', 'error');
       return;
     }
     setSavingPw(true);
@@ -85,10 +85,10 @@ export default function ProfileScreen() {
       setPwOpen(false);
       setCurrentPassword('');
       setNewPassword('');
-      Alert.alert('Password Changed', 'Your password has been updated.');
+      showToast('Password updated.');
     } catch (err: any) {
       await hapticError();
-      Alert.alert('Failed', err?.message || 'Could not update password.');
+      showToast(err?.message || 'Could not update password.', 'error');
     } finally {
       setSavingPw(false);
     }
@@ -100,12 +100,9 @@ export default function ProfileScreen() {
       const token = await registerPushTokenIfAvailable();
       if (token) {
         await hapticSuccess();
-        Alert.alert('Push Alerts Enabled', 'This device is now registered for gym announcements and reminders.');
+        showToast('Push notifications synced.');
       } else {
-        Alert.alert(
-          'Push Alerts Note',
-          'Push notifications work on physical devices with notification permission enabled (and in standalone EAS builds).'
-        );
+        Alert.alert('Notifications', 'Push notifications require permission on a physical device.');
       }
     } finally {
       setPushChecking(false);
@@ -114,191 +111,161 @@ export default function ProfileScreen() {
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.bg }]}>
-      <ScrollView contentContainerStyle={styles.container}>
-        <Text style={[styles.title, { color: theme.text }]}>Account &amp; Security</Text>
+      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <Text style={[styles.largeTitle, { color: theme.text }]}>Account</Text>
 
-        <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          <View style={styles.rowBetween}>
-            <View style={{ flex: 1 }}>
-              <Text style={[styles.name, { color: theme.text }]}>{user?.name}</Text>
-              <Text style={{ color: theme.textSecondary, marginTop: 2 }}>{user?.email}</Text>
-              {user?.phone ? <Text style={{ color: theme.textMuted, marginTop: 2 }}>{user.phone}</Text> : null}
-            </View>
-            <TouchableOpacity
-              style={[styles.editPill, { borderColor: theme.primary }]}
-              onPress={() => {
-                hapticTap();
-                setName(user?.name || '');
-                setPhone(user?.phone || '');
-                setEditOpen(true);
-              }}
-            >
-              <Text style={{ color: theme.primary, fontSize: 12, fontWeight: '700' }}>Edit</Text>
-            </TouchableOpacity>
-          </View>
-
-          <View style={styles.metaRow}>
-            <Text style={{ color: theme.textMuted }}>Role</Text>
-            <Text style={{ color: theme.primary, fontWeight: '700', textTransform: 'uppercase' }}>
-              {user?.role}
+        {/* Apple ID style Profile Card */}
+        <TouchableOpacity
+          activeOpacity={0.7}
+          style={[styles.card, styles.profileRow, { backgroundColor: theme.surface }]}
+          onPress={() => {
+            hapticTap();
+            setName(user?.name || '');
+            setPhone(user?.phone || '');
+            setEditOpen(true);
+          }}
+        >
+          <InitialsAvatar name={user?.name} size={56} />
+          <View style={{ flex: 1, marginLeft: 14 }}>
+            <Text style={{ color: theme.text, fontSize: 19, fontWeight: '600' }}>{user?.name}</Text>
+            <Text style={{ color: theme.textSecondary, fontSize: 13.5, marginTop: 2 }}>{user?.email}</Text>
+            <Text style={{ color: theme.textMuted, fontSize: 12.5, marginTop: 1 }}>
+              {branding.name} &middot; {String(user?.role || '').toUpperCase()}
             </Text>
           </View>
-          <View style={styles.metaRow}>
-            <Text style={{ color: theme.textMuted }}>Gym Workspace</Text>
-            <Text style={{ color: theme.text, fontWeight: '600' }}>{branding.name}</Text>
-          </View>
-        </View>
+          <Ionicons name="chevron-forward" size={18} color={theme.textMuted} />
+        </TouchableOpacity>
 
-        {/* Security & Device Settings */}
-        <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          <Text style={[styles.sectionEyebrow, { color: theme.primary }]}>SECURITY &amp; NOTIFICATIONS</Text>
-
+        {/* Security Section */}
+        <Text style={[styles.sectionHeader, { color: theme.textSecondary }]}>SECURITY &amp; ALERTS</Text>
+        <View style={[styles.card, { backgroundColor: theme.surface }]}>
           {biometricAvailable ? (
-            <View style={styles.switchRow}>
-              <View style={{ flex: 1, paddingRight: 12 }}>
-                <Text style={{ color: theme.text, fontWeight: '600', fontSize: 14.5 }}>
-                  Face ID / Touch ID Lock
-                </Text>
-                <Text style={{ color: theme.textMuted, fontSize: 12, marginTop: 2 }}>
-                  Require biometrics when opening the app
-                </Text>
+            <>
+              <View style={styles.row}>
+                <View style={[styles.squircle, { backgroundColor: '#30D158' }]}>
+                  <Ionicons name="scan" size={17} color="#FFF" />
+                </View>
+                <Text style={[styles.rowLabel, { color: theme.text }]}>Face ID / Touch ID</Text>
+                <Switch
+                  value={biometricEnabled}
+                  onValueChange={(val) => {
+                    hapticTap();
+                    toggleBiometricLock(val);
+                  }}
+                  trackColor={{ false: '#3A3A3C', true: '#30D158' }}
+                  thumbColor="#FFFFFF"
+                />
               </View>
-              <Switch
-                value={biometricEnabled}
-                onValueChange={(val) => {
-                  hapticTap();
-                  toggleBiometricLock(val);
-                }}
-                trackColor={{ false: theme.border, true: theme.primary }}
-                thumbColor="#FFFFFF"
-              />
-            </View>
+              <View style={[styles.divider, { backgroundColor: theme.border }]} />
+            </>
           ) : null}
 
           <TouchableOpacity
-            style={styles.linkRow}
+            style={styles.row}
             onPress={() => {
               hapticTap();
               setPwOpen(true);
             }}
           >
-            <Text style={{ color: theme.textSecondary }}>Change Password</Text>
-            <Text style={{ color: theme.primary }}>Update &rarr;</Text>
+            <View style={[styles.squircle, { backgroundColor: '#0A84FF' }]}>
+              <Ionicons name="key" size={17} color="#FFF" />
+            </View>
+            <Text style={[styles.rowLabel, { color: theme.text }]}>Change Password</Text>
+            <Ionicons name="chevron-forward" size={17} color={theme.textMuted} />
           </TouchableOpacity>
+          <View style={[styles.divider, { backgroundColor: theme.border }]} />
 
-          <TouchableOpacity style={styles.linkRow} onPress={handleEnablePush} disabled={pushChecking}>
-            <Text style={{ color: theme.textSecondary }}>Push Notifications</Text>
+          <TouchableOpacity style={styles.row} onPress={handleEnablePush} disabled={pushChecking}>
+            <View style={[styles.squircle, { backgroundColor: '#FF453A' }]}>
+              <Ionicons name="notifications" size={17} color="#FFF" />
+            </View>
+            <Text style={[styles.rowLabel, { color: theme.text }]}>Push Notifications</Text>
             {pushChecking ? (
-              <ActivityIndicator size="small" color={theme.primary} />
+              <ActivityIndicator size="small" color={theme.textSecondary} />
             ) : (
-              <Text style={{ color: theme.primary }}>Sync Device &rarr;</Text>
+              <Ionicons name="chevron-forward" size={17} color={theme.textMuted} />
             )}
           </TouchableOpacity>
         </View>
 
         {/* Legal & Support */}
-        <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+        <Text style={[styles.sectionHeader, { color: theme.textSecondary }]}>SUPPORT &amp; LEGAL</Text>
+        <View style={[styles.card, { backgroundColor: theme.surface }]}>
           <TouchableOpacity
-            style={styles.linkRow}
+            style={styles.row}
             onPress={() => Linking.openURL('https://bengrid.grekam.in/page/privacy-policy')}
           >
-            <Text style={{ color: theme.textSecondary }}>Privacy Policy</Text>
-            <Text style={{ color: theme.primary }}>Open &rarr;</Text>
+            <Text style={[styles.rowLabel, { color: theme.text }]}>Privacy Policy</Text>
+            <Ionicons name="chevron-forward" size={17} color={theme.textMuted} />
           </TouchableOpacity>
+          <View style={[styles.dividerPlain, { backgroundColor: theme.border }]} />
           <TouchableOpacity
-            style={styles.linkRow}
+            style={styles.row}
             onPress={() => Linking.openURL('https://bengrid.grekam.in/page/terms-and-conditions')}
           >
-            <Text style={{ color: theme.textSecondary }}>Terms &amp; Conditions</Text>
-            <Text style={{ color: theme.primary }}>Open &rarr;</Text>
+            <Text style={[styles.rowLabel, { color: theme.text }]}>Terms &amp; Conditions</Text>
+            <Ionicons name="chevron-forward" size={17} color={theme.textMuted} />
           </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.linkRow}
-            onPress={() => Linking.openURL('mailto:admin@grekam.in')}
-          >
-            <Text style={{ color: theme.textSecondary }}>Support (admin@grekam.in)</Text>
-            <Text style={{ color: theme.primary }}>Email &rarr;</Text>
+          <View style={[styles.dividerPlain, { backgroundColor: theme.border }]} />
+          <TouchableOpacity style={styles.row} onPress={() => Linking.openURL('mailto:admin@grekam.in')}>
+            <Text style={[styles.rowLabel, { color: theme.text }]}>Email Support</Text>
+            <Text style={{ color: theme.textSecondary, fontSize: 14, marginRight: 6 }}>admin@grekam.in</Text>
+            <Ionicons name="chevron-forward" size={17} color={theme.textMuted} />
           </TouchableOpacity>
         </View>
 
-        <TouchableOpacity style={[styles.logoutBtn, { borderColor: theme.danger }]} onPress={signOut}>
-          <Text style={{ color: theme.danger, fontWeight: '700', fontSize: 15 }}>Sign Out</Text>
+        {/* Native iOS Sign Out Row */}
+        <TouchableOpacity
+          activeOpacity={0.7}
+          style={[styles.card, styles.signOutRow, { backgroundColor: theme.surface }]}
+          onPress={signOut}
+        >
+          <Text style={{ color: theme.danger, fontSize: 16.5, fontWeight: '500' }}>Sign Out</Text>
         </TouchableOpacity>
       </ScrollView>
 
-      {/* Edit Profile Modal */}
+      {/* Edit Profile Sheet */}
       <Modal visible={editOpen} transparent animationType="slide" onRequestClose={() => setEditOpen(false)}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalOverlay}>
-          <View style={[styles.modalSheet, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            <View style={styles.rowBetween}>
-              <Text style={[styles.modalTitle, { color: theme.text }]}>Edit Profile</Text>
+          <View style={[styles.sheet, { backgroundColor: theme.surface }]}>
+            <View style={styles.sheetBar}>
               <TouchableOpacity onPress={() => setEditOpen(false)}>
-                <Text style={{ color: theme.textMuted, fontWeight: '600' }}>Close</Text>
+                <Text style={{ color: theme.info, fontSize: 16 }}>Cancel</Text>
+              </TouchableOpacity>
+              <Text style={{ color: theme.text, fontSize: 17, fontWeight: '600' }}>Edit Profile</Text>
+              <TouchableOpacity onPress={handleSaveProfile} disabled={savingProfile}>
+                <Text style={{ color: theme.primary, fontSize: 16, fontWeight: '600' }}>
+                  {savingProfile ? 'Saving' : 'Save'}
+                </Text>
               </TouchableOpacity>
             </View>
-            <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Full Name</Text>
-            <TextInput
-              style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]}
-              value={name}
-              onChangeText={setName}
-            />
-            <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Phone Number</Text>
-            <TextInput
-              style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]}
-              keyboardType="phone-pad"
-              value={phone}
-              onChangeText={setPhone}
-            />
-            <TouchableOpacity
-              style={[styles.submitBtn, { backgroundColor: theme.primary, opacity: savingProfile ? 0.6 : 1 }]}
-              onPress={handleSaveProfile}
-              disabled={savingProfile}
-            >
-              {savingProfile ? (
-                <ActivityIndicator color={theme.primaryInk} />
-              ) : (
-                <Text style={{ color: theme.primaryInk, fontWeight: '700', fontSize: 15 }}>Save Changes</Text>
-              )}
-            </TouchableOpacity>
+            <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Name</Text>
+            <TextInput style={[styles.input, { backgroundColor: theme.surfaceElevated, color: theme.text }]} value={name} onChangeText={setName} />
+            <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Phone</Text>
+            <TextInput style={[styles.input, { backgroundColor: theme.surfaceElevated, color: theme.text }]} keyboardType="phone-pad" value={phone} onChangeText={setPhone} />
           </View>
         </KeyboardAvoidingView>
       </Modal>
 
-      {/* Change Password Modal */}
+      {/* Change Password Sheet */}
       <Modal visible={pwOpen} transparent animationType="slide" onRequestClose={() => setPwOpen(false)}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalOverlay}>
-          <View style={[styles.modalSheet, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            <View style={styles.rowBetween}>
-              <Text style={[styles.modalTitle, { color: theme.text }]}>Change Password</Text>
+          <View style={[styles.sheet, { backgroundColor: theme.surface }]}>
+            <View style={styles.sheetBar}>
               <TouchableOpacity onPress={() => setPwOpen(false)}>
-                <Text style={{ color: theme.textMuted, fontWeight: '600' }}>Close</Text>
+                <Text style={{ color: theme.info, fontSize: 16 }}>Cancel</Text>
+              </TouchableOpacity>
+              <Text style={{ color: theme.text, fontSize: 17, fontWeight: '600' }}>Password</Text>
+              <TouchableOpacity onPress={handleChangePassword} disabled={savingPw}>
+                <Text style={{ color: theme.primary, fontSize: 16, fontWeight: '600' }}>
+                  {savingPw ? 'Saving' : 'Update'}
+                </Text>
               </TouchableOpacity>
             </View>
             <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Current Password</Text>
-            <TextInput
-              style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]}
-              secureTextEntry
-              value={currentPassword}
-              onChangeText={setCurrentPassword}
-            />
-            <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>New Password (min 6 chars)</Text>
-            <TextInput
-              style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]}
-              secureTextEntry
-              value={newPassword}
-              onChangeText={setNewPassword}
-            />
-            <TouchableOpacity
-              style={[styles.submitBtn, { backgroundColor: theme.primary, opacity: savingPw ? 0.6 : 1 }]}
-              onPress={handleChangePassword}
-              disabled={savingPw}
-            >
-              {savingPw ? (
-                <ActivityIndicator color={theme.primaryInk} />
-              ) : (
-                <Text style={{ color: theme.primaryInk, fontWeight: '700', fontSize: 15 }}>Update Password</Text>
-              )}
-            </TouchableOpacity>
+            <TextInput style={[styles.input, { backgroundColor: theme.surfaceElevated, color: theme.text }]} secureTextEntry value={currentPassword} onChangeText={setCurrentPassword} />
+            <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>New Password</Text>
+            <TextInput style={[styles.input, { backgroundColor: theme.surfaceElevated, color: theme.text }]} secureTextEntry value={newPassword} onChangeText={setNewPassword} />
           </View>
         </KeyboardAvoidingView>
       </Modal>
@@ -308,47 +275,20 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  container: { padding: 18, paddingBottom: 40 },
-  title: { fontSize: 20, fontWeight: '700', marginBottom: 16 },
-  card: { borderRadius: 14, borderWidth: 1, padding: 16, marginBottom: 16 },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  name: { fontSize: 18, fontWeight: '700' },
-  editPill: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, borderWidth: 1 },
-  sectionEyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 1.1, marginBottom: 10 },
-  switchRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
-    marginBottom: 4,
-  },
-  metaRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingTop: 12,
-    marginTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.08)',
-  },
-  linkRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 11,
-  },
-  logoutBtn: {
-    marginTop: 8,
-    borderWidth: 1.2,
-    borderRadius: 12,
-    paddingVertical: 14,
-    alignItems: 'center',
-  },
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.68)', justifyContent: 'flex-end' },
-  modalSheet: { borderTopLeftRadius: 22, borderTopRightRadius: 22, borderWidth: 1, padding: 20, paddingBottom: 32 },
-  modalTitle: { fontSize: 18, fontWeight: '700', marginBottom: 12 },
-  inputLabel: { fontSize: 12.5, fontWeight: '600', marginTop: 10, marginBottom: 5 },
-  input: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 13, paddingVertical: 10, fontSize: 14.5 },
-  submitBtn: { borderRadius: 12, paddingVertical: 14, alignItems: 'center', marginTop: 18 },
+  scroll: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 40 },
+  largeTitle: { fontSize: 34, fontWeight: '700', letterSpacing: -0.6, marginBottom: 18, marginLeft: 2 },
+  sectionHeader: { fontSize: 12.5, fontWeight: '500', letterSpacing: 0.4, marginTop: 22, marginBottom: 7, marginLeft: 14 },
+  card: { borderRadius: 12, overflow: 'hidden' },
+  profileRow: { flexDirection: 'row', alignItems: 'center', padding: 14 },
+  row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 11, paddingHorizontal: 14 },
+  squircle: { width: 29, height: 29, borderRadius: 7, justifyContent: 'center', alignItems: 'center', marginRight: 13 },
+  rowLabel: { flex: 1, fontSize: 16.5, fontWeight: '400' },
+  divider: { height: StyleSheet.hairlineWidth, marginLeft: 56 },
+  dividerPlain: { height: StyleSheet.hairlineWidth, marginLeft: 14 },
+  signOutRow: { marginTop: 24, paddingVertical: 14, alignItems: 'center' },
+  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
+  sheet: { borderTopLeftRadius: 18, borderTopRightRadius: 18, padding: 18, paddingBottom: 36 },
+  sheetBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 },
+  inputLabel: { fontSize: 13, marginTop: 10, marginBottom: 6 },
+  input: { borderRadius: 10, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16 },
 });
