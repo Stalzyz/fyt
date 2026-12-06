@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import {
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -10,6 +12,98 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { hapticTap } from '../utils/whatsapp';
+
+export function formatTime12h(raw?: string | null): string {
+  if (!raw) return '';
+  const parts = String(raw).split(':');
+  if (parts.length < 2) return String(raw);
+  const h = parseInt(parts[0], 10);
+  const m = parts[1].padStart(2, '0');
+  if (Number.isNaN(h)) return String(raw);
+  const suffix = h >= 12 ? 'PM' : 'AM';
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${h12}:${m} ${suffix}`;
+}
+
+export function formatHumanDate(raw?: string | null): string {
+  if (!raw) return '';
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const parsed = new Date(`${String(raw).slice(0, 10)}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return String(raw);
+  const short = parsed.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  if (String(raw).slice(0, 10) === todayIso) return `Today, ${short}`;
+  return parsed.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+export function FabButton({
+  onPress,
+  theme,
+  icon = 'add',
+  disabled = false,
+}: {
+  onPress: () => void;
+  theme: any;
+  icon?: keyof typeof Ionicons.glyphMap;
+  disabled?: boolean;
+}) {
+  return (
+    <TouchableOpacity
+      activeOpacity={0.85}
+      disabled={disabled}
+      style={[
+        styles.fab,
+        {
+          backgroundColor: theme.primary,
+          opacity: disabled ? 0.6 : 1,
+        },
+      ]}
+      onPress={() => {
+        hapticTap();
+        onPress();
+      }}
+    >
+      <Ionicons name={icon} size={26} color={theme.primaryInk} />
+    </TouchableOpacity>
+  );
+}
+
+export function PopupCardModal({
+  visible,
+  title,
+  onClose,
+  theme,
+  children,
+}: {
+  visible: boolean;
+  title: string;
+  onClose: () => void;
+  theme: any;
+  children: React.ReactNode;
+}) {
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={styles.popupBackdrop}
+      >
+        <View style={[styles.popupCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+          <View style={styles.popupHeader}>
+            <Text style={[styles.popupTitle, { color: theme.text }]}>{title}</Text>
+            <TouchableOpacity
+              style={[styles.popupClose, { backgroundColor: theme.surfaceElevated }]}
+              onPress={onClose}
+            >
+              <Ionicons name="close" size={18} color={theme.textSecondary} />
+            </TouchableOpacity>
+          </View>
+          <ScrollView style={{ maxHeight: 460 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+            {children}
+          </ScrollView>
+        </View>
+      </KeyboardAvoidingView>
+    </Modal>
+  );
+}
 
 const AVATAR_PALETTE = [
   { bg: 'rgba(247,172,43,0.18)', fg: '#F7AC2B' },
@@ -329,4 +423,49 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   dateChip: { paddingHorizontal: 11, paddingVertical: 6, borderRadius: 999, borderWidth: 1 },
+  fab: {
+    position: 'absolute',
+    right: 20,
+    bottom: 22,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOpacity: 0.4,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 8,
+  },
+  popupBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.72)',
+    justifyContent: 'center',
+    paddingHorizontal: 18,
+  },
+  popupCard: {
+    borderRadius: 20,
+    borderWidth: StyleSheet.hairlineWidth,
+    padding: 20,
+    shadowColor: '#000',
+    shadowOpacity: 0.45,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 12,
+  },
+  popupHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 14,
+  },
+  popupTitle: { fontSize: 18, fontWeight: '700', letterSpacing: -0.3 },
+  popupClose: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
 });

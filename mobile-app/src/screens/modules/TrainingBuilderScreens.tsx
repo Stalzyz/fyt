@@ -16,7 +16,7 @@ import {
 } from 'react-native';
 import { apiRequest } from '../../api/client';
 import { ListSkeleton } from '../../components/SkeletonCard';
-import { SearchableMemberPicker } from '../../components/UiPrimitives';
+import { ActionEmptyState, FabButton, PopupCardModal, SearchableMemberPicker } from '../../components/UiPrimitives';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { hapticError, hapticSuccess, hapticTap } from '../../utils/whatsapp';
@@ -119,37 +119,37 @@ export function WorkoutBuilderScreen() {
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.bg }]}>
       <ScrollView
-        contentContainerStyle={styles.scroll}
+        contentContainerStyle={[styles.scroll, { paddingBottom: 96 }]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor={theme.primary} />}
       >
-        <TouchableOpacity
-          style={[styles.primaryBtn, { backgroundColor: theme.primary }]}
-          onPress={() => { hapticTap(); setModalOpen(true); }}
-        >
-          <Text style={{ color: theme.primaryInk, fontWeight: '700', fontSize: 14.5 }}>+ Build &amp; Assign Workout Plan</Text>
-        </TouchableOpacity>
-
         {loading ? (
           <ListSkeleton theme={theme} />
         ) : workouts.length === 0 ? (
-          <Text style={{ color: theme.textMuted, textAlign: 'center', marginTop: 24 }}>No workout plans assigned yet.</Text>
+          <ActionEmptyState
+            icon="barbell-outline"
+            title="No Workout Plans Yet"
+            subtitle="Build structured daily exercise routines and assign them to members."
+            actionLabel="Build Workout Plan"
+            onAction={() => setModalOpen(true)}
+            theme={theme}
+          />
         ) : (
           workouts.map((w) => (
-            <View key={w.id} style={[styles.row, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            <View key={w.id} style={[styles.row, { backgroundColor: theme.surface, borderColor: 'transparent' }]}>
               <View style={styles.rowBetween}>
-                <Text style={{ color: theme.text, fontWeight: '700', fontSize: 15.5 }}>{w.member_name}</Text>
+                <Text style={{ color: theme.text, fontWeight: '600', fontSize: 15.5 }}>{w.member_name}</Text>
                 <TouchableOpacity onPress={() => handleDelete(w)}>
-                  <Text style={{ color: theme.danger, fontSize: 12, fontWeight: '700' }}>Delete</Text>
+                  <Text style={{ color: theme.danger, fontSize: 12.5, fontWeight: '600' }}>Delete</Text>
                 </TouchableOpacity>
               </View>
-              <Text style={{ color: theme.textMuted, fontSize: 12, marginTop: 2, marginBottom: 8 }}>
+              <Text style={{ color: theme.textSecondary, fontSize: 12.5, marginTop: 2, marginBottom: 8 }}>
                 {w.start_date} &rarr; {w.end_date} &middot; {(w.exercises || []).length} exercise(s)
               </Text>
               {(w.exercises || []).slice(0, 5).map((ex: any, i: number) => (
                 <Text key={i} style={{ color: theme.textSecondary, fontSize: 12.5, marginBottom: 3 }}>
                   • {ex.day}: <Text style={{ color: theme.text, fontWeight: '600' }}>{ex.activity}</Text>
                   {ex.sets ? ` (${ex.sets}×${ex.reps || '-'})` : ''}
-                  {ex.weight ? ` • ${ex.weight}` : ''}
+                  {ex.weight ? ` · ${ex.weight}` : ''}
                 </Text>
               ))}
             </View>
@@ -157,93 +157,80 @@ export function WorkoutBuilderScreen() {
         )}
       </ScrollView>
 
-      <Modal visible={modalOpen} transparent animationType="slide" onRequestClose={() => setModalOpen(false)}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalOverlay}>
-          <View style={[styles.modalSheet, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+      <FabButton onPress={() => setModalOpen(true)} theme={theme} />
+
+      <PopupCardModal visible={modalOpen} title="New Workout Plan" onClose={() => setModalOpen(false)} theme={theme}>
+        <Text style={[styles.label, { color: theme.textSecondary }]}>Member</Text>
+        <SearchableMemberPicker
+          members={members}
+          selectedId={memberId}
+          onSelect={setMemberId}
+          theme={theme}
+          placeholder="Search & select member"
+        />
+
+        <Text style={[styles.label, { color: theme.textSecondary }]}>Coach Notes</Text>
+        <TextInput
+          style={[styles.input, { backgroundColor: theme.surfaceElevated, borderColor: 'transparent', color: theme.text }]}
+          value={notes}
+          onChangeText={setNotes}
+          placeholder="Hypertrophy Split — 4 weeks"
+          placeholderTextColor={theme.textMuted}
+        />
+
+        <Text style={[styles.label, { color: theme.primary, marginTop: 14 }]}>EXERCISES ({exercises.length})</Text>
+        {exercises.map((ex, idx) => (
+          <View key={idx} style={[styles.exCard, { backgroundColor: theme.surfaceElevated, borderColor: 'transparent' }]}>
             <View style={styles.rowBetween}>
-              <Text style={[styles.modalTitle, { color: theme.text }]}>Build Workout Plan</Text>
-              <TouchableOpacity onPress={() => setModalOpen(false)}>
-                <Text style={{ color: theme.textMuted, fontWeight: '600' }}>Close</Text>
-              </TouchableOpacity>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+                {DAYS.map((d) => (
+                  <TouchableOpacity
+                    key={d}
+                    style={[styles.dayPill, { backgroundColor: ex.day === d ? theme.primary : theme.surface }]}
+                    onPress={() => updateExercise(idx, 'day', d)}
+                  >
+                    <Text style={{ color: ex.day === d ? theme.primaryInk : theme.textMuted, fontSize: 11, fontWeight: '700' }}>
+                      {d.slice(0, 3)}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+              {exercises.length > 1 ? (
+                <TouchableOpacity onPress={() => removeExercise(idx)} style={{ paddingLeft: 8 }}>
+                  <Text style={{ color: theme.danger, fontSize: 12, fontWeight: '700' }}>✕</Text>
+                </TouchableOpacity>
+              ) : null}
             </View>
-            <ScrollView style={{ maxHeight: 440 }} showsVerticalScrollIndicator={false}>
-              <Text style={[styles.label, { color: theme.textSecondary }]}>Assign to Member *</Text>
-              <SearchableMemberPicker
-                members={members}
-                selectedId={memberId}
-                onSelect={setMemberId}
-                theme={theme}
-                placeholder="Search & select member"
-              />
-
-              <Text style={[styles.label, { color: theme.textSecondary }]}>Coach Notes</Text>
-              <TextInput
-                style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]}
-                value={notes}
-                onChangeText={setNotes}
-                placeholder="e.g. Hypertrophy Split — 4 weeks"
-                placeholderTextColor={theme.textMuted}
-              />
-
-              <Text style={[styles.label, { color: theme.primary, marginTop: 14 }]}>EXERCISES ({exercises.length})</Text>
-              {exercises.map((ex, idx) => (
-                <View key={idx} style={[styles.exCard, { backgroundColor: theme.bg, borderColor: theme.border }]}>
-                  <View style={styles.rowBetween}>
-                    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-                      {DAYS.map((d) => (
-                        <TouchableOpacity
-                          key={d}
-                          style={[styles.dayPill, { backgroundColor: ex.day === d ? theme.primary : theme.surface }]}
-                          onPress={() => updateExercise(idx, 'day', d)}
-                        >
-                          <Text style={{ color: ex.day === d ? theme.primaryInk : theme.textMuted, fontSize: 11, fontWeight: '700' }}>
-                            {d.slice(0, 3)}
-                          </Text>
-                        </TouchableOpacity>
-                      ))}
-                    </ScrollView>
-                    {exercises.length > 1 ? (
-                      <TouchableOpacity onPress={() => removeExercise(idx)} style={{ paddingLeft: 8 }}>
-                        <Text style={{ color: theme.danger, fontSize: 12, fontWeight: '700' }}>✕</Text>
-                      </TouchableOpacity>
-                    ) : null}
-                  </View>
-                  <TextInput
-                    style={[styles.input, { backgroundColor: theme.surface, borderColor: theme.border, color: theme.text, marginTop: 8 }]}
-                    value={ex.activity}
-                    onChangeText={(v) => updateExercise(idx, 'activity', v)}
-                    placeholder="Exercise name (e.g. Barbell Squat)"
-                    placeholderTextColor={theme.textMuted}
-                  />
-                  <View style={{ flexDirection: 'row', gap: 6, marginTop: 8 }}>
-                    <TextInput style={[styles.smallInput, { backgroundColor: theme.surface, borderColor: theme.border, color: theme.text }]} value={ex.sets} onChangeText={(v) => updateExercise(idx, 'sets', v)} placeholder="Sets" placeholderTextColor={theme.textMuted} />
-                    <TextInput style={[styles.smallInput, { backgroundColor: theme.surface, borderColor: theme.border, color: theme.text }]} value={ex.reps} onChangeText={(v) => updateExercise(idx, 'reps', v)} placeholder="Reps" placeholderTextColor={theme.textMuted} />
-                    <TextInput style={[styles.smallInput, { backgroundColor: theme.surface, borderColor: theme.border, color: theme.text }]} value={ex.weight} onChangeText={(v) => updateExercise(idx, 'weight', v)} placeholder="Weight" placeholderTextColor={theme.textMuted} />
-                    <TextInput style={[styles.smallInput, { backgroundColor: theme.surface, borderColor: theme.border, color: theme.text }]} value={ex.rest} onChangeText={(v) => updateExercise(idx, 'rest', v)} placeholder="Rest" placeholderTextColor={theme.textMuted} />
-                  </View>
-                </View>
-              ))}
-
-              <TouchableOpacity
-                style={[styles.addExBtn, { borderColor: theme.primary }]}
-                onPress={addExerciseRow}
-              >
-                <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 13 }}>+ Add Another Exercise</Text>
-              </TouchableOpacity>
-            </ScrollView>
-
-            <TouchableOpacity
-              style={[styles.primaryBtn, { backgroundColor: theme.primary, marginTop: 14, marginBottom: 0, opacity: saving ? 0.6 : 1 }]}
-              onPress={handleSave}
-              disabled={saving}
-            >
-              {saving ? <ActivityIndicator color={theme.primaryInk} /> : (
-                <Text style={{ color: theme.primaryInk, fontWeight: '700', fontSize: 15 }}>Assign Workout Plan</Text>
-              )}
-            </TouchableOpacity>
+            <TextInput
+              style={[styles.input, { backgroundColor: theme.surface, borderColor: 'transparent', color: theme.text, marginTop: 8 }]}
+              value={ex.activity}
+              onChangeText={(v) => updateExercise(idx, 'activity', v)}
+              placeholder="Exercise name (e.g. Barbell Squat)"
+              placeholderTextColor={theme.textMuted}
+            />
+            <View style={{ flexDirection: 'row', gap: 6, marginTop: 8 }}>
+              <TextInput style={[styles.smallInput, { backgroundColor: theme.surface, borderColor: 'transparent', color: theme.text }]} value={ex.sets} onChangeText={(v) => updateExercise(idx, 'sets', v)} placeholder="Sets" placeholderTextColor={theme.textMuted} />
+              <TextInput style={[styles.smallInput, { backgroundColor: theme.surface, borderColor: 'transparent', color: theme.text }]} value={ex.reps} onChangeText={(v) => updateExercise(idx, 'reps', v)} placeholder="Reps" placeholderTextColor={theme.textMuted} />
+              <TextInput style={[styles.smallInput, { backgroundColor: theme.surface, borderColor: 'transparent', color: theme.text }]} value={ex.weight} onChangeText={(v) => updateExercise(idx, 'weight', v)} placeholder="Weight" placeholderTextColor={theme.textMuted} />
+              <TextInput style={[styles.smallInput, { backgroundColor: theme.surface, borderColor: 'transparent', color: theme.text }]} value={ex.rest} onChangeText={(v) => updateExercise(idx, 'rest', v)} placeholder="Rest" placeholderTextColor={theme.textMuted} />
+            </View>
           </View>
-        </KeyboardAvoidingView>
-      </Modal>
+        ))}
+
+        <TouchableOpacity style={[styles.addExBtn, { borderColor: theme.primary }]} onPress={addExerciseRow}>
+          <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 13 }}>+ Add Exercise</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.primaryBtn, { backgroundColor: theme.primary, marginTop: 14, marginBottom: 4, opacity: saving ? 0.6 : 1 }]}
+          onPress={handleSave}
+          disabled={saving}
+        >
+          {saving ? <ActivityIndicator color={theme.primaryInk} /> : (
+            <Text style={{ color: theme.primaryInk, fontWeight: '700', fontSize: 15 }}>Assign Workout Plan</Text>
+          )}
+        </TouchableOpacity>
+      </PopupCardModal>
     </SafeAreaView>
   );
 }
@@ -346,35 +333,35 @@ export function DietBuilderScreen() {
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.bg }]}>
       <ScrollView
-        contentContainerStyle={styles.scroll}
+        contentContainerStyle={[styles.scroll, { paddingBottom: 96 }]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor={theme.primary} />}
       >
-        <TouchableOpacity
-          style={[styles.primaryBtn, { backgroundColor: theme.primary }]}
-          onPress={() => { hapticTap(); setModalOpen(true); }}
-        >
-          <Text style={{ color: theme.primaryInk, fontWeight: '700', fontSize: 14.5 }}>+ Build &amp; Assign Diet Plan</Text>
-        </TouchableOpacity>
-
         {loading ? (
           <ListSkeleton theme={theme} />
         ) : plans.length === 0 ? (
-          <Text style={{ color: theme.textMuted, textAlign: 'center', marginTop: 24 }}>No diet plans assigned yet.</Text>
+          <ActionEmptyState
+            icon="nutrition-outline"
+            title="No Diet Plans Yet"
+            subtitle="Create personalized meal plans for your gym members."
+            actionLabel="Build Diet Plan"
+            onAction={() => setModalOpen(true)}
+            theme={theme}
+          />
         ) : (
           plans.map((p) => (
-            <View key={p.id} style={[styles.row, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            <View key={p.id} style={[styles.row, { backgroundColor: theme.surface, borderColor: 'transparent' }]}>
               <View style={styles.rowBetween}>
-                <Text style={{ color: theme.text, fontWeight: '700', fontSize: 15.5 }}>{p.member_name}</Text>
+                <Text style={{ color: theme.text, fontWeight: '600', fontSize: 15.5 }}>{p.member_name}</Text>
                 <TouchableOpacity onPress={() => handleDelete(p)}>
-                  <Text style={{ color: theme.danger, fontSize: 12, fontWeight: '700' }}>Delete</Text>
+                  <Text style={{ color: theme.danger, fontSize: 12.5, fontWeight: '600' }}>Delete</Text>
                 </TouchableOpacity>
               </View>
-              <Text style={{ color: theme.textMuted, fontSize: 12, marginTop: 2, marginBottom: 8 }}>
+              <Text style={{ color: theme.textSecondary, fontSize: 12.5, marginTop: 2, marginBottom: 8 }}>
                 {p.start_date} &rarr; {p.end_date}
               </Text>
               {(p.meals || []).map((m: any, i: number) => (
                 <Text key={i} style={{ color: theme.textSecondary, fontSize: 12.5, marginBottom: 4 }}>
-                  <Text style={{ color: theme.primary, fontWeight: '700' }}>{m.meal}: </Text>
+                  <Text style={{ color: theme.primary, fontWeight: '600' }}>{m.meal}: </Text>
                   {m.description}
                 </Text>
               ))}
@@ -383,48 +370,39 @@ export function DietBuilderScreen() {
         )}
       </ScrollView>
 
-      <Modal visible={modalOpen} transparent animationType="slide" onRequestClose={() => setModalOpen(false)}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalOverlay}>
-          <View style={[styles.modalSheet, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            <View style={styles.rowBetween}>
-              <Text style={[styles.modalTitle, { color: theme.text }]}>Build Diet Plan</Text>
-              <TouchableOpacity onPress={() => setModalOpen(false)}>
-                <Text style={{ color: theme.textMuted, fontWeight: '600' }}>Close</Text>
-              </TouchableOpacity>
-            </View>
-            <ScrollView style={{ maxHeight: 420 }} showsVerticalScrollIndicator={false}>
-              <Text style={[styles.label, { color: theme.textSecondary }]}>Assign to Member *</Text>
-              <SearchableMemberPicker
-                members={members}
-                selectedId={memberId}
-                onSelect={setMemberId}
-                theme={theme}
-                placeholder="Search & select member"
-              />
+      <FabButton onPress={() => setModalOpen(true)} theme={theme} />
 
-              <Text style={[styles.label, { color: theme.textSecondary }]}>Breakfast</Text>
-              <TextInput style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]} value={breakfast} onChangeText={setBreakfast} placeholder="e.g. 4 egg whites, oats, banana" placeholderTextColor={theme.textMuted} />
-              <Text style={[styles.label, { color: theme.textSecondary }]}>Lunch</Text>
-              <TextInput style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]} value={lunch} onChangeText={setLunch} placeholder="e.g. 150g grilled chicken, brown rice, salad" placeholderTextColor={theme.textMuted} />
-              <Text style={[styles.label, { color: theme.textSecondary }]}>Pre-Workout</Text>
-              <TextInput style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]} value={preWorkout} onChangeText={setPreWorkout} placeholder="e.g. Black coffee + 1 apple" placeholderTextColor={theme.textMuted} />
-              <Text style={[styles.label, { color: theme.textSecondary }]}>Post-Workout</Text>
-              <TextInput style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]} value={postWorkout} onChangeText={setPostWorkout} placeholder="e.g. 1 scoop whey protein" placeholderTextColor={theme.textMuted} />
-              <Text style={[styles.label, { color: theme.textSecondary }]}>Dinner</Text>
-              <TextInput style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]} value={dinner} onChangeText={setDinner} placeholder="e.g. Paneer / fish + stir-fried veggies" placeholderTextColor={theme.textMuted} />
-            </ScrollView>
-            <TouchableOpacity
-              style={[styles.primaryBtn, { backgroundColor: theme.primary, marginTop: 14, marginBottom: 0, opacity: saving ? 0.6 : 1 }]}
-              onPress={handleSave}
-              disabled={saving}
-            >
-              {saving ? <ActivityIndicator color={theme.primaryInk} /> : (
-                <Text style={{ color: theme.primaryInk, fontWeight: '700', fontSize: 15 }}>Assign Diet Plan</Text>
-              )}
-            </TouchableOpacity>
-          </View>
-        </KeyboardAvoidingView>
-      </Modal>
+      <PopupCardModal visible={modalOpen} title="New Diet Plan" onClose={() => setModalOpen(false)} theme={theme}>
+        <Text style={[styles.label, { color: theme.textSecondary }]}>Member</Text>
+        <SearchableMemberPicker
+          members={members}
+          selectedId={memberId}
+          onSelect={setMemberId}
+          theme={theme}
+          placeholder="Search & select member"
+        />
+
+        <Text style={[styles.label, { color: theme.textSecondary }]}>Breakfast</Text>
+        <TextInput style={[styles.input, { backgroundColor: theme.surfaceElevated, borderColor: 'transparent', color: theme.text }]} value={breakfast} onChangeText={setBreakfast} placeholder="4 egg whites, oats, banana" placeholderTextColor={theme.textMuted} />
+        <Text style={[styles.label, { color: theme.textSecondary }]}>Lunch</Text>
+        <TextInput style={[styles.input, { backgroundColor: theme.surfaceElevated, borderColor: 'transparent', color: theme.text }]} value={lunch} onChangeText={setLunch} placeholder="150g grilled chicken, brown rice" placeholderTextColor={theme.textMuted} />
+        <Text style={[styles.label, { color: theme.textSecondary }]}>Pre-Workout</Text>
+        <TextInput style={[styles.input, { backgroundColor: theme.surfaceElevated, borderColor: 'transparent', color: theme.text }]} value={preWorkout} onChangeText={setPreWorkout} placeholder="Black coffee + 1 apple" placeholderTextColor={theme.textMuted} />
+        <Text style={[styles.label, { color: theme.textSecondary }]}>Post-Workout</Text>
+        <TextInput style={[styles.input, { backgroundColor: theme.surfaceElevated, borderColor: 'transparent', color: theme.text }]} value={postWorkout} onChangeText={setPostWorkout} placeholder="1 scoop whey protein" placeholderTextColor={theme.textMuted} />
+        <Text style={[styles.label, { color: theme.textSecondary }]}>Dinner</Text>
+        <TextInput style={[styles.input, { backgroundColor: theme.surfaceElevated, borderColor: 'transparent', color: theme.text }]} value={dinner} onChangeText={setDinner} placeholder="Paneer / fish + veggies" placeholderTextColor={theme.textMuted} />
+
+        <TouchableOpacity
+          style={[styles.primaryBtn, { backgroundColor: theme.primary, marginTop: 16, marginBottom: 4, opacity: saving ? 0.6 : 1 }]}
+          onPress={handleSave}
+          disabled={saving}
+        >
+          {saving ? <ActivityIndicator color={theme.primaryInk} /> : (
+            <Text style={{ color: theme.primaryInk, fontWeight: '700', fontSize: 15 }}>Assign Diet Plan</Text>
+          )}
+        </TouchableOpacity>
+      </PopupCardModal>
     </SafeAreaView>
   );
 }

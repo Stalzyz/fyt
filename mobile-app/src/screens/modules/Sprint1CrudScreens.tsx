@@ -17,8 +17,10 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { apiRequest } from '../../api/client';
 import { ListSkeleton } from '../../components/SkeletonCard';
+import { ActionEmptyState, FabButton, InitialsAvatar, PopupCardModal } from '../../components/UiPrimitives';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { hapticError, hapticSuccess, hapticTap, openWhatsApp } from '../../utils/whatsapp';
@@ -132,74 +134,76 @@ export function PlansScreen() {
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.bg }]}>
       <ScrollView
-        contentContainerStyle={styles.scroll}
+        contentContainerStyle={[styles.scroll, { paddingBottom: 96 }]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor={theme.primary} />}
       >
-        <TouchableOpacity style={[styles.primaryBtn, { backgroundColor: theme.primary }]} onPress={openCreate}>
-          <Text style={{ color: theme.primaryInk, fontWeight: '700', fontSize: 14.5 }}>+ Create Membership Plan</Text>
-        </TouchableOpacity>
-
         {loading ? (
           <ListSkeleton theme={theme} />
         ) : plans.length === 0 ? (
-          <Text style={{ color: theme.textMuted, textAlign: 'center', marginTop: 24 }}>No membership plans yet.</Text>
+          <ActionEmptyState
+            icon="ribbon-outline"
+            title="No Membership Plans"
+            subtitle="Create your first monthly, quarterly, or annual gym plan."
+            actionLabel="Create Plan"
+            onAction={openCreate}
+            theme={theme}
+          />
         ) : (
           plans.map((p) => (
             <TouchableOpacity
               key={p.id}
-              style={[styles.row, { backgroundColor: theme.surface, borderColor: theme.border }]}
+              activeOpacity={0.7}
+              style={[styles.row, { backgroundColor: theme.surface, borderColor: 'transparent', flexDirection: 'row', alignItems: 'center' }]}
               onPress={() => openEdit(p)}
             >
-              <View style={styles.rowBetween}>
-                <Text style={{ color: theme.text, fontWeight: '700', fontSize: 15.5 }}>{p.title}</Text>
-                <Text style={{ color: theme.primary, fontWeight: '800', fontSize: 16 }}>
-                  {branding.currency_symbol}{p.amount}
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: theme.text, fontWeight: '600', fontSize: 15.5 }}>{p.title}</Text>
+                <Text style={{ color: theme.textSecondary, fontSize: 12.5, marginTop: 2, textTransform: 'capitalize' }}>
+                  {String(p.package || '').replace('_', ' ')}
                 </Text>
               </View>
-              <Text style={{ color: theme.textMuted, fontSize: 12, marginTop: 4, textTransform: 'capitalize' }}>
-                {String(p.package || '').replace('_', ' ')} &middot; Tap to edit
+              <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 16, marginRight: 8, fontVariant: ['tabular-nums'] }}>
+                {branding.currency_symbol}{p.amount}
               </Text>
+              <Ionicons name="chevron-forward" size={16} color={theme.textMuted} />
             </TouchableOpacity>
           ))
         )}
       </ScrollView>
 
-      <Modal visible={modalOpen} transparent animationType="slide" onRequestClose={() => setModalOpen(false)}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalOverlay}>
-          <View style={[styles.modalSheet, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            <View style={styles.rowBetween}>
-              <Text style={[styles.modalTitle, { color: theme.text }]}>{editing ? 'Edit Plan' : 'New Membership Plan'}</Text>
-              <TouchableOpacity onPress={() => setModalOpen(false)}>
-                <Text style={{ color: theme.textMuted, fontWeight: '600' }}>Close</Text>
-              </TouchableOpacity>
-            </View>
-            <Text style={[styles.label, { color: theme.textSecondary }]}>Plan Name *</Text>
-            <TextInput style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]} value={title} onChangeText={setTitle} placeholder="e.g. Gold Monthly" placeholderTextColor={theme.textMuted} />
-            <Text style={[styles.label, { color: theme.textSecondary }]}>Duration</Text>
-            <View style={styles.chipRow}>
-              {PACKAGES.map((item) => (
-                <TouchableOpacity
-                  key={item.key}
-                  style={[styles.chip, { backgroundColor: pkg === item.key ? theme.primary : theme.bg, borderColor: pkg === item.key ? theme.primary : theme.border }]}
-                  onPress={() => setPkg(item.key)}
-                >
-                  <Text style={{ color: pkg === item.key ? theme.primaryInk : theme.textSecondary, fontWeight: '600', fontSize: 12 }}>{item.label}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-            <Text style={[styles.label, { color: theme.textSecondary }]}>Price ({branding.currency_symbol}) *</Text>
-            <TextInput style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]} keyboardType="numeric" value={amount} onChangeText={setAmount} placeholder="1500" placeholderTextColor={theme.textMuted} />
-            <TouchableOpacity style={[styles.primaryBtn, { backgroundColor: theme.primary, marginTop: 18, opacity: saving ? 0.6 : 1 }]} onPress={handleSave} disabled={saving}>
-              {saving ? <ActivityIndicator color={theme.primaryInk} /> : <Text style={{ color: theme.primaryInk, fontWeight: '700' }}>{editing ? 'Save Changes' : 'Create Plan'}</Text>}
+      <FabButton onPress={openCreate} theme={theme} />
+
+      <PopupCardModal
+        visible={modalOpen}
+        title={editing ? 'Edit Plan' : 'New Membership Plan'}
+        onClose={() => setModalOpen(false)}
+        theme={theme}
+      >
+        <Text style={[styles.label, { color: theme.textSecondary }]}>Plan Name</Text>
+        <TextInput style={[styles.input, { backgroundColor: theme.surfaceElevated, borderColor: 'transparent', color: theme.text }]} value={title} onChangeText={setTitle} placeholder="Gold Monthly" placeholderTextColor={theme.textMuted} />
+        <Text style={[styles.label, { color: theme.textSecondary }]}>Duration</Text>
+        <View style={styles.chipRow}>
+          {PACKAGES.map((item) => (
+            <TouchableOpacity
+              key={item.key}
+              style={[styles.chip, { backgroundColor: pkg === item.key ? theme.primary : theme.surfaceElevated, borderColor: 'transparent' }]}
+              onPress={() => setPkg(item.key)}
+            >
+              <Text style={{ color: pkg === item.key ? theme.primaryInk : theme.textSecondary, fontWeight: '600', fontSize: 12.5 }}>{item.label}</Text>
             </TouchableOpacity>
-            {editing ? (
-              <TouchableOpacity style={[styles.deleteBtn, { borderColor: theme.danger }]} onPress={() => handleDelete(editing)}>
-                <Text style={{ color: theme.danger, fontWeight: '700' }}>Delete Plan</Text>
-              </TouchableOpacity>
-            ) : null}
-          </View>
-        </KeyboardAvoidingView>
-      </Modal>
+          ))}
+        </View>
+        <Text style={[styles.label, { color: theme.textSecondary }]}>Price ({branding.currency_symbol})</Text>
+        <TextInput style={[styles.input, { backgroundColor: theme.surfaceElevated, borderColor: 'transparent', color: theme.text }]} keyboardType="numeric" value={amount} onChangeText={setAmount} placeholder="1500" placeholderTextColor={theme.textMuted} />
+        <TouchableOpacity style={[styles.primaryBtn, { backgroundColor: theme.primary, marginTop: 18, marginBottom: 4, opacity: saving ? 0.6 : 1 }]} onPress={handleSave} disabled={saving}>
+          {saving ? <ActivityIndicator color={theme.primaryInk} /> : <Text style={{ color: theme.primaryInk, fontWeight: '700', fontSize: 15 }}>{editing ? 'Save Changes' : 'Create Plan'}</Text>}
+        </TouchableOpacity>
+        {editing ? (
+          <TouchableOpacity style={{ paddingVertical: 11, alignItems: 'center', marginTop: 4 }} onPress={() => handleDelete(editing)}>
+            <Text style={{ color: theme.danger, fontWeight: '600' }}>Delete Plan</Text>
+          </TouchableOpacity>
+        ) : null}
+      </PopupCardModal>
     </SafeAreaView>
   );
 }
@@ -310,78 +314,78 @@ export function CoachesScreen() {
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.bg }]}>
       <ScrollView
-        contentContainerStyle={styles.scroll}
+        contentContainerStyle={[styles.scroll, { paddingBottom: 96 }]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor={theme.primary} />}
       >
-        <TouchableOpacity style={[styles.primaryBtn, { backgroundColor: theme.primary }]} onPress={openCreate}>
-          <Text style={{ color: theme.primaryInk, fontWeight: '700', fontSize: 14.5 }}>+ Add Coach / Trainer</Text>
-        </TouchableOpacity>
-
         {loading ? (
           <ListSkeleton theme={theme} />
         ) : coaches.length === 0 ? (
-          <Text style={{ color: theme.textMuted, textAlign: 'center', marginTop: 24 }}>No coaches added yet.</Text>
+          <ActionEmptyState
+            icon="people-outline"
+            title="No Coaches Yet"
+            subtitle="Add your gym trainers to assign members, workouts, and diet plans."
+            actionLabel="Add Coach"
+            onAction={openCreate}
+            theme={theme}
+          />
         ) : (
           coaches.map((c) => (
             <TouchableOpacity
               key={c.id}
-              style={[styles.row, { backgroundColor: theme.surface, borderColor: theme.border }]}
+              activeOpacity={0.7}
+              style={[styles.row, { backgroundColor: theme.surface, borderColor: 'transparent', flexDirection: 'row', alignItems: 'center' }]}
               onPress={() => openEdit(c)}
             >
-              <View style={styles.rowBetween}>
-                <View style={{ flex: 1 }}>
-                  <Text style={{ color: theme.text, fontWeight: '700', fontSize: 15.5 }}>{c.name}</Text>
-                  <Text style={{ color: theme.textSecondary, fontSize: 12.5 }}>{c.email}</Text>
-                  <Text style={{ color: theme.primary, fontSize: 12, marginTop: 4 }}>
-                    {c.assigned_members} Assigned Member(s) {c.qualification ? `• ${c.qualification}` : ''}
-                  </Text>
-                </View>
-                {c.phone ? (
-                  <TouchableOpacity
-                    style={[styles.smallBtn, { borderColor: theme.success }]}
-                    onPress={() => openWhatsApp(c.phone, `Hi Coach ${c.name}, from ${branding.name}`)}
-                  >
-                    <Text style={{ color: theme.success, fontSize: 12, fontWeight: '700' }}>WhatsApp</Text>
-                  </TouchableOpacity>
-                ) : null}
+              <InitialsAvatar name={c.name} size={40} />
+              <View style={{ flex: 1, marginLeft: 12 }}>
+                <Text style={{ color: theme.text, fontWeight: '600', fontSize: 15.5 }}>{c.name}</Text>
+                <Text style={{ color: theme.textSecondary, fontSize: 12.5, marginTop: 1 }}>
+                  {c.assigned_members} member(s){c.qualification ? ` · ${c.qualification}` : ''}
+                </Text>
               </View>
+              {c.phone ? (
+                <TouchableOpacity
+                  style={{ padding: 8 }}
+                  onPress={() => openWhatsApp(c.phone, `Hi Coach ${c.name}, from ${branding.name}`)}
+                >
+                  <Ionicons name="logo-whatsapp" size={19} color={theme.success} />
+                </TouchableOpacity>
+              ) : null}
+              <Ionicons name="chevron-forward" size={16} color={theme.textMuted} />
             </TouchableOpacity>
           ))
         )}
       </ScrollView>
 
-      <Modal visible={modalOpen} transparent animationType="slide" onRequestClose={() => setModalOpen(false)}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalOverlay}>
-          <View style={[styles.modalSheet, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            <View style={styles.rowBetween}>
-              <Text style={[styles.modalTitle, { color: theme.text }]}>{editing ? 'Edit Coach' : 'Add Coach'}</Text>
-              <TouchableOpacity onPress={() => setModalOpen(false)}>
-                <Text style={{ color: theme.textMuted, fontWeight: '600' }}>Close</Text>
-              </TouchableOpacity>
-            </View>
-            <Text style={[styles.label, { color: theme.textSecondary }]}>Full Name *</Text>
-            <TextInput style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]} value={name} onChangeText={setName} placeholder="Coach Vikram" placeholderTextColor={theme.textMuted} />
-            {!editing ? (
-              <>
-                <Text style={[styles.label, { color: theme.textSecondary }]}>Email *</Text>
-                <TextInput style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]} keyboardType="email-address" autoCapitalize="none" value={email} onChangeText={setEmail} placeholder="vikram@gym.com" placeholderTextColor={theme.textMuted} />
-              </>
-            ) : null}
-            <Text style={[styles.label, { color: theme.textSecondary }]}>Phone</Text>
-            <TextInput style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]} keyboardType="phone-pad" value={phone} onChangeText={setPhone} placeholder="+91 98765 43210" placeholderTextColor={theme.textMuted} />
-            <Text style={[styles.label, { color: theme.textSecondary }]}>Specialty / Qualification</Text>
-            <TextInput style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]} value={qualification} onChangeText={setQualification} placeholder="Strength & Conditioning" placeholderTextColor={theme.textMuted} />
-            <TouchableOpacity style={[styles.primaryBtn, { backgroundColor: theme.primary, marginTop: 18, opacity: saving ? 0.6 : 1 }]} onPress={handleSave} disabled={saving}>
-              {saving ? <ActivityIndicator color={theme.primaryInk} /> : <Text style={{ color: theme.primaryInk, fontWeight: '700' }}>{editing ? 'Save Changes' : 'Add Coach'}</Text>}
-            </TouchableOpacity>
-            {editing ? (
-              <TouchableOpacity style={[styles.deleteBtn, { borderColor: theme.danger }]} onPress={() => handleDelete(editing)}>
-                <Text style={{ color: theme.danger, fontWeight: '700' }}>Remove Coach</Text>
-              </TouchableOpacity>
-            ) : null}
-          </View>
-        </KeyboardAvoidingView>
-      </Modal>
+      <FabButton onPress={openCreate} theme={theme} />
+
+      <PopupCardModal
+        visible={modalOpen}
+        title={editing ? 'Edit Coach' : 'New Coach'}
+        onClose={() => setModalOpen(false)}
+        theme={theme}
+      >
+        <Text style={[styles.label, { color: theme.textSecondary }]}>Full Name</Text>
+        <TextInput style={[styles.input, { backgroundColor: theme.surfaceElevated, borderColor: 'transparent', color: theme.text }]} value={name} onChangeText={setName} placeholder="Coach Vikram" placeholderTextColor={theme.textMuted} />
+        {!editing ? (
+          <>
+            <Text style={[styles.label, { color: theme.textSecondary }]}>Email</Text>
+            <TextInput style={[styles.input, { backgroundColor: theme.surfaceElevated, borderColor: 'transparent', color: theme.text }]} keyboardType="email-address" autoCapitalize="none" value={email} onChangeText={setEmail} placeholder="vikram@gym.com" placeholderTextColor={theme.textMuted} />
+          </>
+        ) : null}
+        <Text style={[styles.label, { color: theme.textSecondary }]}>Phone</Text>
+        <TextInput style={[styles.input, { backgroundColor: theme.surfaceElevated, borderColor: 'transparent', color: theme.text }]} keyboardType="phone-pad" value={phone} onChangeText={setPhone} placeholder="+91 98765 43210" placeholderTextColor={theme.textMuted} />
+        <Text style={[styles.label, { color: theme.textSecondary }]}>Specialty</Text>
+        <TextInput style={[styles.input, { backgroundColor: theme.surfaceElevated, borderColor: 'transparent', color: theme.text }]} value={qualification} onChangeText={setQualification} placeholder="Strength & Conditioning" placeholderTextColor={theme.textMuted} />
+        <TouchableOpacity style={[styles.primaryBtn, { backgroundColor: theme.primary, marginTop: 18, marginBottom: 4, opacity: saving ? 0.6 : 1 }]} onPress={handleSave} disabled={saving}>
+          {saving ? <ActivityIndicator color={theme.primaryInk} /> : <Text style={{ color: theme.primaryInk, fontWeight: '700', fontSize: 15 }}>{editing ? 'Save Changes' : 'Add Coach'}</Text>}
+        </TouchableOpacity>
+        {editing ? (
+          <TouchableOpacity style={{ paddingVertical: 11, alignItems: 'center', marginTop: 4 }} onPress={() => handleDelete(editing)}>
+            <Text style={{ color: theme.danger, fontWeight: '600' }}>Remove Coach</Text>
+          </TouchableOpacity>
+        ) : null}
+      </PopupCardModal>
     </SafeAreaView>
   );
 }
@@ -473,41 +477,38 @@ export function OutletsScreen() {
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.bg }]}>
       <ScrollView
-        contentContainerStyle={styles.scroll}
+        contentContainerStyle={[styles.scroll, { paddingBottom: 96 }]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor={theme.primary} />}
       >
-        <TouchableOpacity style={[styles.primaryBtn, { backgroundColor: theme.primary }]} onPress={openCreate}>
-          <Text style={{ color: theme.primaryInk, fontWeight: '700', fontSize: 14.5 }}>+ Add New Branch / Outlet</Text>
-        </TouchableOpacity>
-
         {loading ? (
           <ListSkeleton theme={theme} />
         ) : (
           outlets.map((o) => (
-            <View key={o.id} style={[styles.row, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-              <TouchableOpacity onPress={() => openEdit(o)}>
+            <View key={o.id} style={[styles.row, { backgroundColor: theme.surface, borderColor: 'transparent' }]}>
+              <TouchableOpacity activeOpacity={0.7} onPress={() => openEdit(o)}>
                 <View style={styles.rowBetween}>
-                  <Text style={{ color: theme.text, fontWeight: '700', fontSize: 15.5 }}>{o.name}</Text>
-                  <Text style={{ color: o.is_active ? theme.success : theme.danger, fontSize: 11.5, fontWeight: '700' }}>
-                    {o.is_active ? 'ACTIVE' : 'PAUSED'}
+                  <Text style={{ color: theme.text, fontWeight: '600', fontSize: 15.5 }}>{o.name}</Text>
+                  <Text style={{ color: o.is_active ? theme.success : theme.danger, fontSize: 12, fontWeight: '600' }}>
+                    {o.is_active ? 'Active' : 'Paused'}
                   </Text>
                 </View>
-                <Text style={{ color: theme.textMuted, fontSize: 12.5, marginTop: 3 }}>
-                  {o.city || 'Primary Branch'} {o.phone ? `• ${o.phone}` : ''} &middot; Tap to edit
+                <Text style={{ color: theme.textSecondary, fontSize: 12.5, marginTop: 3 }}>
+                  {o.city || 'Primary Branch'}{o.phone ? ` · ${o.phone}` : ''}
                 </Text>
               </TouchableOpacity>
-              <View style={[styles.chipRow, { marginTop: 10 }]}>
+              <View style={[styles.chipRow, { marginTop: 12 }]}>
                 <TouchableOpacity
-                  style={[styles.smallBtn, { borderColor: theme.primary, backgroundColor: 'rgba(247,172,43,0.12)' }]}
+                  style={[styles.smallBtn, { backgroundColor: theme.surfaceElevated, borderColor: 'transparent', flexDirection: 'row', alignItems: 'center', gap: 5 }]}
                   onPress={() => shareQr(o)}
                 >
-                  <Text style={{ color: theme.primary, fontSize: 12, fontWeight: '700' }}>📤 Share Check-In QR Link</Text>
+                  <Ionicons name="share-outline" size={14} color={theme.primary} />
+                  <Text style={{ color: theme.primary, fontSize: 12, fontWeight: '600' }}>Share QR Link</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                  style={[styles.smallBtn, { borderColor: theme.border }]}
+                  style={[styles.smallBtn, { backgroundColor: theme.surfaceElevated, borderColor: 'transparent' }]}
                   onPress={() => Linking.openURL(o.checkin_url)}
                 >
-                  <Text style={{ color: theme.textSecondary, fontSize: 12, fontWeight: '600' }}>Open Link</Text>
+                  <Text style={{ color: theme.textSecondary, fontSize: 12, fontWeight: '500' }}>Open Link</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -515,33 +516,30 @@ export function OutletsScreen() {
         )}
       </ScrollView>
 
-      <Modal visible={modalOpen} transparent animationType="slide" onRequestClose={() => setModalOpen(false)}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalOverlay}>
-          <View style={[styles.modalSheet, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            <View style={styles.rowBetween}>
-              <Text style={[styles.modalTitle, { color: theme.text }]}>{editing ? 'Edit Outlet' : 'Add Outlet'}</Text>
-              <TouchableOpacity onPress={() => setModalOpen(false)}>
-                <Text style={{ color: theme.textMuted, fontWeight: '600' }}>Close</Text>
-              </TouchableOpacity>
-            </View>
-            <Text style={[styles.label, { color: theme.textSecondary }]}>Branch Name *</Text>
-            <TextInput style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]} value={name} onChangeText={setName} placeholder="e.g. Anna Nagar Branch" placeholderTextColor={theme.textMuted} />
-            <Text style={[styles.label, { color: theme.textSecondary }]}>City</Text>
-            <TextInput style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]} value={city} onChangeText={setCity} placeholder="Chennai" placeholderTextColor={theme.textMuted} />
-            <Text style={[styles.label, { color: theme.textSecondary }]}>Phone</Text>
-            <TextInput style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]} keyboardType="phone-pad" value={phone} onChangeText={setPhone} placeholder="+91 98431 99556" placeholderTextColor={theme.textMuted} />
-            {editing ? (
-              <View style={[styles.rowBetween, { marginTop: 14 }]}>
-                <Text style={{ color: theme.text, fontWeight: '600' }}>QR Check-In Active</Text>
-                <Switch value={isActive} onValueChange={setIsActive} trackColor={{ false: theme.border, true: theme.primary }} thumbColor="#FFF" />
-              </View>
-            ) : null}
-            <TouchableOpacity style={[styles.primaryBtn, { backgroundColor: theme.primary, marginTop: 18, opacity: saving ? 0.6 : 1 }]} onPress={handleSave} disabled={saving}>
-              {saving ? <ActivityIndicator color={theme.primaryInk} /> : <Text style={{ color: theme.primaryInk, fontWeight: '700' }}>{editing ? 'Save Changes' : 'Create Outlet'}</Text>}
-            </TouchableOpacity>
+      <FabButton onPress={openCreate} theme={theme} />
+
+      <PopupCardModal
+        visible={modalOpen}
+        title={editing ? 'Edit Outlet' : 'New Outlet'}
+        onClose={() => setModalOpen(false)}
+        theme={theme}
+      >
+        <Text style={[styles.label, { color: theme.textSecondary }]}>Branch Name</Text>
+        <TextInput style={[styles.input, { backgroundColor: theme.surfaceElevated, borderColor: 'transparent', color: theme.text }]} value={name} onChangeText={setName} placeholder="Anna Nagar Branch" placeholderTextColor={theme.textMuted} />
+        <Text style={[styles.label, { color: theme.textSecondary }]}>City</Text>
+        <TextInput style={[styles.input, { backgroundColor: theme.surfaceElevated, borderColor: 'transparent', color: theme.text }]} value={city} onChangeText={setCity} placeholder="Chennai" placeholderTextColor={theme.textMuted} />
+        <Text style={[styles.label, { color: theme.textSecondary }]}>Phone</Text>
+        <TextInput style={[styles.input, { backgroundColor: theme.surfaceElevated, borderColor: 'transparent', color: theme.text }]} keyboardType="phone-pad" value={phone} onChangeText={setPhone} placeholder="+91 98431 99556" placeholderTextColor={theme.textMuted} />
+        {editing ? (
+          <View style={[styles.rowBetween, { marginTop: 14 }]}>
+            <Text style={{ color: theme.text, fontWeight: '500' }}>QR Check-In Active</Text>
+            <Switch value={isActive} onValueChange={setIsActive} trackColor={{ false: theme.surfaceElevated, true: theme.primary }} thumbColor="#FFF" />
           </View>
-        </KeyboardAvoidingView>
-      </Modal>
+        ) : null}
+        <TouchableOpacity style={[styles.primaryBtn, { backgroundColor: theme.primary, marginTop: 18, marginBottom: 4, opacity: saving ? 0.6 : 1 }]} onPress={handleSave} disabled={saving}>
+          {saving ? <ActivityIndicator color={theme.primaryInk} /> : <Text style={{ color: theme.primaryInk, fontWeight: '700', fontSize: 15 }}>{editing ? 'Save Changes' : 'Create Outlet'}</Text>}
+        </TouchableOpacity>
+      </PopupCardModal>
     </SafeAreaView>
   );
 }

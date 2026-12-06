@@ -15,8 +15,17 @@ import {
   View,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { Ionicons } from '@expo/vector-icons';
 import { apiRequest } from '../../api/client';
 import { ListSkeleton } from '../../components/SkeletonCard';
+import {
+  ActionEmptyState,
+  FabButton,
+  formatHumanDate,
+  formatTime12h,
+  InitialsAvatar,
+  PopupCardModal,
+} from '../../components/UiPrimitives';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { hapticError, hapticSuccess, hapticTap, openWhatsApp } from '../../utils/whatsapp';
@@ -124,56 +133,67 @@ export function ExpensesScreen() {
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.bg }]}>
       <ScrollView
-        contentContainerStyle={styles.scroll}
+        contentContainerStyle={[styles.scroll, { paddingBottom: 96 }]}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor={theme.primary} />
         }
       >
-        <TouchableOpacity
-          style={[styles.primaryBtn, { backgroundColor: theme.primary }]}
-          onPress={openCreate}
-        >
-          <Text style={{ color: theme.primaryInk, fontWeight: '700', fontSize: 14.5 }}>+ Log New Expense</Text>
-        </TouchableOpacity>
-
         {loading ? (
           <ListSkeleton theme={theme} />
         ) : (
           <>
             {s ? (
-              <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.primary }]}>
-                <Text style={[styles.eyebrow, { color: theme.primary }]}>CASH REGISTER SUMMARY</Text>
-                <View style={styles.rowBetween}>
-                  <Text style={{ color: theme.textSecondary }}>Today Net (In - Out)</Text>
-                  <Text style={{ color: s.today_net >= 0 ? theme.success : theme.danger, fontWeight: '800', fontSize: 16 }}>
+              <View style={[styles.statStrip, { backgroundColor: theme.surface }]}>
+                <View style={styles.statCol}>
+                  <Text style={[styles.statVal, { color: s.today_net >= 0 ? theme.success : theme.danger }]}>
                     {branding.currency_symbol}{s.today_net}
                   </Text>
+                  <Text style={[styles.statLbl, { color: theme.textSecondary }]}>Today Net</Text>
                 </View>
-                <View style={[styles.rowBetween, { marginTop: 6 }]}>
-                  <Text style={{ color: theme.textMuted, fontSize: 12.5 }}>
-                    Month Income: {branding.currency_symbol}{s.month_income}
+                <View style={[styles.statDivider, { backgroundColor: theme.border }]} />
+                <View style={styles.statCol}>
+                  <Text style={[styles.statVal, { color: theme.text }]}>
+                    {branding.currency_symbol}{s.month_income}
                   </Text>
-                  <Text style={{ color: theme.textMuted, fontSize: 12.5 }}>
-                    Expense: {branding.currency_symbol}{s.month_expense}
+                  <Text style={[styles.statLbl, { color: theme.textSecondary }]}>Month In</Text>
+                </View>
+                <View style={[styles.statDivider, { backgroundColor: theme.border }]} />
+                <View style={styles.statCol}>
+                  <Text style={[styles.statVal, { color: theme.danger }]}>
+                    {branding.currency_symbol}{s.month_expense}
                   </Text>
+                  <Text style={[styles.statLbl, { color: theme.textSecondary }]}>Month Out</Text>
                 </View>
               </View>
             ) : null}
 
             {(data?.expenses || []).length === 0 ? (
-              <Text style={{ color: theme.textMuted, textAlign: 'center', marginTop: 20 }}>No expenses logged yet.</Text>
+              <ActionEmptyState
+                icon="wallet-outline"
+                title="No Expenses Yet"
+                subtitle="Tap + to log rent, utilities, salaries, or daily gym supplies."
+                actionLabel="Log First Expense"
+                onAction={openCreate}
+                theme={theme}
+              />
             ) : (
               data.expenses.map((ex: any) => (
-                <TouchableOpacity key={ex.id} style={[styles.row, { backgroundColor: theme.surface, borderColor: theme.border }]} onPress={() => openEdit(ex)}>
-                  <View style={styles.rowBetween}>
-                    <Text style={{ color: theme.text, fontWeight: '600', fontSize: 15 }}>{ex.title}</Text>
-                    <Text style={{ color: theme.danger, fontWeight: '700' }}>
-                      -{branding.currency_symbol}{ex.amount}
+                <TouchableOpacity
+                  key={ex.id}
+                  activeOpacity={0.7}
+                  style={[styles.cleanRow, { backgroundColor: theme.surface }]}
+                  onPress={() => openEdit(ex)}
+                >
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ color: theme.text, fontWeight: '600', fontSize: 15.5 }}>{ex.title}</Text>
+                    <Text style={{ color: theme.textSecondary, fontSize: 12.5, marginTop: 2 }}>
+                      {ex.category} &middot; {formatHumanDate(ex.date)}
                     </Text>
                   </View>
-                  <Text style={{ color: theme.textMuted, fontSize: 12, marginTop: 3 }}>
-                    {ex.category} &middot; {ex.date} &middot; Tap to edit
+                  <Text style={{ color: theme.danger, fontWeight: '700', fontSize: 15, marginRight: 6, fontVariant: ['tabular-nums'] }}>
+                    -{branding.currency_symbol}{ex.amount}
                   </Text>
+                  <Ionicons name="chevron-forward" size={16} color={theme.textMuted} />
                 </TouchableOpacity>
               ))
             )}
@@ -181,76 +201,73 @@ export function ExpensesScreen() {
         )}
       </ScrollView>
 
-      <Modal visible={modalOpen} transparent animationType="slide" onRequestClose={() => setModalOpen(false)}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalOverlay}>
-          <View style={[styles.modalSheet, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            <View style={styles.rowBetween}>
-              <Text style={[styles.modalTitle, { color: theme.text }]}>{editing ? 'Edit Expense' : 'Log Expense'}</Text>
-              <TouchableOpacity onPress={() => setModalOpen(false)}>
-                <Text style={{ color: theme.textMuted, fontWeight: '600' }}>Close</Text>
-              </TouchableOpacity>
+      <FabButton onPress={openCreate} theme={theme} />
+
+      <PopupCardModal
+        visible={modalOpen}
+        title={editing ? 'Edit Expense' : 'New Expense'}
+        onClose={() => setModalOpen(false)}
+        theme={theme}
+      >
+        {(data?.types || []).length > 0 ? (
+          <>
+            <Text style={[styles.label, { color: theme.textSecondary }]}>Category</Text>
+            <View style={styles.chipRow}>
+              {data.types.map((t: any) => (
+                <TouchableOpacity
+                  key={t.id}
+                  style={[styles.chip, { backgroundColor: typeId === t.id ? theme.primary : theme.surfaceElevated, borderColor: 'transparent' }]}
+                  onPress={() => setTypeId(t.id)}
+                >
+                  <Text style={{ color: typeId === t.id ? theme.primaryInk : theme.textSecondary, fontSize: 12.5, fontWeight: '600' }}>{t.title}</Text>
+                </TouchableOpacity>
+              ))}
             </View>
-            {(data?.types || []).length > 0 ? (
-              <>
-                <Text style={[styles.label, { color: theme.textSecondary }]}>Category</Text>
-                <View style={styles.chipRow}>
-                  {data.types.map((t: any) => (
-                    <TouchableOpacity
-                      key={t.id}
-                      style={[styles.chip, { backgroundColor: typeId === t.id ? theme.primary : theme.bg, borderColor: typeId === t.id ? theme.primary : theme.border }]}
-                      onPress={() => setTypeId(t.id)}
-                    >
-                      <Text style={{ color: typeId === t.id ? theme.primaryInk : theme.textSecondary, fontSize: 12, fontWeight: '600' }}>{t.title}</Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              </>
-            ) : null}
-            <Text style={[styles.label, { color: theme.textSecondary }]}>Title *</Text>
-            <TextInput
-              style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]}
-              placeholder="e.g. Electricity Bill / Cleaning"
-              placeholderTextColor={theme.textMuted}
-              value={title}
-              onChangeText={setTitle}
-            />
-            <Text style={[styles.label, { color: theme.textSecondary }]}>Amount ({branding.currency_symbol}) *</Text>
-            <TextInput
-              style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]}
-              keyboardType="numeric"
-              placeholder="500"
-              placeholderTextColor={theme.textMuted}
-              value={amount}
-              onChangeText={setAmount}
-            />
-            <Text style={[styles.label, { color: theme.textSecondary }]}>Notes</Text>
-            <TextInput
-              style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]}
-              placeholder="Optional receipt notes"
-              placeholderTextColor={theme.textMuted}
-              value={notes}
-              onChangeText={setNotes}
-            />
-            <TouchableOpacity
-              style={[styles.primaryBtn, { backgroundColor: theme.primary, marginTop: 18, opacity: saving ? 0.6 : 1 }]}
-              onPress={handleSave}
-              disabled={saving}
-            >
-              {saving ? <ActivityIndicator color={theme.primaryInk} /> : (
-                <Text style={{ color: theme.primaryInk, fontWeight: '700' }}>{editing ? 'Save Changes' : 'Save Expense'}</Text>
-              )}
-            </TouchableOpacity>
-            {editing ? (
-              <TouchableOpacity
-                style={{ borderRadius: 12, paddingVertical: 12, alignItems: 'center', borderWidth: 1.2, borderColor: theme.danger }}
-                onPress={() => handleDelete(editing)}
-              >
-                <Text style={{ color: theme.danger, fontWeight: '700' }}>Delete Expense</Text>
-              </TouchableOpacity>
-            ) : null}
-          </View>
-        </KeyboardAvoidingView>
-      </Modal>
+          </>
+        ) : null}
+        <Text style={[styles.label, { color: theme.textSecondary }]}>Title</Text>
+        <TextInput
+          style={[styles.input, { backgroundColor: theme.surfaceElevated, borderColor: 'transparent', color: theme.text }]}
+          placeholder="Electricity Bill / Cleaning"
+          placeholderTextColor={theme.textMuted}
+          value={title}
+          onChangeText={setTitle}
+        />
+        <Text style={[styles.label, { color: theme.textSecondary }]}>Amount ({branding.currency_symbol})</Text>
+        <TextInput
+          style={[styles.input, { backgroundColor: theme.surfaceElevated, borderColor: 'transparent', color: theme.text }]}
+          keyboardType="numeric"
+          placeholder="500"
+          placeholderTextColor={theme.textMuted}
+          value={amount}
+          onChangeText={setAmount}
+        />
+        <Text style={[styles.label, { color: theme.textSecondary }]}>Notes</Text>
+        <TextInput
+          style={[styles.input, { backgroundColor: theme.surfaceElevated, borderColor: 'transparent', color: theme.text }]}
+          placeholder="Optional receipt notes"
+          placeholderTextColor={theme.textMuted}
+          value={notes}
+          onChangeText={setNotes}
+        />
+        <TouchableOpacity
+          style={[styles.primaryBtn, { backgroundColor: theme.primary, marginTop: 18, marginBottom: 4, opacity: saving ? 0.6 : 1 }]}
+          onPress={handleSave}
+          disabled={saving}
+        >
+          {saving ? <ActivityIndicator color={theme.primaryInk} /> : (
+            <Text style={{ color: theme.primaryInk, fontWeight: '700', fontSize: 15 }}>{editing ? 'Save Changes' : 'Save Expense'}</Text>
+          )}
+        </TouchableOpacity>
+        {editing ? (
+          <TouchableOpacity
+            style={{ borderRadius: 12, paddingVertical: 12, alignItems: 'center', marginTop: 6 }}
+            onPress={() => handleDelete(editing)}
+          >
+            <Text style={{ color: theme.danger, fontWeight: '600', fontSize: 14.5 }}>Delete Expense</Text>
+          </TouchableOpacity>
+        ) : null}
+      </PopupCardModal>
     </SafeAreaView>
   );
 }
@@ -267,6 +284,7 @@ export function AttendanceFeedScreen() {
   const [refreshing, setRefreshing] = useState(false);
 
   const [pickOpen, setPickOpen] = useState(false);
+  const [visitFilter, setVisitFilter] = useState<'all' | 'in' | 'out'>('all');
   const [query, setQuery] = useState('');
   const [members, setMembers] = useState<any[]>([]);
 
@@ -344,98 +362,158 @@ export function AttendanceFeedScreen() {
     ]);
   };
 
+  const allRecords = data?.records || [];
+  const inGymCount = allRecords.filter((r: any) => !r.checked_out_time).length;
+  const visibleRecords = allRecords.filter((r: any) => {
+    if (visitFilter === 'in') return !r.checked_out_time;
+    if (visitFilter === 'out') return !!r.checked_out_time;
+    return true;
+  });
+
+  const openRowMenu = (r: any) => {
+    hapticTap();
+    const actions: any[] = [
+      { text: 'View Member Profile', onPress: () => navigation.navigate('MemberDetail', { memberId: r.user_id }) },
+    ];
+    if (!r.checked_out_time) {
+      actions.push({ text: 'Mark Check-Out', onPress: () => checkoutRecord(r) });
+    }
+    if (isOwner) {
+      actions.push({ text: 'Delete Check-In', style: 'destructive', onPress: () => deleteRecord(r) });
+    }
+    actions.push({ text: 'Cancel', style: 'cancel' });
+    Alert.alert(r.member_name, `Checked in at ${formatTime12h(r.checked_in_time)}`, actions);
+  };
+
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.bg }]}>
       <ScrollView
-        contentContainerStyle={styles.scroll}
+        contentContainerStyle={[styles.scroll, { paddingBottom: 96 }]}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor={theme.primary} />
         }
       >
-        <TouchableOpacity
-          style={[styles.primaryBtn, { backgroundColor: theme.primary }]}
-          onPress={() => { hapticTap(); setPickOpen(true); }}
-        >
-          <Text style={{ color: theme.primaryInk, fontWeight: '700', fontSize: 14.5 }}>+ Manual Member Check-In</Text>
-        </TouchableOpacity>
+        {/* Top 2-Stat Gym Floor Pulse */}
+        <View style={[styles.statStrip, { backgroundColor: theme.surface }]}>
+          <View style={styles.statCol}>
+            <Text style={[styles.statVal, { color: theme.success }]}>{inGymCount}</Text>
+            <Text style={[styles.statLbl, { color: theme.textSecondary }]}>In Gym Now</Text>
+          </View>
+          <View style={[styles.statDivider, { backgroundColor: theme.border }]} />
+          <View style={styles.statCol}>
+            <Text style={[styles.statVal, { color: theme.text }]}>{allRecords.length}</Text>
+            <Text style={[styles.statLbl, { color: theme.textSecondary }]}>Total Today</Text>
+          </View>
+          <View style={[styles.statDivider, { backgroundColor: theme.border }]} />
+          <View style={styles.statCol}>
+            <Text style={[styles.statVal, { color: theme.primary, fontSize: 15 }]}>
+              {formatHumanDate(data?.date || new Date().toISOString().slice(0, 10))}
+            </Text>
+            <Text style={[styles.statLbl, { color: theme.textSecondary }]}>Date</Text>
+          </View>
+        </View>
 
-        <Text style={{ color: theme.textMuted, fontSize: 12.5, marginBottom: 12 }}>
-          {data?.date || 'Today'} &middot; {data?.count ?? 0} member(s) checked in
-        </Text>
+        {/* Filter Segmented Control */}
+        <View style={[styles.segTrack, { backgroundColor: theme.surface }]}>
+          {(
+            [
+              ['all', `All (${allRecords.length})`],
+              ['in', `In Gym (${inGymCount})`],
+              ['out', `Checked Out (${allRecords.length - inGymCount})`],
+            ] as const
+          ).map(([key, label]) => (
+            <TouchableOpacity
+              key={key}
+              style={[styles.segThumb, visitFilter === key && { backgroundColor: theme.surfaceElevated }]}
+              onPress={() => { hapticTap(); setVisitFilter(key); }}
+            >
+              <Text style={{ color: visitFilter === key ? theme.text : theme.textSecondary, fontSize: 12.5, fontWeight: visitFilter === key ? '600' : '500' }}>
+                {label}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
 
         {loading ? (
           <ListSkeleton theme={theme} />
-        ) : (data?.records || []).length === 0 ? (
-          <Text style={{ color: theme.textMuted, textAlign: 'center', marginTop: 20 }}>No check-ins yet today.</Text>
+        ) : visibleRecords.length === 0 ? (
+          <ActionEmptyState
+            icon="checkmark-circle-outline"
+            title={visitFilter === 'all' ? 'No Check-Ins Yet Today' : 'No Matching Visits'}
+            subtitle="Tap the + button below to manually check in a walk-in member."
+            actionLabel="Manual Check-In"
+            onAction={() => setPickOpen(true)}
+            theme={theme}
+          />
         ) : (
-          data.records.map((r: any) => (
-            <View
-              key={r.id}
-              style={[styles.row, { backgroundColor: theme.surface, borderColor: theme.border }]}
-            >
-              <TouchableOpacity onPress={() => navigation.navigate('MemberDetail', { memberId: r.user_id })}>
-                <View style={styles.rowBetween}>
-                  <Text style={{ color: theme.text, fontWeight: '600', fontSize: 15 }}>{r.member_name}</Text>
-                  <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 12.5 }}>
-                    In {r.checked_in_time}{r.checked_out_time ? ` • Out ${r.checked_out_time}` : ''}
+          visibleRecords.map((r: any) => (
+            <View key={r.id} style={[styles.cleanRow, { backgroundColor: theme.surface }]}>
+              <TouchableOpacity
+                activeOpacity={0.7}
+                style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}
+                onPress={() => navigation.navigate('MemberDetail', { memberId: r.user_id })}
+              >
+                <InitialsAvatar name={r.member_name} size={40} />
+                <View style={{ marginLeft: 12, flex: 1 }}>
+                  <Text style={{ color: theme.text, fontWeight: '600', fontSize: 15.5 }} numberOfLines={1}>
+                    {r.member_name}
+                  </Text>
+                  <Text style={{ color: theme.textSecondary, fontSize: 12.5, marginTop: 2 }}>
+                    In {formatTime12h(r.checked_in_time)}
+                    {r.checked_out_time ? ` · Out ${formatTime12h(r.checked_out_time)}` : ''}
                   </Text>
                 </View>
-                {r.notes ? <Text style={{ color: theme.textMuted, fontSize: 12, marginTop: 2 }}>{r.notes}</Text> : null}
               </TouchableOpacity>
-              <View style={[styles.chipRow, { marginTop: 8 }]}>
-                {!r.checked_out_time ? (
-                  <TouchableOpacity
-                    style={[styles.miniBtn, { borderColor: theme.primary, backgroundColor: 'rgba(247,172,43,0.12)' }]}
-                    onPress={() => checkoutRecord(r)}
-                  >
-                    <Text style={{ color: theme.primary, fontSize: 11.5, fontWeight: '700' }}>Mark Check-Out</Text>
-                  </TouchableOpacity>
-                ) : null}
-                {isOwner ? (
-                  <TouchableOpacity
-                    style={[styles.miniBtn, { borderColor: theme.danger }]}
-                    onPress={() => deleteRecord(r)}
-                  >
-                    <Text style={{ color: theme.danger, fontSize: 11.5, fontWeight: '600' }}>Delete</Text>
-                  </TouchableOpacity>
-                ) : null}
-              </View>
+              {!r.checked_out_time ? (
+                <TouchableOpacity
+                  style={[styles.softPillBtn, { backgroundColor: theme.surfaceElevated }]}
+                  onPress={() => checkoutRecord(r)}
+                >
+                  <Text style={{ color: theme.primary, fontSize: 12, fontWeight: '600' }}>Check Out</Text>
+                </TouchableOpacity>
+              ) : null}
+              <TouchableOpacity style={{ padding: 6, marginLeft: 4 }} onPress={() => openRowMenu(r)}>
+                <Ionicons name="ellipsis-horizontal" size={18} color={theme.textMuted} />
+              </TouchableOpacity>
             </View>
           ))
         )}
       </ScrollView>
 
-      <Modal visible={pickOpen} transparent animationType="slide" onRequestClose={() => setPickOpen(false)}>
-        <View style={styles.modalOverlay}>
-          <View style={[styles.modalSheet, { backgroundColor: theme.surface, borderColor: theme.border, maxHeight: '75%' }]}>
-            <View style={styles.rowBetween}>
-              <Text style={[styles.modalTitle, { color: theme.text }]}>Select Member to Check In</Text>
-              <TouchableOpacity onPress={() => setPickOpen(false)}>
-                <Text style={{ color: theme.textMuted, fontWeight: '600' }}>Close</Text>
-              </TouchableOpacity>
-            </View>
-            <TextInput
-              style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text, marginBottom: 10 }]}
-              placeholder="Search member name or phone..."
-              placeholderTextColor={theme.textMuted}
-              value={query}
-              onChangeText={setQuery}
-            />
-            <ScrollView>
-              {members.map((m) => (
-                <TouchableOpacity
-                  key={m.id}
-                  style={[styles.row, { backgroundColor: theme.bg, borderColor: theme.border }]}
-                  onPress={() => checkInMember(m)}
-                >
-                  <Text style={{ color: theme.text, fontWeight: '600' }}>{m.name}</Text>
-                  <Text style={{ color: theme.textMuted, fontSize: 12 }}>{m.plan} {m.phone ? `• ${m.phone}` : ''}</Text>
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
-          </View>
+      <FabButton onPress={() => setPickOpen(true)} theme={theme} />
+
+      <PopupCardModal visible={pickOpen} title="Manual Check-In" onClose={() => setPickOpen(false)} theme={theme}>
+        <View style={[styles.searchWrap, { backgroundColor: theme.surfaceElevated }]}>
+          <Ionicons name="search" size={16} color={theme.textMuted} />
+          <TextInput
+            style={{ flex: 1, color: theme.text, fontSize: 15, paddingVertical: 8 }}
+            placeholder="Search member name or phone..."
+            placeholderTextColor={theme.textMuted}
+            value={query}
+            onChangeText={setQuery}
+          />
         </View>
-      </Modal>
+        {members.length === 0 ? (
+          <Text style={{ color: theme.textMuted, textAlign: 'center', paddingVertical: 20 }}>No members found.</Text>
+        ) : (
+          members.map((m) => (
+            <TouchableOpacity
+              key={m.id}
+              style={[styles.cleanRow, { backgroundColor: theme.surfaceElevated, marginBottom: 8 }]}
+              onPress={() => checkInMember(m)}
+            >
+              <InitialsAvatar name={m.name} size={34} />
+              <View style={{ marginLeft: 10, flex: 1 }}>
+                <Text style={{ color: theme.text, fontWeight: '600', fontSize: 14.5 }}>{m.name}</Text>
+                <Text style={{ color: theme.textSecondary, fontSize: 12 }}>
+                  {m.plan} {m.phone ? `· ${m.phone}` : ''}
+                </Text>
+              </View>
+              <Ionicons name="add-circle" size={22} color={theme.primary} />
+            </TouchableOpacity>
+          ))
+        )}
+      </PopupCardModal>
     </SafeAreaView>
   );
 }
@@ -708,4 +786,34 @@ const styles = StyleSheet.create({
   modalTitle: { fontSize: 18, fontWeight: '700', marginBottom: 12 },
   label: { fontSize: 12.5, fontWeight: '600', marginTop: 10, marginBottom: 5 },
   input: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 13, paddingVertical: 10, fontSize: 14.5 },
+  statStrip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: 14,
+    paddingVertical: 14,
+    paddingHorizontal: 10,
+    marginBottom: 14,
+  },
+  statCol: { flex: 1, alignItems: 'center' },
+  statVal: { fontSize: 18, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  statLbl: { fontSize: 11.5, marginTop: 2 },
+  statDivider: { width: StyleSheet.hairlineWidth, height: 28 },
+  segTrack: { flexDirection: 'row', borderRadius: 10, padding: 3, marginBottom: 14 },
+  segThumb: { flex: 1, paddingVertical: 7, borderRadius: 8, alignItems: 'center' },
+  cleanRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: 13,
+    padding: 13,
+    marginBottom: 10,
+  },
+  softPillBtn: { paddingHorizontal: 11, paddingVertical: 6, borderRadius: 8 },
+  searchWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    marginBottom: 12,
+  },
 });

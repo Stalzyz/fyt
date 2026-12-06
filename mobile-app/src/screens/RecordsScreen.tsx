@@ -19,7 +19,7 @@ import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { apiRequest } from '../api/client';
 import { ListSkeleton } from '../components/SkeletonCard';
-import { InitialsAvatar, SearchableMemberPicker, StatusPill } from '../components/UiPrimitives';
+import { FabButton, InitialsAvatar, PopupCardModal, SearchableMemberPicker, StatusPill } from '../components/UiPrimitives';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { hapticError, hapticSuccess, hapticTap, openWhatsApp } from '../utils/whatsapp';
@@ -513,32 +513,22 @@ export default function RecordsScreen() {
           )
         ) : (
           <>
-            <TouchableOpacity
-              style={[styles.payBtn, { backgroundColor: theme.primary, marginTop: 0, marginBottom: 12, paddingVertical: 12 }]}
-              onPress={() => {
-                hapticTap();
-                if (!invMemberId && data?.members?.length) setInvMemberId(data.members[0].id);
-                setCreateInvOpen(true);
-              }}
-            >
-              <Text style={{ color: theme.primaryInk, fontSize: 14, fontWeight: '700' }}>+ Create Custom Invoice</Text>
-            </TouchableOpacity>
             {ownerInvoices.length === 0 ? (
-              <EmptyState text="No invoices created yet." theme={theme} />
+              <EmptyState text="No invoices yet. Tap + to create one." theme={theme} />
             ) : (
               ownerInvoices.map((inv: any) => (
-                <View key={inv.id} style={[styles.row, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+                <View key={inv.id} style={[styles.row, { backgroundColor: theme.surface, borderColor: 'transparent' }]}>
                   <TouchableOpacity onPress={() => setSelectedInvoice(inv)}>
                     <View style={styles.rowBetween}>
                       <Text style={[styles.rowTitle, { color: theme.text }]}>
                         {inv.invoice_no} &middot; {inv.member_name}
                       </Text>
-                      <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 14.5 }}>
+                      <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 15, fontVariant: ['tabular-nums'] }}>
                         {branding.currency_symbol}{inv.total}
                       </Text>
                     </View>
                     <View style={[styles.rowBetween, { marginTop: 4 }]}>
-                      <Text style={{ color: theme.textMuted, fontSize: 12 }}>
+                      <Text style={{ color: theme.textSecondary, fontSize: 12.5 }}>
                         Due: {branding.currency_symbol}{inv.due} &middot; {inv.date}
                       </Text>
                       <Text style={{ color: statusColor(inv.status), fontSize: 11.5, fontWeight: '700', textTransform: 'uppercase' }}>
@@ -552,14 +542,14 @@ export default function RecordsScreen() {
                         style={[styles.payBtn, { flex: 1, marginTop: 0, backgroundColor: theme.primary }]}
                         onPress={() => openPayModal(inv)}
                       >
-                        <Text style={{ color: theme.primaryInk, fontSize: 12, fontWeight: '700' }}>
+                        <Text style={{ color: theme.primaryInk, fontSize: 12.5, fontWeight: '700' }}>
                           Record Pay ({branding.currency_symbol}{inv.due})
                         </Text>
                       </TouchableOpacity>
                     ) : null}
                     {inv.member_phone ? (
                       <TouchableOpacity
-                        style={[styles.waAction, { flex: 1, marginTop: 0, borderColor: theme.success, backgroundColor: 'rgba(34,201,133,0.12)' }]}
+                        style={[styles.waAction, { flex: 1, marginTop: 0, borderColor: 'transparent', backgroundColor: theme.surfaceElevated, flexDirection: 'row', justifyContent: 'center', gap: 5 }]}
                         onPress={() =>
                           openWhatsApp(
                             inv.member_phone,
@@ -567,7 +557,8 @@ export default function RecordsScreen() {
                           )
                         }
                       >
-                        <Text style={{ color: theme.success, fontSize: 12, fontWeight: '700' }}>💬 WhatsApp Receipt</Text>
+                        <Ionicons name="logo-whatsapp" size={15} color={theme.success} />
+                        <Text style={{ color: theme.success, fontSize: 12, fontWeight: '600' }}>Receipt</Text>
                       </TouchableOpacity>
                     ) : null}
                   </View>
@@ -577,6 +568,16 @@ export default function RecordsScreen() {
           </>
         )}
       </ScrollView>
+
+      {!isMember && ownerTab === 'invoices' ? (
+        <FabButton
+          theme={theme}
+          onPress={() => {
+            if (!invMemberId && data?.members?.length) setInvMemberId(data.members[0].id);
+            setCreateInvOpen(true);
+          }}
+        />
+      ) : null}
 
       {/* Invoice Detail Modal */}
       <Modal visible={!!selectedInvoice} transparent animationType="slide" onRequestClose={() => setSelectedInvoice(null)}>
@@ -642,76 +643,70 @@ export default function RecordsScreen() {
         </View>
       </Modal>
 
-      {/* Owner Custom Invoice Builder Modal */}
-      <Modal visible={createInvOpen} transparent animationType="slide" onRequestClose={() => setCreateInvOpen(false)}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalOverlay}>
-          <View style={[styles.modalSheet, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            <View style={styles.rowBetween}>
-              <Text style={[styles.modalTitle, { color: theme.text }]}>Create Custom Invoice</Text>
-              <TouchableOpacity onPress={() => setCreateInvOpen(false)}>
-                <Text style={{ color: theme.textMuted, fontSize: 15, fontWeight: '600' }}>Close</Text>
+      {/* Owner Custom Invoice Builder Popup Card */}
+      <PopupCardModal
+        visible={createInvOpen}
+        title="New Invoice"
+        onClose={() => setCreateInvOpen(false)}
+        theme={theme}
+      >
+        <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Member</Text>
+        <SearchableMemberPicker
+          members={data?.members || []}
+          selectedId={invMemberId}
+          onSelect={setInvMemberId}
+          theme={theme}
+          placeholder="Search & select member"
+        />
+
+        <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Item / Description</Text>
+        <TextInput
+          style={[styles.input, { backgroundColor: theme.surfaceElevated, borderColor: 'transparent', color: theme.text }]}
+          value={invTitle}
+          onChangeText={setInvTitle}
+          placeholder="Personal Training / Monthly Fee"
+          placeholderTextColor={theme.textMuted}
+        />
+
+        <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Amount ({branding.currency_symbol})</Text>
+        <TextInput
+          style={[styles.input, { backgroundColor: theme.surfaceElevated, borderColor: 'transparent', color: theme.text }]}
+          keyboardType="numeric"
+          value={invAmount}
+          onChangeText={setInvAmount}
+          placeholder="2000"
+          placeholderTextColor={theme.textMuted}
+        />
+
+        <View style={[styles.rowBetween, { marginTop: 14 }]}>
+          <Text style={{ color: theme.text, fontWeight: '500' }}>Mark Paid Immediately</Text>
+          <Switch value={invMarkPaid} onValueChange={setInvMarkPaid} trackColor={{ false: theme.surfaceElevated, true: theme.primary }} thumbColor="#FFF" />
+        </View>
+
+        {invMarkPaid ? (
+          <View style={[styles.chipRow, { marginTop: 10 }]}>
+            {['UPI', 'Cash', 'Card'].map((mode) => (
+              <TouchableOpacity
+                key={mode}
+                style={[styles.chip, { backgroundColor: invPayMode === mode ? theme.primary : theme.surfaceElevated, borderColor: 'transparent' }]}
+                onPress={() => setInvPayMode(mode)}
+              >
+                <Text style={{ color: invPayMode === mode ? theme.primaryInk : theme.textSecondary, fontWeight: '600', fontSize: 12.5 }}>{mode}</Text>
               </TouchableOpacity>
-            </View>
-            <ScrollView style={{ maxHeight: 400 }} showsVerticalScrollIndicator={false}>
-              <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Select Member *</Text>
-              <SearchableMemberPicker
-                members={data?.members || []}
-                selectedId={invMemberId}
-                onSelect={setInvMemberId}
-                theme={theme}
-                placeholder="Search & select member"
-              />
-
-              <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Item / Description *</Text>
-              <TextInput
-                style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]}
-                value={invTitle}
-                onChangeText={setInvTitle}
-                placeholder="e.g. Personal Training / Monthly Fee"
-                placeholderTextColor={theme.textMuted}
-              />
-
-              <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Amount ({branding.currency_symbol}) *</Text>
-              <TextInput
-                style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]}
-                keyboardType="numeric"
-                value={invAmount}
-                onChangeText={setInvAmount}
-                placeholder="2000"
-                placeholderTextColor={theme.textMuted}
-              />
-
-              <View style={[styles.rowBetween, { marginTop: 14 }]}>
-                <Text style={{ color: theme.text, fontWeight: '600' }}>Mark Paid Immediately</Text>
-                <Switch value={invMarkPaid} onValueChange={setInvMarkPaid} trackColor={{ false: theme.border, true: theme.primary }} thumbColor="#FFF" />
-              </View>
-
-              {invMarkPaid ? (
-                <View style={[styles.chipRow, { marginTop: 10 }]}>
-                  {['UPI', 'Cash', 'Card'].map((mode) => (
-                    <TouchableOpacity
-                      key={mode}
-                      style={[styles.chip, { backgroundColor: invPayMode === mode ? theme.primary : theme.bg, borderColor: invPayMode === mode ? theme.primary : theme.border }]}
-                      onPress={() => setInvPayMode(mode)}
-                    >
-                      <Text style={{ color: invPayMode === mode ? theme.primaryInk : theme.textSecondary, fontWeight: '600', fontSize: 12 }}>{mode}</Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              ) : null}
-            </ScrollView>
-            <TouchableOpacity
-              style={[styles.submitBtn, { backgroundColor: theme.primary, opacity: creatingInv ? 0.6 : 1 }]}
-              onPress={handleCreateInvoice}
-              disabled={creatingInv}
-            >
-              {creatingInv ? <ActivityIndicator color={theme.primaryInk} /> : (
-                <Text style={[styles.submitText, { color: theme.primaryInk }]}>Create Invoice</Text>
-              )}
-            </TouchableOpacity>
+            ))}
           </View>
-        </KeyboardAvoidingView>
-      </Modal>
+        ) : null}
+
+        <TouchableOpacity
+          style={[styles.submitBtn, { backgroundColor: theme.primary, opacity: creatingInv ? 0.6 : 1 }]}
+          onPress={handleCreateInvoice}
+          disabled={creatingInv}
+        >
+          {creatingInv ? <ActivityIndicator color={theme.primaryInk} /> : (
+            <Text style={[styles.submitText, { color: theme.primaryInk }]}>Create Invoice</Text>
+          )}
+        </TouchableOpacity>
+      </PopupCardModal>
 
       {/* Owner Record Payment Modal */}
       <Modal visible={!!payInvoice} transparent animationType="slide" onRequestClose={() => setPayInvoice(null)}>
