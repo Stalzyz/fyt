@@ -18,15 +18,24 @@ import {
 import { apiRequest } from '../api/client';
 import { DashboardSkeleton } from '../components/SkeletonCard';
 import { useAuth } from '../context/AuthContext';
+import { loadCachedPass, saveCachedPass } from '../utils/nativeFeatures';
 import { hapticError, hapticSuccess, hapticTap, openWhatsApp } from '../utils/whatsapp';
 
 export default function DashboardScreen() {
-  const { user, branding, theme } = useAuth();
+  const { user, branding, theme, offlineMode } = useAuth();
   const [data, setData] = useState<any>(null);
   const [plans, setPlans] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [usingCache, setUsingCache] = useState(false);
+
+  // Push Broadcast modal state (Owner / Staff)
+  const [broadcastOpen, setBroadcastOpen] = useState(false);
+  const [bTitle, setBTitle] = useState('');
+  const [bMessage, setBMessage] = useState('');
+  const [bAudience, setBAudience] = useState<'all' | 'active' | 'expiring'>('all');
+  const [sendingBroadcast, setSendingBroadcast] = useState(false);
 
   // Quick Add Member modal state
   const [memberModalOpen, setMemberModalOpen] = useState(false);
@@ -54,13 +63,22 @@ export default function DashboardScreen() {
       setError(null);
       const res = await apiRequest('/dashboard');
       setData(res);
+      setUsingCache(false);
+      saveCachedPass(res).catch(() => {});
       if (isOwnerOrStaff) {
         apiRequest('/owner/plans')
           .then((pRes) => setPlans(pRes.plans || []))
           .catch(() => {});
       }
     } catch (err: any) {
-      setError(err?.message || 'Unable to load dashboard.');
+      const cached = await loadCachedPass();
+      if (cached) {
+        setData(cached);
+        setUsingCache(true);
+        setError(null);
+      } else {
+        setError(err?.message || 'Unable to load dashboard.');
+      }
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -137,6 +155,34 @@ export default function DashboardScreen() {
     }
   };
 
+  const handleSendBroadcast = async () => {
+    if (!bTitle.trim() || !bMessage.trim()) {
+      Alert.alert('Missing Content', 'Please enter an announcement title and message.');
+      return;
+    }
+    setSendingBroadcast(true);
+    try {
+      const res = await apiRequest<{ message: string }>('/owner/broadcast', {
+        method: 'POST',
+        body: {
+          title: bTitle.trim(),
+          message: bMessage.trim(),
+          audience: bAudience,
+        },
+      });
+      await hapticSuccess();
+      setBroadcastOpen(false);
+      setBTitle('');
+      setBMessage('');
+      Alert.alert('Broadcast Sent', res.message);
+    } catch (err: any) {
+      await hapticError();
+      Alert.alert('Broadcast Failed', err?.message || 'Unable to send push announcement.');
+    } finally {
+      setSendingBroadcast(false);
+    }
+  };
+
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.bg }]}>
       <ScrollView
@@ -166,6 +212,19 @@ export default function DashboardScreen() {
             <Image source={{ uri: branding.logo_url }} style={styles.logo} resizeMode="contain" />
           ) : null}
         </View>
+
+        {offlineMode || usingCache ? (
+          <View
+            style={[
+              styles.card,
+              { backgroundColor: 'rgba(247,172,43,0.12)', borderColor: theme.primary, paddingVertical: 10 },
+            ]}
+          >
+            <Text style={{ color: theme.primary, fontSize: 12.5, fontWeight: '600' }}>
+              Offline Mode — showing your saved membership pass. Pull down to refresh when back online.
+            </Text>
+          </View>
+        ) : null}
 
         {loading ? (
           <DashboardSkeleton theme={theme} />
@@ -342,6 +401,22 @@ export default function DashboardScreen() {
               </TouchableOpacity>
             </View>
 
+            <TouchableOpacity
+              style={[
+                styles.broadcastBar,
+                { backgroundColor: theme.surface, borderColor: theme.border },
+              ]}
+              onPress={() => {
+                hapticTap();
+                setBroadcastOpen(true);
+              }}
+            >
+              <Text style={{ color: theme.text, fontWeight: '700', fontSize: 13.5 }}>
+                📣 Send Push Announcement to Members
+              </Text>
+              <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 12.5 }}>Send &rarr;</Text>
+            </TouchableOpacity>
+
             <View style={styles.kpiGrid}>
               <KpiBox label="Active Members" value={String(data?.stats?.total_members ?? 0)} theme={theme} />
               <KpiBox label="Today Check-Ins" value={String(data?.stats?.today_checkins ?? 0)} theme={theme} />
@@ -377,7 +452,35 @@ export default function DashboardScreen() {
                   : m.days_left === 0
                   ? 'Expires Today'
                   : `${m.days_left}d left`;
-                return (
+                const handleSendBroadcast = async () => {
+    if (!bTitle.trim() || !bMessage.trim()) {
+      Alert.alert('Missing Content', 'Please enter an announcement title and message.');
+      return;
+    }
+    setSendingBroadcast(true);
+    try {
+      const res = await apiRequest<{ message: string }>('/owner/broadcast', {
+        method: 'POST',
+        body: {
+          title: bTitle.trim(),
+          message: bMessage.trim(),
+          audience: bAudience,
+        },
+      });
+      await hapticSuccess();
+      setBroadcastOpen(false);
+      setBTitle('');
+      setBMessage('');
+      Alert.alert('Broadcast Sent', res.message);
+    } catch (err: any) {
+      await hapticError();
+      Alert.alert('Broadcast Failed', err?.message || 'Unable to send push announcement.');
+    } finally {
+      setSendingBroadcast(false);
+    }
+  };
+
+  return (
                   <View
                     key={m.id}
                     style={[styles.listRow, { backgroundColor: theme.surface, borderColor: theme.border }]}
@@ -625,6 +728,87 @@ export default function DashboardScreen() {
           </View>
         </KeyboardAvoidingView>
       </Modal>
+
+      {/* Owner Push Broadcast Modal */}
+      <Modal visible={broadcastOpen} transparent animationType="slide" onRequestClose={() => setBroadcastOpen(false)}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalOverlay}>
+          <View style={[styles.modalSheet, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            <View style={styles.rowBetween}>
+              <Text style={[styles.modalTitle, { color: theme.text }]}>Push Announcement</Text>
+              <TouchableOpacity onPress={() => setBroadcastOpen(false)}>
+                <Text style={{ color: theme.textMuted, fontSize: 15, fontWeight: '600' }}>Close</Text>
+              </TouchableOpacity>
+            </View>
+
+            <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Target Audience</Text>
+            <View style={styles.chipRow}>
+              {(
+                [
+                  ['all', 'All Members'],
+                  ['active', 'Active Only'],
+                  ['expiring', 'Expiring (±7d)'],
+                ] as ['all' | 'active' | 'expiring', string][]
+              ).map(([key, label]) => (
+                <TouchableOpacity
+                  key={key}
+                  style={[
+                    styles.chip,
+                    {
+                      backgroundColor: bAudience === key ? theme.primary : theme.bg,
+                      borderColor: bAudience === key ? theme.primary : theme.border,
+                    },
+                  ]}
+                  onPress={() => setBAudience(key)}
+                >
+                  <Text
+                    style={{
+                      color: bAudience === key ? theme.primaryInk : theme.textSecondary,
+                      fontWeight: '600',
+                      fontSize: 12.5,
+                    }}
+                  >
+                    {label}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Title *</Text>
+            <TextInput
+              style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]}
+              placeholder="e.g. Sunday Holiday Notice / Special Offer"
+              placeholderTextColor={theme.textMuted}
+              value={bTitle}
+              onChangeText={setBTitle}
+            />
+
+            <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Message *</Text>
+            <TextInput
+              style={[
+                styles.input,
+                { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text, height: 84, textAlignVertical: 'top' },
+              ]}
+              placeholder="Write your announcement for members..."
+              placeholderTextColor={theme.textMuted}
+              multiline
+              value={bMessage}
+              onChangeText={setBMessage}
+            />
+
+            <TouchableOpacity
+              style={[styles.submitBtn, { backgroundColor: theme.primary, opacity: sendingBroadcast ? 0.6 : 1 }]}
+              onPress={handleSendBroadcast}
+              disabled={sendingBroadcast}
+            >
+              {sendingBroadcast ? (
+                <ActivityIndicator color={theme.primaryInk} />
+              ) : (
+                <Text style={[styles.submitText, { color: theme.primaryInk }]}>Send Push Notification</Text>
+              )}
+            </TouchableOpacity>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -656,9 +840,19 @@ const styles = StyleSheet.create({
   stripRow: { flexDirection: 'row', justifyContent: 'space-between' },
   stripCol: { alignItems: 'center', width: 20 },
   stripDot: { width: 20, height: 20, borderRadius: 6, justifyContent: 'center', alignItems: 'center' },
-  quickActionRow: { flexDirection: 'row', gap: 10, marginBottom: 16 },
+  quickActionRow: { flexDirection: 'row', gap: 10, marginBottom: 10 },
   quickBtn: { flex: 1, paddingVertical: 12, borderRadius: 12, alignItems: 'center' },
   quickBtnText: { fontSize: 14, fontWeight: '700' },
+  broadcastBar: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderRadius: 12,
+    borderWidth: 1,
+    marginBottom: 16,
+  },
   kpiGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   kpiCard: { width: '47.5%', borderRadius: 14, borderWidth: 1, padding: 15 },
   kpiVal: { fontSize: 20, fontWeight: '700', marginBottom: 4 },

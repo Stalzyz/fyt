@@ -1,6 +1,16 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { apiRequest, clearStoredToken, getStoredToken, saveStoredToken } from '../api/client';
 import { BrandTheme, DEFAULT_THEME } from '../theme/colors';
+import {
+  clearOfflineCache,
+  getBiometricEnabled,
+  isBiometricSupported,
+  loadCachedSession,
+  promptBiometricUnlock,
+  registerPushTokenIfAvailable,
+  saveCachedSession,
+  setBiometricEnabled,
+} from '../utils/nativeFeatures';
 
 export type AppRole = 'member' | 'coach' | 'owner' | 'super_admin';
 
@@ -28,8 +38,15 @@ interface AuthContextValue {
   branding: OrgBranding;
   theme: BrandTheme;
   loading: boolean;
+  offlineMode: boolean;
+  biometricAvailable: boolean;
+  biometricEnabled: boolean;
+  biometricLocked: boolean;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
+  unlockWithBiometrics: () => Promise<boolean>;
+  toggleBiometricLock: (next: boolean) => Promise<boolean>;
+  updateUserLocal: (nextUser: MobileUser) => void;
 }
 
 const DEFAULT_BRANDING: OrgBranding = {
@@ -46,14 +63,25 @@ const AuthContext = createContext<AuthContextValue>({
   branding: DEFAULT_BRANDING,
   theme: DEFAULT_THEME,
   loading: true,
+  offlineMode: false,
+  biometricAvailable: false,
+  biometricEnabled: false,
+  biometricLocked: false,
   signIn: async () => {},
   signOut: async () => {},
+  unlockWithBiometrics: async () => false,
+  toggleBiometricLock: async () => false,
+  updateUserLocal: () => {},
 });
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<MobileUser | null>(null);
   const [branding, setBranding] = useState<OrgBranding>(DEFAULT_BRANDING);
   const [loading, setLoading] = useState(true);
+  const [offlineMode, setOfflineMode] = useState(false);
+  const [biometricAvailable, setBiometricAvailable] = useState(false);
+  const [biometricEnabled, setBiometricEnabledState] = useState(false);
+  const [biometricLocked, setBiometricLocked] = useState(false);
 
   const theme: BrandTheme = {
     ...DEFAULT_THEME,
@@ -65,14 +93,44 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     (async () => {
       try {
-        const token = await getStoredToken();
+        const [supported, enabled, token] = await Promise.all([
+          isBiometricSupported(),
+          getBiometricEnabled(),
+          getStoredToken(),
+        ]);
+        setBiometricAvailable(supported);
+        setBiometricEnabledState(supported && enabled);
+
         if (token) {
-          const res = await apiRequest<{ user: MobileUser; branding: OrgBranding }>('/me', { token });
-          setUser(res.user);
-          if (res.branding) setBranding(res.branding);
+          try {
+            const res = await apiRequest<{ user: MobileUser; branding: OrgBranding }>('/me', { token });
+            setUser(res.user);
+            if (res.branding) setBranding(res.branding);
+            setOfflineMode(false);
+            await saveCachedSession(res.user, res.branding || DEFAULT_BRANDING);
+            if (supported && enabled) {
+              setBiometricLocked(true);
+            }
+            registerPushTokenIfAvailable().catch(() => {});
+          } catch (err: any) {
+            const msg = String(err?.message || '').toLowerCase();
+            if (msg.includes('unauthenticated') || msg.includes('401')) {
+              await clearStoredToken();
+              await clearOfflineCache();
+            } else {
+              // Offline fallback: restore cached pass so member can still view Digital Pass
+              const cached = await loadCachedSession();
+              if (cached?.user) {
+                setUser(cached.user);
+                if (cached.branding) setBranding(cached.branding);
+                setOfflineMode(true);
+                if (supported && enabled) {
+                  setBiometricLocked(true);
+                }
+              }
+            }
+          }
         }
-      } catch {
-        await clearStoredToken();
       } finally {
         setLoading(false);
       }
@@ -88,22 +146,68 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     await saveStoredToken(res.token);
     setUser(res.user);
     if (res.branding) setBranding(res.branding);
+    setOfflineMode(false);
+    setBiometricLocked(false);
+    await saveCachedSession(res.user, res.branding || DEFAULT_BRANDING);
+    registerPushTokenIfAvailable().catch(() => {});
   };
 
   const signOut = async () => {
     try {
+      await apiRequest('/device-token', { method: 'POST', body: { expo_push_token: null } });
       await apiRequest('/logout', { method: 'POST' });
     } catch {
       // ignore network error on logout
     } finally {
       await clearStoredToken();
+      await clearOfflineCache();
       setUser(null);
       setBranding(DEFAULT_BRANDING);
+      setOfflineMode(false);
+      setBiometricEnabledState(false);
+      setBiometricLocked(false);
     }
   };
 
+  const unlockWithBiometrics = async () => {
+    const ok = await promptBiometricUnlock();
+    if (ok) setBiometricLocked(false);
+    return ok;
+  };
+
+  const toggleBiometricLock = async (next: boolean) => {
+    if (next) {
+      const ok = await promptBiometricUnlock();
+      if (!ok) return false;
+    }
+    await setBiometricEnabled(next);
+    setBiometricEnabledState(next);
+    return true;
+  };
+
+  const updateUserLocal = (nextUser: MobileUser) => {
+    setUser(nextUser);
+    saveCachedSession(nextUser, branding).catch(() => {});
+  };
+
   return (
-    <AuthContext.Provider value={{ user, branding, theme, loading, signIn, signOut }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        branding,
+        theme,
+        loading,
+        offlineMode,
+        biometricAvailable,
+        biometricEnabled,
+        biometricLocked,
+        signIn,
+        signOut,
+        unlockWithBiometrics,
+        toggleBiometricLock,
+        updateUserLocal,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

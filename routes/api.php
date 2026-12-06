@@ -43,5 +43,9 @@ Route::prefix('v1')->group(function () {
         Route::post('/owner/enquiries', [\App\Http\Controllers\Api\MobileApiController::class, 'storeOwnerEnquiry']);
         Route::get('/owner/invoices', [\App\Http\Controllers\Api\MobileApiController::class, 'ownerInvoices']);
         Route::post('/owner/invoices/{id}/pay', [\App\Http\Controllers\Api\MobileApiController::class, 'payOwnerInvoice']);
+        Route::post('/device-token', [\App\Http\Controllers\Api\MobileApiController::class, 'registerDeviceToken']);
+        Route::put('/profile', [\App\Http\Controllers\Api\MobileApiController::class, 'updateProfile']);
+        Route::post('/profile/password', [\App\Http\Controllers\Api\MobileApiController::class, 'changePassword']);
+        Route::post('/owner/broadcast', [\App\Http\Controllers\Api\MobileApiController::class, 'ownerBroadcast']);
     });
 });

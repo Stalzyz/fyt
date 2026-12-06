@@ -21,7 +21,7 @@ export async function clearStoredToken(): Promise<void> {
 
 export async function apiRequest<T = any>(
   path: string,
-  options: { method?: 'GET' | 'POST'; body?: Record<string, any>; token?: string | null } = {}
+  options: { method?: 'GET' | 'POST' | 'PUT' | 'DELETE'; body?: Record<string, any>; token?: string | null } = {}
 ): Promise<T> {
   const token = options.token !== undefined ? options.token : await getStoredToken();
   const headers: Record<string, string> = {

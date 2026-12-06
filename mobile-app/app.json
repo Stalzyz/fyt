@@ -15,7 +15,8 @@
       "supportsTablet": true,
       "bundleIdentifier": "in.grekam.bengrid",
       "infoPlist": {
-        "NSCameraUsageDescription": "Bengrid uses your camera to scan gym outlet QR codes for instant attendance check-in."
+        "NSCameraUsageDescription": "Bengrid uses your camera to scan gym outlet QR codes for instant attendance check-in.",
+        "NSFaceIDUsageDescription": "Bengrid uses Face ID to quickly and securely unlock your gym account."
       }
     },
     "android": {
@@ -25,7 +26,10 @@
         "backgroundColor": "#141517"
       },
       "permissions": [
-        "android.permission.CAMERA"
+        "android.permission.CAMERA",
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT",
+        "android.permission.POST_NOTIFICATIONS"
       ]
     },
     "plugins": [
@@ -35,6 +39,13 @@
           "cameraPermission": "Allow Bengrid to access your camera to scan gym check-in QR codes."
         }
       ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow Bengrid to use Face ID to unlock your app."
+        }
+      ],
+      "expo-notifications",
       "expo-secure-store"
     ]
   }

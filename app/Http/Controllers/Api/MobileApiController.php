@@ -18,6 +18,7 @@ use App\Models\Subscription;
 use App\Models\TraineeDetail;
 use App\Models\User;
 use App\Models\Workout;
+use App\Services\ExpoPushService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -764,6 +765,117 @@ class MobileApiController extends Controller
             'message' => 'Payment recorded successfully!',
             'status' => $invoice->status,
             'due' => max(0, (float) $invoice->getInvoiceTotalDueAmount()),
+        ]);
+    }
+
+    public function registerDeviceToken(Request $request)
+    {
+        $data = $request->validate([
+            'expo_push_token' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $user = $request->user();
+        $user->expo_push_token = ! empty($data['expo_push_token']) ? trim($data['expo_push_token']) : null;
+        $user->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => $user->expo_push_token ? 'Push notifications enabled.' : 'Push token cleared.',
+        ]);
+    }
+
+    public function updateProfile(Request $request)
+    {
+        $user = $request->user();
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'phone_number' => ['nullable', 'string', 'max:30'],
+        ]);
+
+        $user->name = trim($data['name']);
+        $user->phone_number = isset($data['phone_number']) ? trim((string) $data['phone_number']) : $user->phone_number;
+        $user->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Profile updated successfully.',
+            'user' => $this->userPayload($user),
+        ]);
+    }
+
+    public function changePassword(Request $request)
+    {
+        $user = $request->user();
+        $data = $request->validate([
+            'current_password' => ['required', 'string'],
+            'new_password' => ['required', 'string', 'min:6', 'max:64'],
+        ]);
+
+        if (! Hash::check($data['current_password'], $user->password)) {
+            return response()->json(['success' => false, 'message' => 'Current password is incorrect.'], 422);
+        }
+
+        $user->password = Hash::make($data['new_password']);
+        $user->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Password updated successfully.',
+        ]);
+    }
+
+    public function ownerBroadcast(Request $request, ExpoPushService $pushService)
+    {
+        $user = $request->user();
+        if (! $this->ensureOwnerOrStaff($user)) {
+            return response()->json(['success' => false, 'message' => 'Owner or staff access required.'], 403);
+        }
+
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:120'],
+            'message' => ['required', 'string', 'max:500'],
+            'audience' => ['nullable', 'in:all,active,expiring'],
+        ]);
+
+        $orgId = $this->orgIdFor($user);
+        $audience = $data['audience'] ?? 'all';
+        $today = Carbon::today()->toDateString();
+
+        $userIdsQuery = TraineeDetail::where('parent_id', $orgId);
+        if ($audience === 'active') {
+            $userIdsQuery->where('status', 1)
+                ->where(function ($q) use ($today) {
+                    $q->whereNull('membership_expiry_date')
+                        ->orWhere('membership_expiry_date', '>=', $today);
+                });
+        } elseif ($audience === 'expiring') {
+            $userIdsQuery->whereNotNull('membership_expiry_date')
+                ->whereBetween('membership_expiry_date', [
+                    Carbon::today()->subDays(7)->toDateString(),
+                    Carbon::today()->addDays(7)->toDateString(),
+                ]);
+        }
+
+        $memberIds = $userIdsQuery->pluck('user_id');
+        $tokens = User::where('parent_id', $orgId)
+            ->where('type', 'trainee')
+            ->when($audience !== 'all', fn ($q) => $q->whereIn('id', $memberIds))
+            ->whereNotNull('expo_push_token')
+            ->where('expo_push_token', '!=', '')
+            ->pluck('expo_push_token')
+            ->all();
+
+        $result = $pushService->send($tokens, trim($data['title']), trim($data['message']), [
+            'type' => 'announcement',
+            'organization_id' => $orgId,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => $result['targeted'] === 0
+                ? 'Announcement saved, but no members in this group have mobile push notifications registered yet.'
+                : "Push sent to {$result['sent']} of {$result['targeted']} registered member device(s).",
+            'stats' => $result,
         ]);
     }
 }
