@@ -17,6 +17,30 @@ interface ModuleTile {
 
 const ALL_MODULES: ModuleTile[] = [
   {
+    key: 'plans',
+    title: 'Membership Plans',
+    subtitle: 'Create, edit & price plans',
+    icon: 'ribbon-outline',
+    route: 'Plans',
+    roles: ['owner', 'super_admin'],
+  },
+  {
+    key: 'coaches',
+    title: 'Coaches & Staff',
+    subtitle: 'Add & manage gym trainers',
+    icon: 'people-circle-outline',
+    route: 'Coaches',
+    roles: ['owner', 'super_admin'],
+  },
+  {
+    key: 'outlets',
+    title: 'Outlets & QR',
+    subtitle: 'Branches & shareable QR links',
+    icon: 'business-outline',
+    route: 'Outlets',
+    roles: ['owner', 'super_admin'],
+  },
+  {
     key: 'attendance_feed',
     title: 'Today Check-Ins',
     subtitle: 'Live feed & manual check-in',

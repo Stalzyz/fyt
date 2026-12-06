@@ -18,19 +18,23 @@ import { useNavigation } from '@react-navigation/native';
 import { apiRequest } from '../../api/client';
 import { ListSkeleton } from '../../components/SkeletonCard';
 import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
 import { hapticError, hapticSuccess, hapticTap, openWhatsApp } from '../../utils/whatsapp';
 
 // ─── 1. EXPENSES & CASH REGISTER SCREEN ───────────────────────────────────────
 
 export function ExpensesScreen() {
   const { branding, theme } = useAuth();
+  const { showToast } = useToast();
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
   const [modalOpen, setModalOpen] = useState(false);
+  const [editing, setEditing] = useState<any>(null);
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
+  const [typeId, setTypeId] = useState<number>(0);
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -48,29 +52,71 @@ export function ExpensesScreen() {
     load();
   }, [load]);
 
+  const openCreate = () => {
+    hapticTap();
+    setEditing(null);
+    setTitle('');
+    setAmount('');
+    setTypeId(0);
+    setNotes('');
+    setModalOpen(true);
+  };
+
+  const openEdit = (ex: any) => {
+    hapticTap();
+    setEditing(ex);
+    setTitle(ex.title || '');
+    setAmount(String(ex.amount ?? ''));
+    setTypeId(0);
+    setNotes(ex.notes || '');
+    setModalOpen(true);
+  };
+
   const handleSave = async () => {
     if (!title.trim() || !parseFloat(amount)) {
-      Alert.alert('Missing Details', 'Enter an expense title and amount.');
+      showToast('Enter an expense title and amount.', 'error');
       return;
     }
     setSaving(true);
     try {
-      await apiRequest('/owner/expenses', {
-        method: 'POST',
-        body: { title: title.trim(), amount: parseFloat(amount), notes: notes.trim() || undefined },
-      });
+      const body = { title: title.trim(), amount: parseFloat(amount), expense_type: typeId || undefined, notes: notes.trim() || undefined };
+      if (editing) {
+        await apiRequest(`/owner/expenses/${editing.id}`, { method: 'PUT', body });
+        showToast('Expense updated!');
+      } else {
+        await apiRequest('/owner/expenses', { method: 'POST', body });
+        showToast('Expense logged!');
+      }
       await hapticSuccess();
       setModalOpen(false);
-      setTitle('');
-      setAmount('');
-      setNotes('');
       load();
     } catch (err: any) {
       await hapticError();
-      Alert.alert('Failed', err?.message || 'Could not log expense.');
+      showToast(err?.message || 'Could not save expense.', 'error');
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleDelete = (ex: any) => {
+    Alert.alert('Delete Expense', `Delete "${ex.title}"?`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await apiRequest(`/owner/expenses/${ex.id}`, { method: 'DELETE' });
+            await hapticSuccess();
+            showToast('Expense deleted.');
+            setModalOpen(false);
+            load();
+          } catch (err: any) {
+            showToast(err?.message || 'Delete failed.', 'error');
+          }
+        },
+      },
+    ]);
   };
 
   const s = data?.summary;
@@ -85,7 +131,7 @@ export function ExpensesScreen() {
       >
         <TouchableOpacity
           style={[styles.primaryBtn, { backgroundColor: theme.primary }]}
-          onPress={() => { hapticTap(); setModalOpen(true); }}
+          onPress={openCreate}
         >
           <Text style={{ color: theme.primaryInk, fontWeight: '700', fontSize: 14.5 }}>+ Log New Expense</Text>
         </TouchableOpacity>
@@ -118,7 +164,7 @@ export function ExpensesScreen() {
               <Text style={{ color: theme.textMuted, textAlign: 'center', marginTop: 20 }}>No expenses logged yet.</Text>
             ) : (
               data.expenses.map((ex: any) => (
-                <View key={ex.id} style={[styles.row, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+                <TouchableOpacity key={ex.id} style={[styles.row, { backgroundColor: theme.surface, borderColor: theme.border }]} onPress={() => openEdit(ex)}>
                   <View style={styles.rowBetween}>
                     <Text style={{ color: theme.text, fontWeight: '600', fontSize: 15 }}>{ex.title}</Text>
                     <Text style={{ color: theme.danger, fontWeight: '700' }}>
@@ -126,9 +172,9 @@ export function ExpensesScreen() {
                     </Text>
                   </View>
                   <Text style={{ color: theme.textMuted, fontSize: 12, marginTop: 3 }}>
-                    {ex.category} &middot; {ex.date}
+                    {ex.category} &middot; {ex.date} &middot; Tap to edit
                   </Text>
-                </View>
+                </TouchableOpacity>
               ))
             )}
           </>
@@ -139,11 +185,27 @@ export function ExpensesScreen() {
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalOverlay}>
           <View style={[styles.modalSheet, { backgroundColor: theme.surface, borderColor: theme.border }]}>
             <View style={styles.rowBetween}>
-              <Text style={[styles.modalTitle, { color: theme.text }]}>Log Expense</Text>
+              <Text style={[styles.modalTitle, { color: theme.text }]}>{editing ? 'Edit Expense' : 'Log Expense'}</Text>
               <TouchableOpacity onPress={() => setModalOpen(false)}>
                 <Text style={{ color: theme.textMuted, fontWeight: '600' }}>Close</Text>
               </TouchableOpacity>
             </View>
+            {(data?.types || []).length > 0 ? (
+              <>
+                <Text style={[styles.label, { color: theme.textSecondary }]}>Category</Text>
+                <View style={styles.chipRow}>
+                  {data.types.map((t: any) => (
+                    <TouchableOpacity
+                      key={t.id}
+                      style={[styles.chip, { backgroundColor: typeId === t.id ? theme.primary : theme.bg, borderColor: typeId === t.id ? theme.primary : theme.border }]}
+                      onPress={() => setTypeId(t.id)}
+                    >
+                      <Text style={{ color: typeId === t.id ? theme.primaryInk : theme.textSecondary, fontSize: 12, fontWeight: '600' }}>{t.title}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </>
+            ) : null}
             <Text style={[styles.label, { color: theme.textSecondary }]}>Title *</Text>
             <TextInput
               style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]}
@@ -175,9 +237,17 @@ export function ExpensesScreen() {
               disabled={saving}
             >
               {saving ? <ActivityIndicator color={theme.primaryInk} /> : (
-                <Text style={{ color: theme.primaryInk, fontWeight: '700' }}>Save Expense</Text>
+                <Text style={{ color: theme.primaryInk, fontWeight: '700' }}>{editing ? 'Save Changes' : 'Save Expense'}</Text>
               )}
             </TouchableOpacity>
+            {editing ? (
+              <TouchableOpacity
+                style={{ borderRadius: 12, paddingVertical: 12, alignItems: 'center', borderWidth: 1.2, borderColor: theme.danger }}
+                onPress={() => handleDelete(editing)}
+              >
+                <Text style={{ color: theme.danger, fontWeight: '700' }}>Delete Expense</Text>
+              </TouchableOpacity>
+            ) : null}
           </View>
         </KeyboardAvoidingView>
       </Modal>

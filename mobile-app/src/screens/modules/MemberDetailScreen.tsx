@@ -2,33 +2,51 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  KeyboardAvoidingView,
   Linking,
   Modal,
+  Platform,
   RefreshControl,
   SafeAreaView,
   ScrollView,
   StyleSheet,
   Switch,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useRoute } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { apiRequest } from '../../api/client';
 import { DashboardSkeleton } from '../../components/SkeletonCard';
 import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
 import { hapticError, hapticSuccess, hapticTap, openWhatsApp } from '../../utils/whatsapp';
 
 export default function MemberDetailScreen() {
   const route = useRoute<any>();
+  const navigation = useNavigation<any>();
   const memberId: number = route.params?.memberId;
   const { user, branding, theme } = useAuth();
+  const { showToast } = useToast();
   const isOwner = user?.role === 'owner' || user?.role === 'super_admin';
 
   const [data, setData] = useState<any>(null);
   const [plans, setPlans] = useState<any[]>([]);
+  const [coaches, setCoaches] = useState<any[]>([]);
+  const [outlets, setOutlets] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+
+  // Edit Member modal state
+  const [editOpen, setEditOpen] = useState(false);
+  const [eName, setEName] = useState('');
+  const [ePhone, setEPhone] = useState('');
+  const [eGender, setEGender] = useState('Male');
+  const [eCoachId, setECoachId] = useState<number | null>(null);
+  const [eOutletId, setEOutletId] = useState<string | null>(null);
+  const [eActive, setEActive] = useState(true);
+  const [savingEdit, setSavingEdit] = useState(false);
 
   // Renew modal state
   const [renewOpen, setRenewOpen] = useState(false);
@@ -50,6 +68,8 @@ export default function MemberDetailScreen() {
             }
           })
           .catch(() => {});
+        apiRequest('/owner/coaches').then((c) => setCoaches(c.coaches || [])).catch(() => {});
+        apiRequest('/owner/outlets').then((o) => setOutlets(o.outlets || [])).catch(() => {});
       }
     } catch (err: any) {
       Alert.alert('Error', err?.message || 'Unable to load member details.');
@@ -103,6 +123,69 @@ export default function MemberDetailScreen() {
     } finally {
       setRenewing(false);
     }
+  };
+
+  const openEditMember = () => {
+    if (!m) return;
+    hapticTap();
+    setEName(m.name || '');
+    setEPhone(m.phone || '');
+    setEGender(m.gender || 'Male');
+    setECoachId(m.trainer_assign || null);
+    setEOutletId(m.outlet_id || null);
+    setEActive(m.is_active !== false);
+    setEditOpen(true);
+  };
+
+  const handleSaveMemberEdit = async () => {
+    if (!eName.trim()) {
+      showToast('Member name is required.', 'error');
+      return;
+    }
+    setSavingEdit(true);
+    try {
+      await apiRequest(`/owner/members/${memberId}`, {
+        method: 'PUT',
+        body: {
+          name: eName.trim(),
+          phone_number: ePhone.trim(),
+          gender: eGender,
+          trainer_assign: eCoachId,
+          outlet_id: eOutletId,
+          is_active: eActive,
+        },
+      });
+      await hapticSuccess();
+      setEditOpen(false);
+      showToast('Member updated!');
+      load();
+    } catch (err: any) {
+      await hapticError();
+      showToast(err?.message || 'Update failed.', 'error');
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
+  const handleDeleteMember = () => {
+    Alert.alert('Delete Member', `Permanently delete ${m?.name}?`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await apiRequest(`/owner/members/${memberId}`, { method: 'DELETE' });
+            await hapticSuccess();
+            showToast('Member deleted.');
+            setEditOpen(false);
+            navigation.goBack();
+          } catch (err: any) {
+            showToast(err?.message || 'Could not delete member.', 'error');
+          }
+        },
+      },
+    ]);
   };
 
   const m = data?.member;
@@ -183,17 +266,27 @@ export default function MemberDetailScreen() {
             </View>
 
             {isOwner ? (
-              <TouchableOpacity
-                style={[styles.renewBtn, { backgroundColor: theme.primary }]}
-                onPress={() => {
-                  hapticTap();
-                  setRenewOpen(true);
-                }}
-              >
-                <Text style={{ color: theme.primaryInk, fontWeight: '700', fontSize: 14.5 }}>
-                  ⚡ Renew Membership &amp; Generate Invoice
-                </Text>
-              </TouchableOpacity>
+              <View style={{ flexDirection: 'row', gap: 10, marginBottom: 8 }}>
+                <TouchableOpacity
+                  style={[styles.renewBtn, { flex: 1, backgroundColor: theme.primary, marginBottom: 0 }]}
+                  onPress={() => {
+                    hapticTap();
+                    setRenewOpen(true);
+                  }}
+                >
+                  <Text style={{ color: theme.primaryInk, fontWeight: '700', fontSize: 13.5 }}>
+                    ⚡ Renew Plan
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.renewBtn, { flex: 1, backgroundColor: theme.surface, borderColor: theme.border, borderWidth: 1, marginBottom: 0 }]}
+                  onPress={openEditMember}
+                >
+                  <Text style={{ color: theme.text, fontWeight: '700', fontSize: 13.5 }}>
+                    ✏️ Edit Member
+                  </Text>
+                </TouchableOpacity>
+              </View>
             ) : null}
 
             {/* Recent Invoices */}
@@ -317,6 +410,88 @@ export default function MemberDetailScreen() {
             </TouchableOpacity>
           </View>
         </View>
+      </Modal>
+
+      {/* Edit Member Modal */}
+      <Modal visible={editOpen} transparent animationType="slide" onRequestClose={() => setEditOpen(false)}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalOverlay}>
+          <View style={[styles.modalSheet, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            <View style={styles.rowBetween}>
+              <Text style={[styles.modalTitle, { color: theme.text }]}>Edit Member</Text>
+              <TouchableOpacity onPress={() => setEditOpen(false)}>
+                <Text style={{ color: theme.textMuted, fontWeight: '600' }}>Close</Text>
+              </TouchableOpacity>
+            </View>
+            <ScrollView style={{ maxHeight: 400 }} showsVerticalScrollIndicator={false}>
+              <Text style={{ color: theme.textSecondary, fontSize: 12.5, marginBottom: 4 }}>Full Name *</Text>
+              <TextInput style={{ borderWidth: 1, borderRadius: 10, paddingHorizontal: 13, paddingVertical: 10, color: theme.text, backgroundColor: theme.bg, borderColor: theme.border, marginBottom: 10 }} value={eName} onChangeText={setEName} />
+
+              <Text style={{ color: theme.textSecondary, fontSize: 12.5, marginBottom: 4 }}>Phone</Text>
+              <TextInput style={{ borderWidth: 1, borderRadius: 10, paddingHorizontal: 13, paddingVertical: 10, color: theme.text, backgroundColor: theme.bg, borderColor: theme.border, marginBottom: 10 }} keyboardType="phone-pad" value={ePhone} onChangeText={setEPhone} />
+
+              {coaches.length > 0 ? (
+                <>
+                  <Text style={{ color: theme.textSecondary, fontSize: 12.5, marginBottom: 6 }}>Assigned Coach</Text>
+                  <View style={[styles.chipRow, { marginBottom: 12 }]}>
+                    <TouchableOpacity
+                      style={[styles.chip, { backgroundColor: eCoachId === null ? theme.primary : theme.bg, borderColor: eCoachId === null ? theme.primary : theme.border }]}
+                      onPress={() => setECoachId(null)}
+                    >
+                      <Text style={{ color: eCoachId === null ? theme.primaryInk : theme.textSecondary, fontSize: 12, fontWeight: '600' }}>None</Text>
+                    </TouchableOpacity>
+                    {coaches.map((c) => (
+                      <TouchableOpacity
+                        key={c.id}
+                        style={[styles.chip, { backgroundColor: eCoachId === c.id ? theme.primary : theme.bg, borderColor: eCoachId === c.id ? theme.primary : theme.border }]}
+                        onPress={() => setECoachId(c.id)}
+                      >
+                        <Text style={{ color: eCoachId === c.id ? theme.primaryInk : theme.textSecondary, fontSize: 12, fontWeight: '600' }}>{c.name}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                </>
+              ) : null}
+
+              {outlets.length > 0 ? (
+                <>
+                  <Text style={{ color: theme.textSecondary, fontSize: 12.5, marginBottom: 6 }}>Branch / Outlet</Text>
+                  <View style={[styles.chipRow, { marginBottom: 12 }]}>
+                    {outlets.map((o) => (
+                      <TouchableOpacity
+                        key={o.id}
+                        style={[styles.chip, { backgroundColor: eOutletId === o.id ? theme.primary : theme.bg, borderColor: eOutletId === o.id ? theme.primary : theme.border }]}
+                        onPress={() => setEOutletId(o.id)}
+                      >
+                        <Text style={{ color: eOutletId === o.id ? theme.primaryInk : theme.textSecondary, fontSize: 12, fontWeight: '600' }}>{o.name}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                </>
+              ) : null}
+
+              <View style={[styles.rowBetween, { marginTop: 6 }]}>
+                <Text style={{ color: theme.text, fontWeight: '600' }}>Account Active</Text>
+                <Switch value={eActive} onValueChange={setEActive} trackColor={{ false: theme.border, true: theme.primary }} thumbColor="#FFF" />
+              </View>
+            </ScrollView>
+
+            <TouchableOpacity
+              style={[styles.submitBtn, { backgroundColor: theme.primary, opacity: savingEdit ? 0.6 : 1 }]}
+              onPress={handleSaveMemberEdit}
+              disabled={savingEdit}
+            >
+              {savingEdit ? <ActivityIndicator color={theme.primaryInk} /> : (
+                <Text style={{ color: theme.primaryInk, fontWeight: '700', fontSize: 15 }}>Save Changes</Text>
+              )}
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={{ marginTop: 10, paddingVertical: 11, borderRadius: 12, borderWidth: 1.2, borderColor: theme.danger, alignItems: 'center' }}
+              onPress={handleDeleteMember}
+            >
+              <Text style={{ color: theme.danger, fontWeight: '700' }}>Delete Member</Text>
+            </TouchableOpacity>
+          </View>
+        </KeyboardAvoidingView>
       </Modal>
     </SafeAreaView>
   );

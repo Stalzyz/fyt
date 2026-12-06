@@ -65,5 +65,29 @@ Route::prefix('v1')->group(function () {
         Route::get('/owner/reports', [\App\Http\Controllers\Api\MobileModulesApiController::class, 'ownerReports']);
         Route::post('/owner/enquiries/{id}/status', [\App\Http\Controllers\Api\MobileModulesApiController::class, 'updateEnquiryStatus']);
         Route::post('/owner/enquiries/{id}/convert', [\App\Http\Controllers\Api\MobileModulesApiController::class, 'convertEnquiry']);
+
+        // Sprint 1: Full CRUD for Plans, Coaches, Members, Invoices, Expenses & Outlets
+        Route::post('/owner/plans', [\App\Http\Controllers\Api\MobileSprint1ApiController::class, 'storePlan']);
+        Route::put('/owner/plans/{id}', [\App\Http\Controllers\Api\MobileSprint1ApiController::class, 'updatePlan']);
+        Route::delete('/owner/plans/{id}', [\App\Http\Controllers\Api\MobileSprint1ApiController::class, 'deletePlan']);
+
+        Route::get('/owner/coaches', [\App\Http\Controllers\Api\MobileSprint1ApiController::class, 'listCoaches']);
+        Route::post('/owner/coaches', [\App\Http\Controllers\Api\MobileSprint1ApiController::class, 'storeCoach']);
+        Route::put('/owner/coaches/{id}', [\App\Http\Controllers\Api\MobileSprint1ApiController::class, 'updateCoach']);
+        Route::delete('/owner/coaches/{id}', [\App\Http\Controllers\Api\MobileSprint1ApiController::class, 'deleteCoach']);
+
+        Route::put('/owner/members/{id}', [\App\Http\Controllers\Api\MobileSprint1ApiController::class, 'updateMember']);
+        Route::delete('/owner/members/{id}', [\App\Http\Controllers\Api\MobileSprint1ApiController::class, 'deleteMember']);
+
+        Route::post('/owner/invoices', [\App\Http\Controllers\Api\MobileSprint1ApiController::class, 'storeInvoice']);
+        Route::delete('/owner/invoices/{id}', [\App\Http\Controllers\Api\MobileSprint1ApiController::class, 'deleteInvoice']);
+
+        Route::put('/owner/expenses/{id}', [\App\Http\Controllers\Api\MobileSprint1ApiController::class, 'updateExpense']);
+        Route::delete('/owner/expenses/{id}', [\App\Http\Controllers\Api\MobileSprint1ApiController::class, 'deleteExpense']);
+
+        Route::get('/owner/outlets', [\App\Http\Controllers\Api\MobileSprint1ApiController::class, 'listOutlets']);
+        Route::post('/owner/outlets', [\App\Http\Controllers\Api\MobileSprint1ApiController::class, 'storeOutlet']);
+        Route::put('/owner/outlets/{id}', [\App\Http\Controllers\Api\MobileSprint1ApiController::class, 'updateOutlet']);
+        Route::delete('/owner/outlets/{id}', [\App\Http\Controllers\Api\MobileSprint1ApiController::class, 'deleteOutlet']);
     });
 });

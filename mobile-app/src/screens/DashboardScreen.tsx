@@ -32,6 +32,9 @@ export default function DashboardScreen() {
   const [error, setError] = useState<string | null>(null);
   const [usingCache, setUsingCache] = useState(false);
 
+  // Global Quick-Create FAB sheet
+  const [fabOpen, setFabOpen] = useState(false);
+
   // Push Broadcast modal state (Owner / Staff)
   const [broadcastOpen, setBroadcastOpen] = useState(false);
   const [bTitle, setBTitle] = useState('');
@@ -737,6 +740,49 @@ export default function DashboardScreen() {
         </KeyboardAvoidingView>
       </Modal>
 
+      {/* Global + Quick Create FAB (Owner / Staff) */}
+      {isOwnerOrStaff ? (
+        <TouchableOpacity
+          style={[styles.fab, { backgroundColor: theme.primary }]}
+          onPress={() => {
+            hapticTap();
+            setFabOpen(true);
+          }}
+        >
+          <Text style={{ color: theme.primaryInk, fontSize: 28, fontWeight: '700', lineHeight: 30 }}>+</Text>
+        </TouchableOpacity>
+      ) : null}
+
+      {/* Quick Create Bottom Sheet */}
+      <Modal visible={fabOpen} transparent animationType="fade" onRequestClose={() => setFabOpen(false)}>
+        <TouchableOpacity style={styles.modalOverlay} activeOpacity={1} onPress={() => setFabOpen(false)}>
+          <View style={[styles.modalSheet, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            <Text style={[styles.modalTitle, { color: theme.text }]}>Quick Create</Text>
+            {[
+              { label: '👤 Add New Member', action: () => { setFabOpen(false); setMemberModalOpen(true); } },
+              { label: '📞 Log Walk-In / Enquiry', action: () => { setFabOpen(false); setEnquiryModalOpen(true); } },
+              { label: '✓ Manual Member Check-In', action: () => { setFabOpen(false); navigation.navigate('AttendanceFeed'); } },
+              { label: '💸 Log Gym Expense', action: () => { setFabOpen(false); navigation.navigate('Expenses'); } },
+              { label: '🏅 Manage Membership Plans', action: () => { setFabOpen(false); navigation.navigate('Plans'); } },
+              { label: '🏋️ Add / Manage Coaches', action: () => { setFabOpen(false); navigation.navigate('Coaches'); } },
+              { label: '📣 Send Push Announcement', action: () => { setFabOpen(false); setBroadcastOpen(true); } },
+            ].map((item) => (
+              <TouchableOpacity
+                key={item.label}
+                style={[styles.fabRow, { borderColor: theme.border }]}
+                onPress={() => {
+                  hapticTap();
+                  item.action();
+                }}
+              >
+                <Text style={{ color: theme.text, fontSize: 15, fontWeight: '600' }}>{item.label}</Text>
+                <Text style={{ color: theme.primary, fontWeight: '700' }}>&rarr;</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </TouchableOpacity>
+      </Modal>
+
       {/* Owner Push Broadcast Modal */}
       <Modal visible={broadcastOpen} transparent animationType="slide" onRequestClose={() => setBroadcastOpen(false)}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalOverlay}>
@@ -879,4 +925,25 @@ const styles = StyleSheet.create({
   chip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1 },
   submitBtn: { borderRadius: 12, paddingVertical: 14, alignItems: 'center', marginTop: 18 },
   submitText: { fontSize: 15, fontWeight: '700' },
+  fab: {
+    position: 'absolute',
+    right: 20,
+    bottom: 20,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOpacity: 0.35,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  fabRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 13,
+    borderBottomWidth: 1,
+  },
 });

@@ -25,6 +25,7 @@ import {
   NoticeBoardScreen,
   ProductsScreen,
 } from '../screens/modules/CommunityModulesScreens';
+import { CoachesScreen, OutletsScreen, PlansScreen } from '../screens/modules/Sprint1CrudScreens';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -146,6 +147,9 @@ export default function AppNavigator() {
       >
         <Stack.Screen name="MainTabs" component={MainTabs} options={{ headerShown: false }} />
         <Stack.Screen name="MemberDetail" component={MemberDetailScreen} options={{ title: 'Member Profile' }} />
+        <Stack.Screen name="Plans" component={PlansScreen} options={{ title: 'Membership Plans' }} />
+        <Stack.Screen name="Coaches" component={CoachesScreen} options={{ title: 'Coaches & Trainers' }} />
+        <Stack.Screen name="Outlets" component={OutletsScreen} options={{ title: 'Outlets & QR' }} />
         <Stack.Screen name="Expenses" component={ExpensesScreen} options={{ title: 'Expenses & Cash' }} />
         <Stack.Screen name="AttendanceFeed" component={AttendanceFeedScreen} options={{ title: 'Today Check-Ins' }} />
         <Stack.Screen name="Reports" component={ReportsScreen} options={{ title: 'Revenue Reports' }} />
