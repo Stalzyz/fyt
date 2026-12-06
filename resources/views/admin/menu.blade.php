@@ -174,14 +174,6 @@
                             <span class="pc-mtext">{{ __('Dashboard') }}</span>
                         </a>
                     </li>
-                    @if (\Auth::user()->type === 'owner')
-                        <li class="pc-item {{ str_starts_with($routeName, 'onboarding.') ? 'active' : '' }}">
-                            <a href="{{ route('onboarding.index') }}" class="pc-link">
-                                <span class="pc-micon"><i class="ti ti-list-check"></i></span>
-                                <span class="pc-mtext">{{ __('Setup Checklist') }}</span>
-                            </a>
-                        </li>
-                    @endif
 
                     {{-- ============ 2. FRONT DESK ============ --}}
                     @if (Gate::check('manage attendance') ||

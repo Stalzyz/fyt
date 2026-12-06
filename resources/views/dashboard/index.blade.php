@@ -144,9 +144,6 @@
                     <i class="ti ti-calendar-event"></i> {{ __('Classes') }}
                 </a>
             @endif
-            <a href="{{ route('onboarding.index') }}" class="btn btn-outline-primary d-inline-flex align-items-center gap-1">
-                <i class="ti ti-list-check"></i> {{ __('Setup Guide') }}
-            </a>
         </div>
     </div>
 
@@ -168,45 +165,6 @@
                         <input type="hidden" name="key" value="{{ $rec['key'] }}">
                         <button type="submit" class="btn btn-sm btn-secondary" title="{{ __('Dismiss') }}">{{ __('Dismiss') }}</button>
                     </form>
-                </div>
-            </div>
-        </div>
-    @endif
-
-    {{-- Persistent Data-Driven Gym Setup Checklist (Shown prominently until all core steps are complete, or collapsible) --}}
-    @if (!empty($setupChecklist) && !$setupChecklist['is_core_complete'])
-        <div class="card mb-4">
-            <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
-                <div>
-                    <div class="d-flex align-items-center gap-2">
-                        <h5 class="mb-0">{{ __('Complete Your Gym Setup') }}</h5>
-                        <x-gymit.status-badge status="pending" :label="__('Setup in progress')" />
-                    </div>
-                    <p class="text-muted small mb-0">{{ __('Your setup progress: :done of :total core steps completed', ['done' => $setupChecklist['completed_primary'], 'total' => $setupChecklist['total_primary']]) }}</p>
-                </div>
-                <a href="{{ route('onboarding.index') }}" class="btn btn-sm btn-primary">{{ __('Continue Guided Setup →') }}</a>
-            </div>
-            <div class="card-body">
-                <div class="progress mb-3" style="height: 6px; background: var(--gm-surface-elevated);">
-                    <div class="progress-bar" style="width: {{ $setupChecklist['percent'] }}%; background: var(--gm-primary);"></div>
-                </div>
-                <div class="row g-2">
-                    @foreach ($setupChecklist['tasks'] as $task)
-                        <div class="col-md-6 col-xl-3">
-                            <div class="p-3 h-100 d-flex flex-column justify-content-between rounded" style="background: var(--gm-surface-elevated); border: 1px solid {{ $task['completed'] ? 'var(--gm-success-border)' : 'var(--gm-border)' }};">
-                                <div>
-                                    <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
-                                        <span class="fw-semibold text-white small">{{ $task['title'] }}</span>
-                                        <x-gymit.status-badge :status="$task['completed'] ? 'completed' : ($task['tier'] === 'optional' ? 'draft' : 'pending')" :label="$task['status_label']" />
-                                    </div>
-                                    <p class="small text-muted mb-2">{{ $task['description'] }}</p>
-                                </div>
-                                <a href="{{ $task['url'] }}" class="btn btn-sm {{ $task['completed'] ? 'btn-secondary' : 'btn-outline-primary' }} w-100 mt-1">
-                                    {{ $task['action_label'] }}
-                                </a>
-                            </div>
-                        </div>
-                    @endforeach
                 </div>
             </div>
         </div>

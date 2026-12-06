@@ -459,7 +459,8 @@ class GymitWorkflowSystemTest extends TestCase
         // Skip directly to Dashboard — never blocked or redirected back to wizard
         $dashResponse = $this->get(route('dashboard'));
         $dashResponse->assertStatus(200);
-        $dashResponse->assertSee('Setup Guide');
+        $dashResponse->assertSee('Setup Checklist');
+        $dashResponse->assertSee(route('onboarding.index'), false);
         $dashResponse->assertSee('Recommended Next Action');
 
         // Checklist accurately reflects 1 of 6 primary steps completed

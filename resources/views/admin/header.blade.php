@@ -42,6 +42,16 @@
         <!-- [Mobile Media Block end] -->
         <div class="ms-auto">
             <ul class="list-unstyled">
+                @if (\Auth::user()->type === 'owner')
+                    <li class="pc-h-item me-2" data-bs-toggle="tooltip" data-bs-original-title="{{ __('Setup Checklist') }}" data-bs-placement="bottom">
+                        <a href="{{ route('onboarding.index') }}"
+                           class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1"
+                           aria-label="{{ __('Setup Checklist') }}">
+                            <i class="ti ti-list-check"></i>
+                            <span class="d-none d-md-inline">{{ __('Setup Checklist') }}</span>
+                        </a>
+                    </li>
+                @endif
                 @if (\Auth::user()->type !== 'super admin' && \Auth::user()->type !== 'trainee')
                     <li class="dropdown pc-h-item me-2">
                         <a class="btn btn-sm btn-primary dropdown-toggle arrow-none d-inline-flex align-items-center gap-1"
@@ -106,10 +116,10 @@
                 @endif
                 <li class="dropdown pc-h-item header-user-profile">
                     <a class="pc-head-link head-link-primary dropdown-toggle arrow-none me-0" data-bs-toggle="dropdown"
-                        href="#" role="button" aria-haspopup="false" aria-expanded="false">
+                        href="#" role="button" aria-haspopup="false" aria-expanded="false" aria-label="{{ __('Account') }}">
                         {!! userAvatarHtml($users, 'gm-avatar-sm user-avtar') !!}
-                        <span>
-                            <i class="ti ti-user-check"></i>
+                        <span class="bg-account-icon">
+                            <i class="ti ti-user"></i>
                         </span>
                     </a>
                     <div class="dropdown-menu dropdown-user-profile dropdown-menu-end pc-h-dropdown">

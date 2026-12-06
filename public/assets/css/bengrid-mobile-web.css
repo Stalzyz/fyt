@@ -21,6 +21,32 @@
         border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
     }
 
+    /* Fix top-right Account button icon visibility on mobile */
+    .pc-header .header-user-profile .pc-head-link {
+        width: 38px !important;
+        height: 38px !important;
+        padding: 0 !important;
+        border-radius: 10px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        margin-left: 4px !important;
+    }
+
+    .pc-header .header-user-profile .pc-head-link .user-avtar {
+        display: none !important;
+    }
+
+    .pc-header .header-user-profile .pc-head-link > span.bg-account-icon,
+    .pc-header .header-user-profile .pc-head-link > span.bg-account-icon > i {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        font-size: 19px !important;
+        color: var(--gm-primary, #F7AC2B) !important;
+        margin: 0 !important;
+    }
+
     /* Make room for fixed bottom tab bar + iPhone safe area */
     .pc-container {
         padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
