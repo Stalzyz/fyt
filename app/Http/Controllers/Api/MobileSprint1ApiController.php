@@ -4,21 +4,25 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\OutletCheckinController;
+use App\Models\Attendance;
+use App\Models\ClassAssign;
 use App\Models\Expense;
+use App\Models\Health;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\InvoicePayment;
 use App\Models\Membership;
+use App\Models\NutritionSchedule;
 use App\Models\Outlet;
 use App\Models\Subscription;
 use App\Models\TraineeDetail;
 use App\Models\TrainerDetail;
 use App\Models\User;
+use App\Models\Workout;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 use Spatie\Permission\Models\Role;
 
 class MobileSprint1ApiController extends Controller
@@ -317,8 +321,16 @@ class MobileSprint1ApiController extends Controller
             return response()->json(['success' => false, 'message' => 'Member not found.'], 404);
         }
 
-        TraineeDetail::where('user_id', $member->id)->delete();
-        $member->delete();
+        DB::transaction(function () use ($member, $orgId) {
+            TraineeDetail::where('user_id', $member->id)->delete();
+            Attendance::where('parent_id', $orgId)->where('user_id', $member->id)->delete();
+            Health::where('parent_id', $orgId)->where('user_id', $member->id)->delete();
+            Workout::where('parent_id', $orgId)->where('assign_to', 'trainee')->where('assign_id', $member->id)->delete();
+            NutritionSchedule::where('parent_id', $orgId)->where('user_id', $member->id)->delete();
+            ClassAssign::where('assign_type', 'trainee')->where('assign_id', $member->id)->delete();
+            $member->tokens()->delete();
+            $member->delete();
+        });
 
         return response()->json(['success' => true, 'message' => 'Member deleted.']);
     }
@@ -520,7 +532,6 @@ class MobileSprint1ApiController extends Controller
         $outlet = Outlet::create([
             'organization_id' => $orgId,
             'name' => trim($data['name']),
-            'code' => strtoupper(Str::slug(substr($data['name'], 0, 12))) . '-' . rand(100, 999),
             'city' => $data['city'] ?? '',
             'address' => $data['address'] ?? '',
             'phone' => $data['phone'] ?? '',

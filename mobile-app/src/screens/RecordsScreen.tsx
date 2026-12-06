@@ -15,7 +15,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { apiRequest } from '../api/client';
 import { ListSkeleton } from '../components/SkeletonCard';
@@ -31,6 +31,7 @@ export default function RecordsScreen() {
   const { user, branding, theme } = useAuth();
   const { showToast } = useToast();
   const navigation = useNavigation<any>();
+  const route = useRoute<any>();
   const isMember = user?.role === 'member';
 
   // Custom Invoice Builder modal state (Owner)
@@ -87,8 +88,20 @@ export default function RecordsScreen() {
   }, [isMember, search]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    const target = route.params?.initialTab;
+    if (!target) return;
+    if (isMember && ['attendance', 'workouts', 'diet', 'invoices'].includes(target)) {
+      setMemberTab(target as MemberTab);
+    } else if (!isMember && ['members', 'enquiries', 'invoices'].includes(target)) {
+      setOwnerTab(target as OwnerTab);
+    }
+  }, [route.params?.initialTab, isMember]);
+
+  useFocusEffect(
+    useCallback(() => {
+      load();
+    }, [load])
+  );
 
   const toggleExercise = (key: string) => {
     hapticTap();

@@ -35,11 +35,28 @@ class MobileSprint3ApiController extends Controller
         }
 
         $orgId = $this->orgIdFor($user);
-        $members = User::where('parent_id', $orgId)
+        $search = trim((string) $request->query('q', ''));
+        $query = User::where('parent_id', $orgId)
             ->where('type', 'trainee')
-            ->orderBy('name')
-            ->limit(100)
-            ->get(['id', 'name', 'email', 'phone_number']);
+            ->with('traineeDetail.membership')
+            ->orderBy('name');
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', '%' . $search . '%')
+                    ->orWhere('email', 'like', '%' . $search . '%')
+                    ->orWhere('phone_number', 'like', '%' . $search . '%');
+            });
+        }
+
+        $members = $query->limit(100)->get()->map(fn ($m) => [
+            'id' => $m->id,
+            'name' => $m->name,
+            'email' => $m->email,
+            'phone' => $m->phone_number,
+            'phone_number' => $m->phone_number,
+            'plan' => $m->traineeDetail?->membership?->title ?? 'No Plan',
+        ]);
 
         return response()->json(['success' => true, 'members' => $members]);
     }

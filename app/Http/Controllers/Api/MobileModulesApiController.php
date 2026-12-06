@@ -317,6 +317,7 @@ class MobileModulesApiController extends Controller
             ->map(fn ($e) => [
                 'id' => $e->id,
                 'title' => $e->title,
+                'expense_type' => (int) ($e->expense_type ?? 0),
                 'category' => $e->types?->title ?? 'General',
                 'amount' => (float) $e->amount,
                 'date' => $e->date ?? optional($e->created_at)->toDateString(),

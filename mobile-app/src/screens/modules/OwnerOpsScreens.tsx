@@ -76,7 +76,7 @@ export function ExpensesScreen() {
     setEditing(ex);
     setTitle(ex.title || '');
     setAmount(String(ex.amount ?? ''));
-    setTypeId(0);
+    setTypeId(Number(ex.expense_type || 0));
     setNotes(ex.notes || '');
     setModalOpen(true);
   };
@@ -304,7 +304,7 @@ export function AttendanceFeedScreen() {
 
   const searchMembers = useCallback(async (q: string) => {
     try {
-      const res = await apiRequest(`/owner/members?q=${encodeURIComponent(q)}`);
+      const res = await apiRequest(`/coach/members?q=${encodeURIComponent(q)}`);
       setMembers(res.members || []);
     } catch {
       // ignore

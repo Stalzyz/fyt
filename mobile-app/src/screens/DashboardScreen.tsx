@@ -14,7 +14,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { apiRequest } from '../api/client';
 import { DashboardSkeleton } from '../components/SkeletonCard';
@@ -99,9 +99,11 @@ export default function DashboardScreen() {
     }
   }, [isOwnerOrStaff]);
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  useFocusEffect(
+    useCallback(() => {
+      load();
+    }, [load])
+  );
 
   const handleAddMember = async () => {
     if (!mName.trim() || !mEmail.trim()) {
@@ -345,7 +347,7 @@ export default function DashboardScreen() {
             <Text style={[styles.sectionTitle, { color: theme.text }]}>Shortcuts</Text>
             <View style={[styles.appleCard, { backgroundColor: theme.surface }]}>
               {[
-                { label: 'Workouts & Nutrition', icon: 'barbell' as const, bg: '#FF9F0A', onPress: () => navigation.navigate('Records') },
+                { label: 'Workouts & Nutrition', icon: 'barbell' as const, bg: '#FF9F0A', onPress: () => navigation.navigate('Records', { initialTab: 'workouts' }) },
                 { label: 'Body Measurements', icon: 'heart' as const, bg: '#FF375F', onPress: () => navigation.navigate('HealthTracker') },
                 { label: 'Classes & Events', icon: 'calendar' as const, bg: '#BF5AF2', onPress: () => navigation.navigate('ClassesEvents') },
                 { label: 'Notices', icon: 'megaphone' as const, bg: '#0A84FF', onPress: () => navigation.navigate('NoticeBoard') },
@@ -392,7 +394,7 @@ export default function DashboardScreen() {
             </View>
 
             <Text style={[styles.sectionTitle, { color: theme.text }]}>Assigned Classes</Text>
-            <View style={[styles.appleCard, { backgroundColor: theme.surface }]}>
+            <View style={[styles.appleCard, { backgroundColor: theme.surface, marginBottom: 22 }]}>
               {(data?.classes || []).length === 0 ? (
                 <Text style={{ color: theme.textSecondary, padding: 16 }}>No classes assigned yet.</Text>
               ) : (
@@ -403,6 +405,35 @@ export default function DashboardScreen() {
                       <Text style={{ color: theme.textSecondary, fontSize: 13 }}>{c.notes || 'Scheduled'}</Text>
                     </View>
                     {idx < data.classes.length - 1 ? <View style={[styles.plainDivider, { backgroundColor: theme.border }]} /> : null}
+                  </View>
+                ))
+              )}
+            </View>
+
+            <Text style={[styles.sectionTitle, { color: theme.text }]}>Assigned Members</Text>
+            <View style={[styles.appleCard, { backgroundColor: theme.surface }]}>
+              {(data?.members || []).length === 0 ? (
+                <Text style={{ color: theme.textSecondary, padding: 16 }}>No members assigned yet.</Text>
+              ) : (
+                data.members.map((m: any, idx: number) => (
+                  <View key={m.id}>
+                    <TouchableOpacity
+                      style={styles.listRow}
+                      onPress={() => {
+                        hapticTap();
+                        navigation.navigate('MemberDetail', { memberId: m.id });
+                      }}
+                    >
+                      <InitialsAvatar name={m.name} size={36} />
+                      <View style={{ flex: 1, marginLeft: 12 }}>
+                        <Text style={{ color: theme.text, fontSize: 15.5, fontWeight: '500' }}>{m.name}</Text>
+                        <Text style={{ color: theme.textSecondary, fontSize: 12.5 }}>{m.phone_number || m.email}</Text>
+                      </View>
+                      <Ionicons name="chevron-forward" size={16} color={theme.textMuted} />
+                    </TouchableOpacity>
+                    {idx < data.members.length - 1 ? (
+                      <View style={[styles.insetDivider, { backgroundColor: theme.border, marginLeft: 62 }]} />
+                    ) : null}
                   </View>
                 ))
               )}
@@ -452,7 +483,7 @@ export default function DashboardScreen() {
                   valueColor: (data?.stats?.unpaid_invoices_count ?? 0) > 0 ? theme.danger : theme.textSecondary,
                   icon: 'receipt' as const,
                   bg: '#FF453A',
-                  onPress: () => navigation.navigate('Records'),
+                  onPress: () => navigation.navigate('Records', { initialTab: 'invoices' }),
                 },
                 {
                   label: 'Open Enquiries',

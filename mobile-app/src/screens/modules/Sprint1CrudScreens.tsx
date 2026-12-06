@@ -467,6 +467,27 @@ export function OutletsScreen() {
     }
   };
 
+  const handleDelete = (o: any) => {
+    Alert.alert('Delete Outlet', `Delete "${o.name}"?`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await apiRequest(`/owner/outlets/${o.id}`, { method: 'DELETE' });
+            await hapticSuccess();
+            showToast('Outlet deleted.');
+            setModalOpen(false);
+            load();
+          } catch (err: any) {
+            showToast(err?.message || 'Delete failed.', 'error');
+          }
+        },
+      },
+    ]);
+  };
+
   const shareQr = async (o: any) => {
     hapticTap();
     await Share.share({
@@ -539,6 +560,11 @@ export function OutletsScreen() {
         <TouchableOpacity style={[styles.primaryBtn, { backgroundColor: theme.primary, marginTop: 18, marginBottom: 4, opacity: saving ? 0.6 : 1 }]} onPress={handleSave} disabled={saving}>
           {saving ? <ActivityIndicator color={theme.primaryInk} /> : <Text style={{ color: theme.primaryInk, fontWeight: '700', fontSize: 15 }}>{editing ? 'Save Changes' : 'Create Outlet'}</Text>}
         </TouchableOpacity>
+        {editing ? (
+          <TouchableOpacity style={{ paddingVertical: 11, alignItems: 'center', marginTop: 4 }} onPress={() => handleDelete(editing)}>
+            <Text style={{ color: theme.danger, fontWeight: '600' }}>Delete Outlet</Text>
+          </TouchableOpacity>
+        ) : null}
       </PopupCardModal>
     </SafeAreaView>
   );

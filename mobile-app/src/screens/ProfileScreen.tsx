@@ -207,7 +207,14 @@ export default function ProfileScreen() {
             <Ionicons name="chevron-forward" size={17} color={theme.textMuted} />
           </TouchableOpacity>
           <View style={[styles.dividerPlain, { backgroundColor: theme.border }]} />
-          <TouchableOpacity style={styles.row} onPress={() => Linking.openURL('mailto:admin@grekam.in')}>
+          <TouchableOpacity
+            style={styles.row}
+            onPress={() =>
+              Linking.openURL('mailto:admin@grekam.in').catch(() =>
+                showToast('No email app configured. Contact admin@grekam.in', 'info')
+              )
+            }
+          >
             <Text style={[styles.rowLabel, { color: theme.text }]}>Email Support</Text>
             <Text style={{ color: theme.textSecondary, fontSize: 14, marginRight: 6 }}>admin@grekam.in</Text>
             <Ionicons name="chevron-forward" size={17} color={theme.textMuted} />
