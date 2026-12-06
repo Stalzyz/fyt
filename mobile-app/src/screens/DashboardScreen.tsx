@@ -15,6 +15,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import { apiRequest } from '../api/client';
 import { DashboardSkeleton } from '../components/SkeletonCard';
 import { useAuth } from '../context/AuthContext';
@@ -23,6 +24,7 @@ import { hapticError, hapticSuccess, hapticTap, openWhatsApp } from '../utils/wh
 
 export default function DashboardScreen() {
   const { user, branding, theme, offlineMode } = useAuth();
+  const navigation = useNavigation<any>();
   const [data, setData] = useState<any>(null);
   const [plans, setPlans] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -485,11 +487,17 @@ export default function DashboardScreen() {
                     key={m.id}
                     style={[styles.listRow, { backgroundColor: theme.surface, borderColor: theme.border }]}
                   >
-                    <View style={styles.rowBetween}>
+                    <TouchableOpacity
+                      style={styles.rowBetween}
+                      onPress={() => {
+                        hapticTap();
+                        navigation.navigate('MemberDetail', { memberId: m.id });
+                      }}
+                    >
                       <View style={{ flex: 1, paddingRight: 10 }}>
                         <Text style={[styles.rowTitle, { color: theme.text }]}>{m.name}</Text>
                         <Text style={{ color: theme.textSecondary, fontSize: 12 }}>
-                          {m.plan} &middot; {m.expiry_date}
+                          {m.plan} &middot; {m.expiry_date} &middot; Tap to renew
                         </Text>
                       </View>
                       <View
@@ -512,7 +520,7 @@ export default function DashboardScreen() {
                           {badgeText}
                         </Text>
                       </View>
-                    </View>
+                    </TouchableOpacity>
                     <TouchableOpacity
                       style={[styles.waBtn, { backgroundColor: 'rgba(34,201,133,0.14)', borderColor: theme.success }]}
                       onPress={() =>

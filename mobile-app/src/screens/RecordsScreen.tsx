@@ -14,6 +14,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import { apiRequest } from '../api/client';
 import { ListSkeleton } from '../components/SkeletonCard';
 import { useAuth } from '../context/AuthContext';
@@ -24,6 +25,7 @@ type OwnerTab = 'members' | 'enquiries' | 'invoices';
 
 export default function RecordsScreen() {
   const { user, branding, theme } = useAuth();
+  const navigation = useNavigation<any>();
   const isMember = user?.role === 'member';
 
   const [memberTab, setMemberTab] = useState<MemberTab>('attendance');
@@ -383,13 +385,20 @@ export default function RecordsScreen() {
             <EmptyState text="No members matched your search." theme={theme} />
           ) : (
             data.members.map((m: any) => (
-              <View key={m.id} style={[styles.row, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+              <TouchableOpacity
+                key={m.id}
+                style={[styles.row, { backgroundColor: theme.surface, borderColor: theme.border }]}
+                onPress={() => {
+                  hapticTap();
+                  navigation.navigate('MemberDetail', { memberId: m.id });
+                }}
+              >
                 <View style={styles.rowBetween}>
                   <View style={{ flex: 1, paddingRight: 10 }}>
                     <Text style={[styles.rowTitle, { color: theme.text }]}>{m.name}</Text>
                     <Text style={{ color: theme.textSecondary, fontSize: 12.5 }}>{m.email}</Text>
                     <Text style={{ color: theme.primary, fontSize: 12, marginTop: 4 }}>
-                      {m.plan} {m.expiry ? `• Exp ${m.expiry}` : ''}
+                      {m.plan} {m.expiry ? `• Exp ${m.expiry}` : ''} &middot; Tap for profile
                     </Text>
                   </View>
                   {m.phone ? (
@@ -403,7 +412,7 @@ export default function RecordsScreen() {
                     </TouchableOpacity>
                   ) : null}
                 </View>
-              </View>
+              </TouchableOpacity>
             ))
           )
         ) : ownerTab === 'enquiries' ? (

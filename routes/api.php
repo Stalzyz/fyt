@@ -47,5 +47,23 @@ Route::prefix('v1')->group(function () {
         Route::put('/profile', [\App\Http\Controllers\Api\MobileApiController::class, 'updateProfile']);
         Route::post('/profile/password', [\App\Http\Controllers\Api\MobileApiController::class, 'changePassword']);
         Route::post('/owner/broadcast', [\App\Http\Controllers\Api\MobileApiController::class, 'ownerBroadcast']);
+
+        // Phase 4: Full All-in-One Modules Hub API
+        Route::get('/owner/members/{id}', [\App\Http\Controllers\Api\MobileModulesApiController::class, 'memberDetail']);
+        Route::post('/owner/members/{id}/renew', [\App\Http\Controllers\Api\MobileModulesApiController::class, 'renewMember']);
+        Route::get('/attendance/today', [\App\Http\Controllers\Api\MobileModulesApiController::class, 'todayAttendance']);
+        Route::post('/attendance/manual', [\App\Http\Controllers\Api\MobileModulesApiController::class, 'manualCheckin']);
+        Route::get('/owner/expenses', [\App\Http\Controllers\Api\MobileModulesApiController::class, 'ownerExpenses']);
+        Route::post('/owner/expenses', [\App\Http\Controllers\Api\MobileModulesApiController::class, 'storeOwnerExpense']);
+        Route::get('/classes-events', [\App\Http\Controllers\Api\MobileModulesApiController::class, 'classesAndEvents']);
+        Route::get('/health', [\App\Http\Controllers\Api\MobileModulesApiController::class, 'healthRecords']);
+        Route::post('/health', [\App\Http\Controllers\Api\MobileModulesApiController::class, 'storeHealthRecord']);
+        Route::get('/notices', [\App\Http\Controllers\Api\MobileModulesApiController::class, 'notices']);
+        Route::post('/notices', [\App\Http\Controllers\Api\MobileModulesApiController::class, 'storeNotice']);
+        Route::get('/owner/lockers', [\App\Http\Controllers\Api\MobileModulesApiController::class, 'lockers']);
+        Route::get('/products', [\App\Http\Controllers\Api\MobileModulesApiController::class, 'products']);
+        Route::get('/owner/reports', [\App\Http\Controllers\Api\MobileModulesApiController::class, 'ownerReports']);
+        Route::post('/owner/enquiries/{id}/status', [\App\Http\Controllers\Api\MobileModulesApiController::class, 'updateEnquiryStatus']);
+        Route::post('/owner/enquiries/{id}/convert', [\App\Http\Controllers\Api\MobileModulesApiController::class, 'convertEnquiry']);
     });
 });
