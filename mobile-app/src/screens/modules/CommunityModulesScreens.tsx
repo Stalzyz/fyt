@@ -17,6 +17,7 @@ import {
 } from 'react-native';
 import { apiRequest } from '../../api/client';
 import { ListSkeleton } from '../../components/SkeletonCard';
+import { QuickDateChips, SearchableMemberPicker } from '../../components/UiPrimitives';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { hapticError, hapticSuccess, hapticTap } from '../../utils/whatsapp';
@@ -223,27 +224,13 @@ export function HealthTrackerScreen() {
               {isCoachOrOwner && members.length > 0 ? (
                 <>
                   <Text style={[styles.label, { color: theme.textSecondary }]}>Member *</Text>
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 4 }}>
-                    {members.map((m) => (
-                      <TouchableOpacity
-                        key={m.id}
-                        style={[
-                          styles.pill,
-                          {
-                            backgroundColor: targetUserId === m.id ? theme.primary : theme.bg,
-                            borderColor: targetUserId === m.id ? theme.primary : theme.border,
-                            paddingVertical: 7,
-                            paddingHorizontal: 11,
-                          },
-                        ]}
-                        onPress={() => setTargetUserId(m.id)}
-                      >
-                        <Text style={{ color: targetUserId === m.id ? theme.primaryInk : theme.textSecondary, fontSize: 12, fontWeight: '600' }}>
-                          {m.name}
-                        </Text>
-                      </TouchableOpacity>
-                    ))}
-                  </ScrollView>
+                  <SearchableMemberPicker
+                    members={members}
+                    selectedId={targetUserId}
+                    onSelect={setTargetUserId}
+                    theme={theme}
+                    placeholder="Search & select member"
+                  />
                 </>
               ) : null}
               <Text style={[styles.label, { color: theme.textSecondary }]}>Weight (e.g. 72 kg)</Text>
@@ -553,8 +540,9 @@ export function ClassesEventsScreen() {
             </View>
             <Text style={[styles.label, { color: theme.textSecondary }]}>Event Name *</Text>
             <TextInput style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]} value={eTitle} onChangeText={setETitle} placeholder="e.g. Sunday Deadlifts Challenge" placeholderTextColor={theme.textMuted} />
-            <Text style={[styles.label, { color: theme.textSecondary }]}>Date (YYYY-MM-DD)</Text>
-            <TextInput style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]} value={eDate} onChangeText={setEDate} placeholder="2026-12-15" placeholderTextColor={theme.textMuted} />
+            <Text style={[styles.label, { color: theme.textSecondary }]}>Event Date</Text>
+            <QuickDateChips value={eDate} onChange={setEDate} theme={theme} />
+            <TextInput style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]} value={eDate} onChangeText={setEDate} placeholder="YYYY-MM-DD" placeholderTextColor={theme.textMuted} />
             <Text style={[styles.label, { color: theme.textSecondary }]}>Description</Text>
             <TextInput style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text, height: 74, textAlignVertical: 'top' }]} multiline value={eDesc} onChangeText={setEDesc} placeholder="Details & rules..." placeholderTextColor={theme.textMuted} />
             <TouchableOpacity style={[styles.primaryBtn, { backgroundColor: theme.primary, marginTop: 18, opacity: savingEvent ? 0.6 : 1 }]} onPress={saveEvent} disabled={savingEvent}>

@@ -16,8 +16,10 @@ import {
   View,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { Ionicons } from '@expo/vector-icons';
 import { apiRequest } from '../api/client';
 import { ListSkeleton } from '../components/SkeletonCard';
+import { InitialsAvatar, SearchableMemberPicker, StatusPill } from '../components/UiPrimitives';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { hapticError, hapticSuccess, hapticTap, openWhatsApp } from '../utils/whatsapp';
@@ -457,23 +459,29 @@ export default function RecordsScreen() {
                 }}
               >
                 <View style={styles.rowBetween}>
-                  <View style={{ flex: 1, paddingRight: 10 }}>
-                    <Text style={[styles.rowTitle, { color: theme.text }]}>{m.name}</Text>
-                    <Text style={{ color: theme.textSecondary, fontSize: 12.5 }}>{m.email}</Text>
-                    <Text style={{ color: theme.primary, fontSize: 12, marginTop: 4 }}>
-                      {m.plan} {m.expiry ? `• Exp ${m.expiry}` : ''} &middot; Tap for profile
-                    </Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1, paddingRight: 10 }}>
+                    <InitialsAvatar name={m.name} size={40} />
+                    <View style={{ marginLeft: 11, flex: 1 }}>
+                      <Text style={[styles.rowTitle, { color: theme.text }]} numberOfLines={1}>{m.name}</Text>
+                      <Text style={{ color: theme.textSecondary, fontSize: 12 }} numberOfLines={1}>{m.email}</Text>
+                      <Text style={{ color: theme.primary, fontSize: 12, marginTop: 3 }}>
+                        {m.plan} {m.expiry ? `• Exp ${m.expiry}` : ''}
+                      </Text>
+                    </View>
                   </View>
-                  {m.phone ? (
-                    <TouchableOpacity
-                      style={[styles.smallWaBtn, { borderColor: theme.success, backgroundColor: 'rgba(34,201,133,0.12)' }]}
-                      onPress={() =>
-                        openWhatsApp(m.phone, `Hi ${m.name}, greetings from ${branding.name}!`)
-                      }
-                    >
-                      <Text style={{ color: theme.success, fontSize: 12, fontWeight: '700' }}>WhatsApp</Text>
-                    </TouchableOpacity>
-                  ) : null}
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                    {m.phone ? (
+                      <TouchableOpacity
+                        style={[styles.smallWaBtn, { borderColor: theme.success, backgroundColor: 'rgba(34,201,133,0.12)' }]}
+                        onPress={() =>
+                          openWhatsApp(m.phone, `Hi ${m.name}, greetings from ${branding.name}!`)
+                        }
+                      >
+                        <Ionicons name="logo-whatsapp" size={16} color={theme.success} />
+                      </TouchableOpacity>
+                    ) : null}
+                    <Ionicons name="chevron-forward" size={17} color={theme.textMuted} />
+                  </View>
                 </View>
               </TouchableOpacity>
             ))
@@ -655,19 +663,13 @@ export default function RecordsScreen() {
             </View>
             <ScrollView style={{ maxHeight: 400 }} showsVerticalScrollIndicator={false}>
               <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Select Member *</Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 4 }}>
-                {(data?.members || []).slice(0, 20).map((m: any) => (
-                  <TouchableOpacity
-                    key={m.id}
-                    style={[styles.chip, { backgroundColor: invMemberId === m.id ? theme.primary : theme.bg, borderColor: invMemberId === m.id ? theme.primary : theme.border }]}
-                    onPress={() => setInvMemberId(m.id)}
-                  >
-                    <Text style={{ color: invMemberId === m.id ? theme.primaryInk : theme.textSecondary, fontWeight: '600', fontSize: 12 }}>
-                      {m.name}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
+              <SearchableMemberPicker
+                members={data?.members || []}
+                selectedId={invMemberId}
+                onSelect={setInvMemberId}
+                theme={theme}
+                placeholder="Search & select member"
+              />
 
               <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Item / Description *</Text>
               <TextInput

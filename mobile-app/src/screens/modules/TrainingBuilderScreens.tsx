@@ -16,6 +16,7 @@ import {
 } from 'react-native';
 import { apiRequest } from '../../api/client';
 import { ListSkeleton } from '../../components/SkeletonCard';
+import { SearchableMemberPicker } from '../../components/UiPrimitives';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { hapticError, hapticSuccess, hapticTap } from '../../utils/whatsapp';
@@ -167,19 +168,13 @@ export function WorkoutBuilderScreen() {
             </View>
             <ScrollView style={{ maxHeight: 440 }} showsVerticalScrollIndicator={false}>
               <Text style={[styles.label, { color: theme.textSecondary }]}>Assign to Member *</Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 4 }}>
-                {members.map((m) => (
-                  <TouchableOpacity
-                    key={m.id}
-                    style={[styles.chip, { backgroundColor: memberId === m.id ? theme.primary : theme.bg, borderColor: memberId === m.id ? theme.primary : theme.border }]}
-                    onPress={() => setMemberId(m.id)}
-                  >
-                    <Text style={{ color: memberId === m.id ? theme.primaryInk : theme.textSecondary, fontSize: 12, fontWeight: '600' }}>
-                      {m.name}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
+              <SearchableMemberPicker
+                members={members}
+                selectedId={memberId}
+                onSelect={setMemberId}
+                theme={theme}
+                placeholder="Search & select member"
+              />
 
               <Text style={[styles.label, { color: theme.textSecondary }]}>Coach Notes</Text>
               <TextInput
@@ -399,19 +394,13 @@ export function DietBuilderScreen() {
             </View>
             <ScrollView style={{ maxHeight: 420 }} showsVerticalScrollIndicator={false}>
               <Text style={[styles.label, { color: theme.textSecondary }]}>Assign to Member *</Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 4 }}>
-                {members.map((m) => (
-                  <TouchableOpacity
-                    key={m.id}
-                    style={[styles.chip, { backgroundColor: memberId === m.id ? theme.primary : theme.bg, borderColor: memberId === m.id ? theme.primary : theme.border }]}
-                    onPress={() => setMemberId(m.id)}
-                  >
-                    <Text style={{ color: memberId === m.id ? theme.primaryInk : theme.textSecondary, fontSize: 12, fontWeight: '600' }}>
-                      {m.name}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
+              <SearchableMemberPicker
+                members={members}
+                selectedId={memberId}
+                onSelect={setMemberId}
+                theme={theme}
+                placeholder="Search & select member"
+              />
 
               <Text style={[styles.label, { color: theme.textSecondary }]}>Breakfast</Text>
               <TextInput style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]} value={breakfast} onChangeText={setBreakfast} placeholder="e.g. 4 egg whites, oats, banana" placeholderTextColor={theme.textMuted} />

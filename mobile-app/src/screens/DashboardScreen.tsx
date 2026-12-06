@@ -16,8 +16,10 @@ import {
   View,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { Ionicons } from '@expo/vector-icons';
 import { apiRequest } from '../api/client';
 import { DashboardSkeleton } from '../components/SkeletonCard';
+import { InitialsAvatar, StatusPill } from '../components/UiPrimitives';
 import { useAuth } from '../context/AuthContext';
 import { loadCachedPass, saveCachedPass } from '../utils/nativeFeatures';
 import { hapticError, hapticSuccess, hapticTap, openWhatsApp } from '../utils/whatsapp';
@@ -213,9 +215,14 @@ export default function DashboardScreen() {
               Hi, {user?.name}
             </Text>
           </View>
-          {branding.logo_url ? (
-            <Image source={{ uri: branding.logo_url }} style={styles.logo} resizeMode="contain" />
-          ) : null}
+          <TouchableOpacity
+            onPress={() => {
+              hapticTap();
+              navigation.navigate(isOwnerOrStaff ? 'ProfileScreen' : 'Profile');
+            }}
+          >
+            <InitialsAvatar name={user?.name} size={42} />
+          </TouchableOpacity>
         </View>
 
         {offlineMode || usingCache ? (
@@ -260,24 +267,46 @@ export default function DashboardScreen() {
                   : 'Contact front desk to activate a plan'}
               </Text>
               <View style={styles.pillRow}>
-                <View style={[styles.pill, { backgroundColor: 'rgba(247,172,43,0.14)' }]}>
+                <View style={[styles.pill, { backgroundColor: 'rgba(247,172,43,0.14)', flexDirection: 'row', alignItems: 'center', gap: 5 }]}>
+                  <Ionicons name="person-outline" size={13} color={theme.primary} />
                   <Text style={{ color: theme.primary, fontSize: 12, fontWeight: '600' }}>
-                    Coach: {data?.membership?.coach_name || 'Unassigned'}
+                    {data?.membership?.coach_name || 'Unassigned'}
                   </Text>
                 </View>
-                <View style={[styles.pill, { backgroundColor: 'rgba(247,172,43,0.18)' }]}>
+                <View style={[styles.pill, { backgroundColor: 'rgba(247,172,43,0.18)', flexDirection: 'row', alignItems: 'center', gap: 4 }]}>
+                  <Ionicons name="flame" size={13} color={theme.primary} />
                   <Text style={{ color: theme.primary, fontSize: 12, fontWeight: '700' }}>
-                    🔥 {data?.stats?.streak_days ?? 0}-Day Streak
+                    {data?.stats?.streak_days ?? 0}-Day Streak
                   </Text>
                 </View>
                 {data?.stats?.checked_in_today ? (
-                  <View style={[styles.pill, { backgroundColor: 'rgba(34,201,133,0.16)' }]}>
-                    <Text style={{ color: theme.success, fontSize: 12, fontWeight: '600' }}>
-                      ✓ In at {data.stats.checked_in_time}
-                    </Text>
-                  </View>
+                  <StatusPill label={`In ${data.stats.checked_in_time}`} tone="success" />
                 ) : null}
               </View>
+            </View>
+
+            {/* Member Quick Shortcuts */}
+            <View style={styles.shortcutRow}>
+              {[
+                { label: 'Workouts', icon: 'barbell-outline' as const, onPress: () => navigation.navigate('Records') },
+                { label: 'Log Weight', icon: 'fitness-outline' as const, onPress: () => navigation.navigate('HealthTracker') },
+                { label: 'Classes', icon: 'calendar-outline' as const, onPress: () => navigation.navigate('ClassesEvents') },
+                { label: 'Notices', icon: 'megaphone-outline' as const, onPress: () => navigation.navigate('NoticeBoard') },
+              ].map((sc) => (
+                <TouchableOpacity
+                  key={sc.label}
+                  style={[styles.shortcutTile, { backgroundColor: theme.surface, borderColor: theme.border }]}
+                  onPress={() => {
+                    hapticTap();
+                    sc.onPress();
+                  }}
+                >
+                  <Ionicons name={sc.icon} size={20} color={theme.primary} />
+                  <Text style={{ color: theme.textSecondary, fontSize: 11, fontWeight: '600', marginTop: 5 }}>
+                    {sc.label}
+                  </Text>
+                </TouchableOpacity>
+              ))}
             </View>
 
             {/* 14-Day Attendance Activity Strip */}
@@ -352,57 +381,93 @@ export default function DashboardScreen() {
           </>
         ) : (
           <>
-            {/* Owner Trial / Subscription Days Left Banner */}
-            {data?.subscription ? (
-              <View
-                style={[
-                  styles.heroCard,
-                  {
-                    backgroundColor: theme.surface,
-                    borderColor: data.subscription.is_expired ? theme.danger : theme.primary,
-                  },
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.cardEyebrow,
-                    { color: data.subscription.is_expired ? theme.danger : theme.primary },
-                  ]}
-                >
-                  {data.subscription.label?.toUpperCase()}
-                </Text>
-                <Text style={[styles.planTitle, { color: theme.text }]}>
-                  {data.subscription.plan_name}
-                </Text>
-                <Text style={[styles.planMeta, { color: theme.textSecondary }]}>
-                  {data.subscription.is_unlimited
-                    ? 'Unlimited workspace validity'
-                    : data.subscription.expires_at
-                    ? `Valid until ${data.subscription.expires_at}`
-                    : 'Active workspace'}
-                </Text>
+            {/* Today's Pulse Hero Card */}
+            <View style={[styles.heroCard, { backgroundColor: theme.surface, borderColor: theme.primary }]}>
+              <View style={styles.rowBetween}>
+                <Text style={[styles.cardEyebrow, { color: theme.primary }]}>TODAY’S PULSE</Text>
+                {data?.subscription ? (
+                  <StatusPill
+                    label={data.subscription.is_expired ? 'Expired' : data.subscription.plan_name}
+                    tone={data.subscription.is_expired ? 'danger' : 'warning'}
+                  />
+                ) : null}
               </View>
-            ) : null}
+              <View style={styles.pulseRow}>
+                <View style={styles.pulseCol}>
+                  <Text style={{ color: theme.primary, fontSize: 22, fontWeight: '800' }}>
+                    {branding.currency_symbol}{data?.stats?.today_income ?? 0}
+                  </Text>
+                  <Text style={{ color: theme.textMuted, fontSize: 11.5, marginTop: 2 }}>Collected Today</Text>
+                </View>
+                <View style={[styles.pulseDivider, { backgroundColor: theme.border }]} />
+                <TouchableOpacity style={styles.pulseCol} onPress={() => { hapticTap(); navigation.navigate('AttendanceFeed'); }}>
+                  <Text style={{ color: theme.text, fontSize: 22, fontWeight: '800' }}>
+                    {data?.stats?.today_checkins ?? 0}
+                  </Text>
+                  <Text style={{ color: theme.textMuted, fontSize: 11.5, marginTop: 2 }}>Check-Ins</Text>
+                </TouchableOpacity>
+                <View style={[styles.pulseDivider, { backgroundColor: theme.border }]} />
+                <TouchableOpacity style={styles.pulseCol} onPress={() => { hapticTap(); navigation.navigate('Records'); }}>
+                  <Text style={{ color: theme.text, fontSize: 22, fontWeight: '800' }}>
+                    {data?.stats?.total_members ?? 0}
+                  </Text>
+                  <Text style={{ color: theme.textMuted, fontSize: 11.5, marginTop: 2 }}>Members</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            {/* Needs Attention Strip */}
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, marginBottom: 14 }}>
+              <TouchableOpacity
+                style={[styles.alertChip, { backgroundColor: 'rgba(239,68,68,0.12)', borderColor: 'rgba(239,68,68,0.3)' }]}
+                onPress={() => { hapticTap(); navigation.navigate('Records'); }}
+              >
+                <Ionicons name="alert-circle-outline" size={15} color={theme.danger} />
+                <Text style={{ color: theme.danger, fontSize: 12, fontWeight: '700' }}>
+                  {data?.stats?.unpaid_invoices_count ?? 0} Unpaid ({branding.currency_symbol}{data?.stats?.unpaid_invoices_total ?? 0})
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.alertChip, { backgroundColor: 'rgba(247,172,43,0.12)', borderColor: 'rgba(247,172,43,0.35)' }]}
+                onPress={() => { hapticTap(); navigation.navigate('CrmPipeline'); }}
+              >
+                <Ionicons name="funnel-outline" size={15} color={theme.primary} />
+                <Text style={{ color: theme.primary, fontSize: 12, fontWeight: '700' }}>
+                  {data?.stats?.open_enquiries ?? 0} Open Leads
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.alertChip, { backgroundColor: 'rgba(96,165,250,0.12)', borderColor: 'rgba(96,165,250,0.3)' }]}
+                onPress={() => { hapticTap(); navigation.navigate('Outlets'); }}
+              >
+                <Ionicons name="business-outline" size={15} color="#60A5FA" />
+                <Text style={{ color: '#60A5FA', fontSize: 12, fontWeight: '700' }}>
+                  {(data?.outlets || []).length} Outlet(s)
+                </Text>
+              </TouchableOpacity>
+            </ScrollView>
 
             {/* Owner Quick Actions */}
             <View style={styles.quickActionRow}>
               <TouchableOpacity
-                style={[styles.quickBtn, { backgroundColor: theme.primary }]}
+                style={[styles.quickBtn, { backgroundColor: theme.primary, flexDirection: 'row', justifyContent: 'center', gap: 6 }]}
                 onPress={() => {
                   hapticTap();
                   setMemberModalOpen(true);
                 }}
               >
-                <Text style={[styles.quickBtnText, { color: theme.primaryInk }]}>+ Add Member</Text>
+                <Ionicons name="person-add-outline" size={16} color={theme.primaryInk} />
+                <Text style={[styles.quickBtnText, { color: theme.primaryInk }]}>Add Member</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.quickBtn, { backgroundColor: theme.surface, borderColor: theme.primary, borderWidth: 1.2 }]}
+                style={[styles.quickBtn, { backgroundColor: theme.surface, borderColor: theme.border, borderWidth: 1, flexDirection: 'row', justifyContent: 'center', gap: 6 }]}
                 onPress={() => {
                   hapticTap();
                   setEnquiryModalOpen(true);
                 }}
               >
-                <Text style={[styles.quickBtnText, { color: theme.primary }]}>+ Log Enquiry</Text>
+                <Ionicons name="call-outline" size={16} color={theme.primary} />
+                <Text style={[styles.quickBtnText, { color: theme.text }]}>Log Lead</Text>
               </TouchableOpacity>
             </View>
 
@@ -416,28 +481,16 @@ export default function DashboardScreen() {
                 setBroadcastOpen(true);
               }}
             >
-              <Text style={{ color: theme.text, fontWeight: '700', fontSize: 13.5 }}>
-                📣 Send Push Announcement to Members
-              </Text>
-              <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 12.5 }}>Send &rarr;</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <View style={{ width: 32, height: 32, borderRadius: 9, backgroundColor: 'rgba(247,172,43,0.14)', justifyContent: 'center', alignItems: 'center' }}>
+                  <Ionicons name="megaphone-outline" size={17} color={theme.primary} />
+                </View>
+                <Text style={{ color: theme.text, fontWeight: '700', fontSize: 13.5 }}>
+                  Send Push Announcement
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color={theme.textMuted} />
             </TouchableOpacity>
-
-            <View style={styles.kpiGrid}>
-              <KpiBox label="Active Members" value={String(data?.stats?.total_members ?? 0)} theme={theme} />
-              <KpiBox label="Today Check-Ins" value={String(data?.stats?.today_checkins ?? 0)} theme={theme} />
-              <KpiBox
-                label="Today Income"
-                value={`${branding.currency_symbol}${data?.stats?.today_income ?? 0}`}
-                theme={theme}
-              />
-              <KpiBox
-                label={`Unpaid (${data?.stats?.unpaid_invoices_count ?? 0})`}
-                value={`${branding.currency_symbol}${data?.stats?.unpaid_invoices_total ?? 0}`}
-                theme={theme}
-              />
-              <KpiBox label="Open Enquiries" value={String(data?.stats?.open_enquiries ?? 0)} theme={theme} />
-              <KpiBox label="Coaches & Outlets" value={`${data?.stats?.total_coaches ?? 0} / ${(data?.outlets || []).length}`} theme={theme} />
-            </View>
 
             {/* Expiring Soon Queue + 1-Tap WhatsApp Renewal Reminder */}
             <Text style={[styles.sectionTitle, { color: theme.text }]}>
@@ -497,35 +550,22 @@ export default function DashboardScreen() {
                         navigation.navigate('MemberDetail', { memberId: m.id });
                       }}
                     >
-                      <View style={{ flex: 1, paddingRight: 10 }}>
-                        <Text style={[styles.rowTitle, { color: theme.text }]}>{m.name}</Text>
-                        <Text style={{ color: theme.textSecondary, fontSize: 12 }}>
-                          {m.plan} &middot; {m.expiry_date} &middot; Tap to renew
-                        </Text>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1, paddingRight: 10 }}>
+                        <InitialsAvatar name={m.name} size={38} />
+                        <View style={{ marginLeft: 10, flex: 1 }}>
+                          <Text style={[styles.rowTitle, { color: theme.text }]}>{m.name}</Text>
+                          <Text style={{ color: theme.textSecondary, fontSize: 12 }}>
+                            {m.plan} &middot; {m.expiry_date}
+                          </Text>
+                        </View>
                       </View>
-                      <View
-                        style={[
-                          styles.badge,
-                          {
-                            backgroundColor: isExpired
-                              ? 'rgba(239,68,68,0.16)'
-                              : 'rgba(247,172,43,0.16)',
-                          },
-                        ]}
-                      >
-                        <Text
-                          style={{
-                            color: isExpired ? theme.danger : theme.primary,
-                            fontSize: 11,
-                            fontWeight: '700',
-                          }}
-                        >
-                          {badgeText}
-                        </Text>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                        <StatusPill label={badgeText} tone={isExpired ? 'danger' : 'warning'} />
+                        <Ionicons name="chevron-forward" size={16} color={theme.textMuted} />
                       </View>
                     </TouchableOpacity>
                     <TouchableOpacity
-                      style={[styles.waBtn, { backgroundColor: 'rgba(34,201,133,0.14)', borderColor: theme.success }]}
+                      style={[styles.waBtn, { backgroundColor: 'rgba(34,201,133,0.12)', borderColor: theme.success, flexDirection: 'row', justifyContent: 'center', gap: 6 }]}
                       onPress={() =>
                         openWhatsApp(
                           m.phone,
@@ -535,8 +575,9 @@ export default function DashboardScreen() {
                         )
                       }
                     >
+                      <Ionicons name="logo-whatsapp" size={15} color={theme.success} />
                       <Text style={{ color: theme.success, fontSize: 12.5, fontWeight: '700' }}>
-                        💬 Send WhatsApp Renewal Reminder
+                        Send Renewal Reminder
                       </Text>
                     </TouchableOpacity>
                   </View>
@@ -740,49 +781,6 @@ export default function DashboardScreen() {
         </KeyboardAvoidingView>
       </Modal>
 
-      {/* Global + Quick Create FAB (Owner / Staff) */}
-      {isOwnerOrStaff ? (
-        <TouchableOpacity
-          style={[styles.fab, { backgroundColor: theme.primary }]}
-          onPress={() => {
-            hapticTap();
-            setFabOpen(true);
-          }}
-        >
-          <Text style={{ color: theme.primaryInk, fontSize: 28, fontWeight: '700', lineHeight: 30 }}>+</Text>
-        </TouchableOpacity>
-      ) : null}
-
-      {/* Quick Create Bottom Sheet */}
-      <Modal visible={fabOpen} transparent animationType="fade" onRequestClose={() => setFabOpen(false)}>
-        <TouchableOpacity style={styles.modalOverlay} activeOpacity={1} onPress={() => setFabOpen(false)}>
-          <View style={[styles.modalSheet, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            <Text style={[styles.modalTitle, { color: theme.text }]}>Quick Create</Text>
-            {[
-              { label: '👤 Add New Member', action: () => { setFabOpen(false); setMemberModalOpen(true); } },
-              { label: '📞 Log Walk-In / Enquiry', action: () => { setFabOpen(false); setEnquiryModalOpen(true); } },
-              { label: '✓ Manual Member Check-In', action: () => { setFabOpen(false); navigation.navigate('AttendanceFeed'); } },
-              { label: '💸 Log Gym Expense', action: () => { setFabOpen(false); navigation.navigate('Expenses'); } },
-              { label: '🏅 Manage Membership Plans', action: () => { setFabOpen(false); navigation.navigate('Plans'); } },
-              { label: '🏋️ Add / Manage Coaches', action: () => { setFabOpen(false); navigation.navigate('Coaches'); } },
-              { label: '📣 Send Push Announcement', action: () => { setFabOpen(false); setBroadcastOpen(true); } },
-            ].map((item) => (
-              <TouchableOpacity
-                key={item.label}
-                style={[styles.fabRow, { borderColor: theme.border }]}
-                onPress={() => {
-                  hapticTap();
-                  item.action();
-                }}
-              >
-                <Text style={{ color: theme.text, fontSize: 15, fontWeight: '600' }}>{item.label}</Text>
-                <Text style={{ color: theme.primary, fontWeight: '700' }}>&rarr;</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </TouchableOpacity>
-      </Modal>
-
       {/* Owner Push Broadcast Modal */}
       <Modal visible={broadcastOpen} transparent animationType="slide" onRequestClose={() => setBroadcastOpen(false)}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalOverlay}>
@@ -894,6 +892,26 @@ const styles = StyleSheet.create({
   stripRow: { flexDirection: 'row', justifyContent: 'space-between' },
   stripCol: { alignItems: 'center', width: 20 },
   stripDot: { width: 20, height: 20, borderRadius: 6, justifyContent: 'center', alignItems: 'center' },
+  pulseRow: { flexDirection: 'row', alignItems: 'center', marginTop: 10 },
+  pulseCol: { flex: 1, alignItems: 'center' },
+  pulseDivider: { width: 1, height: 32 },
+  alertChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 999,
+    borderWidth: 1,
+  },
+  shortcutRow: { flexDirection: 'row', gap: 8, marginBottom: 16 },
+  shortcutTile: {
+    flex: 1,
+    borderRadius: 14,
+    borderWidth: 1,
+    paddingVertical: 12,
+    alignItems: 'center',
+  },
   quickActionRow: { flexDirection: 'row', gap: 10, marginBottom: 10 },
   quickBtn: { flex: 1, paddingVertical: 12, borderRadius: 12, alignItems: 'center' },
   quickBtnText: { fontSize: 14, fontWeight: '700' },
