@@ -73,6 +73,22 @@ const ALL_MODULES: ModuleTile[] = [
     roles: ['owner', 'super_admin'],
   },
   {
+    key: 'workouts_builder',
+    title: 'Workout Builder',
+    subtitle: 'Create & assign routines',
+    icon: 'barbell-outline',
+    route: 'WorkoutBuilder',
+    roles: ['coach', 'owner', 'super_admin'],
+  },
+  {
+    key: 'diet_builder',
+    title: 'Diet Builder',
+    subtitle: 'Create & assign meal plans',
+    icon: 'nutrition-outline',
+    route: 'DietBuilder',
+    roles: ['coach', 'owner', 'super_admin'],
+  },
+  {
     key: 'health',
     title: 'Health & BMI',
     subtitle: 'Weight, body stats & logs',

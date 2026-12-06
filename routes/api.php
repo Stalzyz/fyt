@@ -112,5 +112,15 @@ Route::prefix('v1')->group(function () {
 
         Route::post('/attendance/{id}/checkout', [\App\Http\Controllers\Api\MobileSprint2ApiController::class, 'checkoutAttendance']);
         Route::delete('/attendance/{id}', [\App\Http\Controllers\Api\MobileSprint2ApiController::class, 'deleteAttendance']);
+
+        // Sprint 3: Coach & Member Training Suite (Workouts, Diet Plans & Health Delete)
+        Route::get('/coach/members', [\App\Http\Controllers\Api\MobileSprint3ApiController::class, 'selectableMembers']);
+        Route::get('/workouts', [\App\Http\Controllers\Api\MobileSprint3ApiController::class, 'listWorkouts']);
+        Route::post('/workouts', [\App\Http\Controllers\Api\MobileSprint3ApiController::class, 'storeWorkout']);
+        Route::delete('/workouts/{id}', [\App\Http\Controllers\Api\MobileSprint3ApiController::class, 'deleteWorkout']);
+        Route::get('/nutrition', [\App\Http\Controllers\Api\MobileSprint3ApiController::class, 'listNutrition']);
+        Route::post('/nutrition', [\App\Http\Controllers\Api\MobileSprint3ApiController::class, 'storeNutrition']);
+        Route::delete('/nutrition/{id}', [\App\Http\Controllers\Api\MobileSprint3ApiController::class, 'deleteNutrition']);
+        Route::delete('/health/{id}', [\App\Http\Controllers\Api\MobileSprint3ApiController::class, 'deleteHealth']);
     });
 });

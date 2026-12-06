@@ -24,9 +24,12 @@ import { hapticError, hapticSuccess, hapticTap } from '../../utils/whatsapp';
 // ─── 1. HEALTH & BODY MEASUREMENTS TRACKER ────────────────────────────────────
 
 export function HealthTrackerScreen() {
-  const { theme } = useAuth();
+  const { user, theme } = useAuth();
   const { showToast } = useToast();
+  const isCoachOrOwner = user?.role !== 'member';
   const [records, setRecords] = useState<any[]>([]);
+  const [members, setMembers] = useState<any[]>([]);
+  const [targetUserId, setTargetUserId] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -43,11 +46,19 @@ export function HealthTrackerScreen() {
     try {
       const res = await apiRequest('/health');
       setRecords(res.records || []);
+      if (isCoachOrOwner) {
+        apiRequest('/coach/members')
+          .then((mRes) => {
+            setMembers(mRes.members || []);
+            if (!targetUserId && mRes.members?.length) setTargetUserId(mRes.members[0].id);
+          })
+          .catch(() => {});
+      }
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
+  }, [isCoachOrOwner, targetUserId]);
 
   useEffect(() => {
     load();
@@ -62,7 +73,15 @@ export function HealthTrackerScreen() {
     try {
       await apiRequest('/health', {
         method: 'POST',
-        body: { weight, height, waist, chest, fat, notes },
+        body: {
+          user_id: isCoachOrOwner && targetUserId ? targetUserId : undefined,
+          weight,
+          height,
+          waist,
+          chest,
+          fat,
+          notes,
+        },
       });
       await hapticSuccess();
       showToast('Measurement saved!');
@@ -81,6 +100,39 @@ export function HealthTrackerScreen() {
       setSaving(false);
     }
   };
+
+  const handleDeleteHealth = (r: any) => {
+    Alert.alert('Delete Measurement', `Remove measurement from ${r.date}?`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await apiRequest(`/health/${r.id}`, { method: 'DELETE' });
+            await hapticSuccess();
+            showToast('Measurement deleted.');
+            load();
+          } catch (err: any) {
+            showToast(err?.message || 'Delete failed.', 'error');
+          }
+        },
+      },
+    ]);
+  };
+
+  // Extract numeric weight trend (oldest -> newest, up to 7 points)
+  const weightPoints = records
+    .map((r) => {
+      const wMetric = (r.metrics || []).find((m: any) => String(m.type).toLowerCase() === 'weight');
+      const num = wMetric ? parseFloat(String(wMetric.result).replace(/[^\d.]/g, '')) : NaN;
+      return { date: String(r.date || '').slice(5), value: num };
+    })
+    .filter((p) => !Number.isNaN(p.value) && p.value > 0)
+    .slice(0, 7)
+    .reverse();
+
+  const maxW = Math.max(1, ...weightPoints.map((p) => p.value));
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.bg }]}>
@@ -104,23 +156,57 @@ export function HealthTrackerScreen() {
             No health measurements recorded yet.
           </Text>
         ) : (
-          records.map((r) => (
-            <View key={r.id} style={[styles.row, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-              <View style={styles.rowBetween}>
-                <Text style={{ color: theme.text, fontWeight: '700' }}>{r.member_name}</Text>
-                <Text style={{ color: theme.primary, fontSize: 12.5, fontWeight: '600' }}>{r.date}</Text>
+          <>
+            {weightPoints.length >= 2 ? (
+              <View style={[styles.row, { backgroundColor: theme.surface, borderColor: theme.primary }]}>
+                <View style={[styles.rowBetween, { marginBottom: 12 }]}>
+                  <Text style={{ color: theme.text, fontWeight: '700', fontSize: 14 }}>Weight Progress Trend</Text>
+                  <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 12.5 }}>
+                    Latest: {weightPoints[weightPoints.length - 1].value} kg
+                  </Text>
+                </View>
+                <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', height: 96 }}>
+                  {weightPoints.map((pt, idx) => (
+                    <View key={idx} style={{ alignItems: 'center', flex: 1 }}>
+                      <Text style={{ color: theme.textSecondary, fontSize: 10, marginBottom: 4 }}>{pt.value}</Text>
+                      <View
+                        style={{
+                          width: 18,
+                          height: Math.max(12, (pt.value / maxW) * 62),
+                          borderRadius: 5,
+                          backgroundColor: theme.primary,
+                        }}
+                      />
+                      <Text style={{ color: theme.textMuted, fontSize: 9.5, marginTop: 5 }}>{pt.date}</Text>
+                    </View>
+                  ))}
+                </View>
               </View>
-              <View style={styles.pillRow}>
-                {(r.metrics || []).map((m: any, i: number) => (
-                  <View key={i} style={[styles.pill, { backgroundColor: theme.bg, borderColor: theme.border }]}>
-                    <Text style={{ color: theme.textMuted, fontSize: 11 }}>{m.type}: </Text>
-                    <Text style={{ color: theme.text, fontSize: 12, fontWeight: '700' }}>{m.result}</Text>
+            ) : null}
+
+            {records.map((r) => (
+              <View key={r.id} style={[styles.row, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+                <View style={styles.rowBetween}>
+                  <Text style={{ color: theme.text, fontWeight: '700' }}>{r.member_name}</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                    <Text style={{ color: theme.primary, fontSize: 12.5, fontWeight: '600' }}>{r.date}</Text>
+                    <TouchableOpacity onPress={() => handleDeleteHealth(r)}>
+                      <Text style={{ color: theme.danger, fontSize: 11.5, fontWeight: '700' }}>Delete</Text>
+                    </TouchableOpacity>
                   </View>
-                ))}
+                </View>
+                <View style={styles.pillRow}>
+                  {(r.metrics || []).map((m: any, i: number) => (
+                    <View key={i} style={[styles.pill, { backgroundColor: theme.bg, borderColor: theme.border }]}>
+                      <Text style={{ color: theme.textMuted, fontSize: 11 }}>{m.type}: </Text>
+                      <Text style={{ color: theme.text, fontSize: 12, fontWeight: '700' }}>{m.result}</Text>
+                    </View>
+                  ))}
+                </View>
+                {r.notes ? <Text style={{ color: theme.textMuted, fontSize: 12, marginTop: 6 }}>{r.notes}</Text> : null}
               </View>
-              {r.notes ? <Text style={{ color: theme.textMuted, fontSize: 12, marginTop: 6 }}>{r.notes}</Text> : null}
-            </View>
-          ))
+            ))}
+          </>
         )}
       </ScrollView>
 
@@ -134,6 +220,32 @@ export function HealthTrackerScreen() {
               </TouchableOpacity>
             </View>
             <ScrollView style={{ maxHeight: 380 }}>
+              {isCoachOrOwner && members.length > 0 ? (
+                <>
+                  <Text style={[styles.label, { color: theme.textSecondary }]}>Member *</Text>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 4 }}>
+                    {members.map((m) => (
+                      <TouchableOpacity
+                        key={m.id}
+                        style={[
+                          styles.pill,
+                          {
+                            backgroundColor: targetUserId === m.id ? theme.primary : theme.bg,
+                            borderColor: targetUserId === m.id ? theme.primary : theme.border,
+                            paddingVertical: 7,
+                            paddingHorizontal: 11,
+                          },
+                        ]}
+                        onPress={() => setTargetUserId(m.id)}
+                      >
+                        <Text style={{ color: targetUserId === m.id ? theme.primaryInk : theme.textSecondary, fontSize: 12, fontWeight: '600' }}>
+                          {m.name}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </ScrollView>
+                </>
+              ) : null}
               <Text style={[styles.label, { color: theme.textSecondary }]}>Weight (e.g. 72 kg)</Text>
               <TextInput style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]} value={weight} onChangeText={setWeight} placeholder="72 kg" placeholderTextColor={theme.textMuted} />
               <Text style={[styles.label, { color: theme.textSecondary }]}>Height (e.g. 175 cm)</Text>

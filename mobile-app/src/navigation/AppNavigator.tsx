@@ -26,6 +26,7 @@ import {
   ProductsScreen,
 } from '../screens/modules/CommunityModulesScreens';
 import { CoachesScreen, OutletsScreen, PlansScreen } from '../screens/modules/Sprint1CrudScreens';
+import { DietBuilderScreen, WorkoutBuilderScreen } from '../screens/modules/TrainingBuilderScreens';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -155,6 +156,8 @@ export default function AppNavigator() {
         <Stack.Screen name="Reports" component={ReportsScreen} options={{ title: 'Revenue Reports' }} />
         <Stack.Screen name="CrmPipeline" component={CrmPipelineScreen} options={{ title: 'CRM Pipeline' }} />
         <Stack.Screen name="HealthTracker" component={HealthTrackerScreen} options={{ title: 'Health & BMI' }} />
+        <Stack.Screen name="WorkoutBuilder" component={WorkoutBuilderScreen} options={{ title: 'Workout Builder' }} />
+        <Stack.Screen name="DietBuilder" component={DietBuilderScreen} options={{ title: 'Diet Builder' }} />
         <Stack.Screen name="ClassesEvents" component={ClassesEventsScreen} options={{ title: 'Classes & Events' }} />
         <Stack.Screen name="NoticeBoard" component={NoticeBoardScreen} options={{ title: 'Notice Board' }} />
         <Stack.Screen name="Products" component={ProductsScreen} options={{ title: 'Store & Products' }} />
