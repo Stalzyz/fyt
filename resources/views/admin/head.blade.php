@@ -1,7 +1,12 @@
 <head>
     <!-- Required meta tags-->
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#141517">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="{{ !empty($settings['app_name']) ? $settings['app_name'] : 'Bengrid' }}">
+    <link rel="manifest" href="{{ asset('manifest.json') }}">
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
 
     <meta name="author" content="{{ !empty($settings['app_name']) ? $settings['app_name'] : env('APP_NAME') }}">
@@ -59,6 +64,7 @@
     <link href="{{ asset('css/custom.css') }}" rel="stylesheet">
     <link href="{{ asset('assets/css/gymit-tokens.css') }}?v={{ @filemtime(public_path('assets/css/gymit-tokens.css')) }}" rel="stylesheet">
     <link href="{{ asset('assets/css/gymit-system.css') }}?v={{ @filemtime(public_path('assets/css/gymit-system.css')) }}" rel="stylesheet">
+    <link href="{{ asset('assets/css/bengrid-mobile-web.css') }}?v={{ @filemtime(public_path('assets/css/bengrid-mobile-web.css')) }}" rel="stylesheet">
     @include('admin.theme_vars')
 
 

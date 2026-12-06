@@ -1,0 +1,251 @@
+/* Bengrid App-Like Mobile Web Experience (strictly <= 991.98px; desktop untouched) */
+.bg-mobile-tabbar,
+.bg-mobile-fab,
+.bg-mobile-quick-backdrop {
+    display: none;
+}
+
+@media (max-width: 991.98px) {
+    body.gymit-app {
+        background-color: #141517 !important;
+        -webkit-tap-highlight-color: transparent;
+        overflow-x: hidden;
+    }
+
+    /* Clean compact app-like top bar */
+    .pc-header {
+        min-height: 56px !important;
+        background: rgba(20, 21, 23, 0.94) !important;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    }
+
+    /* Make room for fixed bottom tab bar + iPhone safe area */
+    .pc-container {
+        padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    .pc-container .pc-content {
+        padding: 14px 14px 24px !important;
+    }
+
+    /* Hide desktop footer & breadcrumbs on mobile for clean app feel */
+    .pc-footer,
+    .page-header .breadcrumb {
+        display: none !important;
+    }
+
+    .page-header {
+        margin-bottom: 12px !important;
+        padding: 4px 2px !important;
+    }
+
+    .page-header-title h5 {
+        font-size: 22px !important;
+        font-weight: 700 !important;
+        letter-spacing: -0.4px;
+        margin-bottom: 0 !important;
+        color: #F8F9FA !important;
+    }
+
+    /* Minimal Bengrid cards matching the native mobile app */
+    .gymit-app .card {
+        background-color: #1E2024 !important;
+        border: 1px solid rgba(255, 255, 255, 0.06) !important;
+        border-radius: 14px !important;
+        box-shadow: none !important;
+        margin-bottom: 14px !important;
+    }
+
+    .gymit-app .card-header {
+        background: transparent !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+        padding: 13px 15px !important;
+    }
+
+    .gymit-app .card-body {
+        padding: 14px 15px !important;
+    }
+
+    /* Touch-friendly inputs & buttons */
+    .gymit-app .form-control,
+    .gymit-app .form-select {
+        min-height: 44px;
+        border-radius: 10px !important;
+        background-color: #272A30 !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+        font-size: 15px !important;
+    }
+
+    .gymit-app .btn {
+        border-radius: 10px !important;
+    }
+
+    /* Smooth horizontal scroll for data tables */
+    .gymit-app .table-responsive,
+    .gymit-app .dt-responsive {
+        -webkit-overflow-scrolling: touch;
+        border-radius: 10px;
+    }
+
+    /* Centered Popup Card style for Bootstrap modals on mobile */
+    .gymit-app .modal-dialog {
+        margin: 16px !important;
+        display: flex;
+        align-items: center;
+        min-height: calc(100% - 32px);
+    }
+
+    .gymit-app .modal-content {
+        background-color: #1E2024 !important;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        border-radius: 20px !important;
+        overflow: hidden;
+        box-shadow: 0 20px 44px rgba(0, 0, 0, 0.65) !important;
+    }
+
+    /* Fixed Native-Style Bottom Tab Bar */
+    .bg-mobile-tabbar {
+        display: flex !important;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 1045;
+        background: rgba(30, 32, 36, 0.96);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 6px 4px calc(8px + env(safe-area-inset-bottom, 0px));
+        justify-content: space-around;
+        align-items: center;
+    }
+
+    .bg-mobile-tab {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        text-decoration: none !important;
+        color: #7D8492 !important;
+        font-size: 10.5px;
+        font-weight: 500;
+        padding: 4px 2px;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+    }
+
+    .bg-mobile-tab i {
+        font-size: 20px;
+        line-height: 1;
+    }
+
+    .bg-mobile-tab.active {
+        color: var(--gm-primary, #F7AC2B) !important;
+        font-weight: 600;
+    }
+
+    /* Bottom-Right Signature Amber + FAB */
+    .bg-mobile-fab {
+        display: flex !important;
+        position: fixed;
+        right: 18px;
+        bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+        z-index: 1046;
+        width: 52px;
+        height: 52px;
+        border-radius: 26px;
+        background: var(--gm-primary, #F7AC2B);
+        color: #141517 !important;
+        border: none;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+        cursor: pointer;
+    }
+
+    /* Centered Quick Action Popup Card */
+    .bg-mobile-quick-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 1080;
+        background: rgba(0, 0, 0, 0.72);
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+    }
+
+    .bg-mobile-quick-backdrop.open {
+        display: flex !important;
+    }
+
+    .bg-mobile-quick-card {
+        width: 100%;
+        max-width: 380px;
+        background: #1E2024;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 20px;
+        padding: 18px;
+        box-shadow: 0 20px 44px rgba(0, 0, 0, 0.6);
+    }
+
+    .bg-mobile-quick-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+    }
+
+    .bg-mobile-quick-head h6 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 700;
+        color: #F8F9FA;
+    }
+
+    .bg-mobile-quick-close {
+        width: 30px;
+        height: 30px;
+        border-radius: 15px;
+        background: #272A30;
+        border: none;
+        color: #A1A7B3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .bg-mobile-quick-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 10px;
+        border-radius: 12px;
+        text-decoration: none !important;
+        color: #F8F9FA !important;
+        font-size: 14.5px;
+        font-weight: 500;
+    }
+
+    .bg-mobile-quick-item:active {
+        background: #272A30;
+    }
+
+    .bg-mobile-quick-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        background: #272A30;
+        color: var(--gm-primary, #F7AC2B);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 17px;
+        flex-shrink: 0;
+    }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "Bengrid Gym OS",
+  "short_name": "Bengrid",
+  "start_url": "/home",
+  "display": "standalone",
+  "background_color": "#141517",
+  "theme_color": "#141517",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/assets/images/brand/bengrid-favicon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/images/brand/bengrid-favicon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

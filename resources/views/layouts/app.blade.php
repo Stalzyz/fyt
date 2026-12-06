@@ -75,6 +75,7 @@
     </div>
 
     <x-gymit.quick-create-modal />
+    @include('admin.mobile-nav')
 </body>
 <!-- [Body] end -->
 
