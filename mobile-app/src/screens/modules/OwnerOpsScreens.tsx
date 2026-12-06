@@ -258,7 +258,9 @@ export function ExpensesScreen() {
 // ─── 2. TODAY'S LIVE ATTENDANCE FEED & MANUAL CHECK-IN ────────────────────────
 
 export function AttendanceFeedScreen() {
-  const { theme } = useAuth();
+  const { user, theme } = useAuth();
+  const { showToast } = useToast();
+  const isOwner = user?.role === 'owner' || user?.role === 'super_admin';
   const navigation = useNavigation<any>();
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -311,6 +313,37 @@ export function AttendanceFeedScreen() {
     }
   };
 
+  const checkoutRecord = async (r: any) => {
+    try {
+      const res = await apiRequest<{ message: string }>(`/attendance/${r.id}/checkout`, { method: 'POST' });
+      await hapticSuccess();
+      showToast(res.message);
+      load();
+    } catch (err: any) {
+      showToast(err?.message || 'Checkout failed.', 'error');
+    }
+  };
+
+  const deleteRecord = (r: any) => {
+    Alert.alert('Remove Check-In', `Delete check-in for ${r.member_name}?`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await apiRequest(`/attendance/${r.id}`, { method: 'DELETE' });
+            await hapticSuccess();
+            showToast('Check-in removed.');
+            load();
+          } catch (err: any) {
+            showToast(err?.message || 'Delete failed.', 'error');
+          }
+        },
+      },
+    ]);
+  };
+
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.bg }]}>
       <ScrollView
@@ -336,17 +369,38 @@ export function AttendanceFeedScreen() {
           <Text style={{ color: theme.textMuted, textAlign: 'center', marginTop: 20 }}>No check-ins yet today.</Text>
         ) : (
           data.records.map((r: any) => (
-            <TouchableOpacity
+            <View
               key={r.id}
               style={[styles.row, { backgroundColor: theme.surface, borderColor: theme.border }]}
-              onPress={() => navigation.navigate('MemberDetail', { memberId: r.user_id })}
             >
-              <View style={styles.rowBetween}>
-                <Text style={{ color: theme.text, fontWeight: '600', fontSize: 15 }}>{r.member_name}</Text>
-                <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 13 }}>{r.checked_in_time}</Text>
+              <TouchableOpacity onPress={() => navigation.navigate('MemberDetail', { memberId: r.user_id })}>
+                <View style={styles.rowBetween}>
+                  <Text style={{ color: theme.text, fontWeight: '600', fontSize: 15 }}>{r.member_name}</Text>
+                  <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 12.5 }}>
+                    In {r.checked_in_time}{r.checked_out_time ? ` • Out ${r.checked_out_time}` : ''}
+                  </Text>
+                </View>
+                {r.notes ? <Text style={{ color: theme.textMuted, fontSize: 12, marginTop: 2 }}>{r.notes}</Text> : null}
+              </TouchableOpacity>
+              <View style={[styles.chipRow, { marginTop: 8 }]}>
+                {!r.checked_out_time ? (
+                  <TouchableOpacity
+                    style={[styles.miniBtn, { borderColor: theme.primary, backgroundColor: 'rgba(247,172,43,0.12)' }]}
+                    onPress={() => checkoutRecord(r)}
+                  >
+                    <Text style={{ color: theme.primary, fontSize: 11.5, fontWeight: '700' }}>Mark Check-Out</Text>
+                  </TouchableOpacity>
+                ) : null}
+                {isOwner ? (
+                  <TouchableOpacity
+                    style={[styles.miniBtn, { borderColor: theme.danger }]}
+                    onPress={() => deleteRecord(r)}
+                  >
+                    <Text style={{ color: theme.danger, fontSize: 11.5, fontWeight: '600' }}>Delete</Text>
+                  </TouchableOpacity>
+                ) : null}
               </View>
-              {r.notes ? <Text style={{ color: theme.textMuted, fontSize: 12, marginTop: 2 }}>{r.notes}</Text> : null}
-            </TouchableOpacity>
+            </View>
           ))
         )}
       </ScrollView>

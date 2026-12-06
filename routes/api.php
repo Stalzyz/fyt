@@ -89,5 +89,28 @@ Route::prefix('v1')->group(function () {
         Route::post('/owner/outlets', [\App\Http\Controllers\Api\MobileSprint1ApiController::class, 'storeOutlet']);
         Route::put('/owner/outlets/{id}', [\App\Http\Controllers\Api\MobileSprint1ApiController::class, 'updateOutlet']);
         Route::delete('/owner/outlets/{id}', [\App\Http\Controllers\Api\MobileSprint1ApiController::class, 'deleteOutlet']);
+
+        // Sprint 2: Full CRUD for Classes, Events, Lockers, Products, Notices & Attendance Check-Out
+        Route::post('/owner/classes', [\App\Http\Controllers\Api\MobileSprint2ApiController::class, 'storeClass']);
+        Route::put('/owner/classes/{id}', [\App\Http\Controllers\Api\MobileSprint2ApiController::class, 'updateClass']);
+        Route::delete('/owner/classes/{id}', [\App\Http\Controllers\Api\MobileSprint2ApiController::class, 'deleteClass']);
+
+        Route::post('/owner/events', [\App\Http\Controllers\Api\MobileSprint2ApiController::class, 'storeEvent']);
+        Route::put('/owner/events/{id}', [\App\Http\Controllers\Api\MobileSprint2ApiController::class, 'updateEvent']);
+        Route::delete('/owner/events/{id}', [\App\Http\Controllers\Api\MobileSprint2ApiController::class, 'deleteEvent']);
+
+        Route::post('/owner/lockers', [\App\Http\Controllers\Api\MobileSprint2ApiController::class, 'storeLocker']);
+        Route::put('/owner/lockers/{id}', [\App\Http\Controllers\Api\MobileSprint2ApiController::class, 'updateLocker']);
+        Route::delete('/owner/lockers/{id}', [\App\Http\Controllers\Api\MobileSprint2ApiController::class, 'deleteLocker']);
+
+        Route::post('/owner/products', [\App\Http\Controllers\Api\MobileSprint2ApiController::class, 'storeProduct']);
+        Route::put('/owner/products/{id}', [\App\Http\Controllers\Api\MobileSprint2ApiController::class, 'updateProduct']);
+        Route::delete('/owner/products/{id}', [\App\Http\Controllers\Api\MobileSprint2ApiController::class, 'deleteProduct']);
+
+        Route::put('/notices/{id}', [\App\Http\Controllers\Api\MobileSprint2ApiController::class, 'updateNotice']);
+        Route::delete('/notices/{id}', [\App\Http\Controllers\Api\MobileSprint2ApiController::class, 'deleteNotice']);
+
+        Route::post('/attendance/{id}/checkout', [\App\Http\Controllers\Api\MobileSprint2ApiController::class, 'checkoutAttendance']);
+        Route::delete('/attendance/{id}', [\App\Http\Controllers\Api\MobileSprint2ApiController::class, 'deleteAttendance']);
     });
 });

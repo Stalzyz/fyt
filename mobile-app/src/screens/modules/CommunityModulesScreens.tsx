@@ -9,6 +9,7 @@ import {
   SafeAreaView,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
   TextInput,
   TouchableOpacity,
@@ -17,12 +18,14 @@ import {
 import { apiRequest } from '../../api/client';
 import { ListSkeleton } from '../../components/SkeletonCard';
 import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
 import { hapticError, hapticSuccess, hapticTap } from '../../utils/whatsapp';
 
 // ─── 1. HEALTH & BODY MEASUREMENTS TRACKER ────────────────────────────────────
 
 export function HealthTrackerScreen() {
   const { theme } = useAuth();
+  const { showToast } = useToast();
   const [records, setRecords] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -52,7 +55,7 @@ export function HealthTrackerScreen() {
 
   const handleSave = async () => {
     if (!weight && !height && !waist && !chest && !fat) {
-      Alert.alert('Enter Measurement', 'Please enter at least one measurement (e.g. Weight).');
+      showToast('Enter at least one measurement (e.g. Weight).', 'error');
       return;
     }
     setSaving(true);
@@ -62,6 +65,7 @@ export function HealthTrackerScreen() {
         body: { weight, height, waist, chest, fat, notes },
       });
       await hapticSuccess();
+      showToast('Measurement saved!');
       setModalOpen(false);
       setWeight('');
       setHeight('');
@@ -72,7 +76,7 @@ export function HealthTrackerScreen() {
       load();
     } catch (err: any) {
       await hapticError();
-      Alert.alert('Failed', err?.message || 'Could not save measurement.');
+      showToast(err?.message || 'Could not save measurement.', 'error');
     } finally {
       setSaving(false);
     }
@@ -159,19 +163,159 @@ export function HealthTrackerScreen() {
   );
 }
 
-// ─── 2. CLASSES & EVENTS SCREEN ───────────────────────────────────────────────
+// ─── 2. CLASSES & EVENTS SCREEN (FULL CRUD FOR OWNER/STAFF) ───────────────────
 
 export function ClassesEventsScreen() {
-  const { branding, theme } = useAuth();
+  const { user, branding, theme } = useAuth();
+  const { showToast } = useToast();
+  const isOwner = user?.role === 'owner' || user?.role === 'super_admin';
+
   const [tab, setTab] = useState<'classes' | 'events'>('classes');
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  // Class modal
+  const [classModal, setClassModal] = useState(false);
+  const [editClass, setEditClass] = useState<any>(null);
+  const [cTitle, setCTitle] = useState('');
+  const [cFees, setCFees] = useState('');
+  const [cNotes, setCNotes] = useState('');
+  const [savingClass, setSavingClass] = useState(false);
+
+  // Event modal
+  const [eventModal, setEventModal] = useState(false);
+  const [editEvent, setEditEvent] = useState<any>(null);
+  const [eTitle, setETitle] = useState('');
+  const [eDate, setEDate] = useState('');
+  const [eDesc, setEDesc] = useState('');
+  const [savingEvent, setSavingEvent] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      const res = await apiRequest('/classes-events');
+      setData(res);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, []);
 
   useEffect(() => {
-    apiRequest('/classes-events')
-      .then(setData)
-      .finally(() => setLoading(false));
-  }, []);
+    load();
+  }, [load]);
+
+  const openClassForm = (cls?: any) => {
+    hapticTap();
+    setEditClass(cls || null);
+    setCTitle(cls?.title || '');
+    setCFees(cls?.fees ? String(cls.fees) : '');
+    setCNotes(cls?.notes || '');
+    setClassModal(true);
+  };
+
+  const saveClass = async () => {
+    if (!cTitle.trim()) {
+      showToast('Enter a class title.', 'error');
+      return;
+    }
+    setSavingClass(true);
+    try {
+      const body = { title: cTitle.trim(), fees: parseFloat(cFees) || 0, notes: cNotes.trim() };
+      if (editClass) {
+        await apiRequest(`/owner/classes/${editClass.id}`, { method: 'PUT', body });
+        showToast('Class updated!');
+      } else {
+        await apiRequest('/owner/classes', { method: 'POST', body });
+        showToast('Class created!');
+      }
+      await hapticSuccess();
+      setClassModal(false);
+      load();
+    } catch (err: any) {
+      await hapticError();
+      showToast(err?.message || 'Could not save class.', 'error');
+    } finally {
+      setSavingClass(false);
+    }
+  };
+
+  const deleteClass = (cls: any) => {
+    Alert.alert('Delete Class', `Delete "${cls.title}"?`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await apiRequest(`/owner/classes/${cls.id}`, { method: 'DELETE' });
+            await hapticSuccess();
+            showToast('Class deleted.');
+            setClassModal(false);
+            load();
+          } catch (err: any) {
+            showToast(err?.message || 'Delete failed.', 'error');
+          }
+        },
+      },
+    ]);
+  };
+
+  const openEventForm = (ev?: any) => {
+    hapticTap();
+    setEditEvent(ev || null);
+    setETitle(ev?.title || '');
+    setEDate(ev?.start_date || new Date().toISOString().slice(0, 10));
+    setEDesc(ev?.description || '');
+    setEventModal(true);
+  };
+
+  const saveEvent = async () => {
+    if (!eTitle.trim()) {
+      showToast('Enter an event title.', 'error');
+      return;
+    }
+    setSavingEvent(true);
+    try {
+      const body = { title: eTitle.trim(), start_date: eDate.trim() || undefined, description: eDesc.trim() };
+      if (editEvent) {
+        await apiRequest(`/owner/events/${editEvent.id}`, { method: 'PUT', body });
+        showToast('Event updated!');
+      } else {
+        await apiRequest('/owner/events', { method: 'POST', body });
+        showToast('Event created!');
+      }
+      await hapticSuccess();
+      setEventModal(false);
+      load();
+    } catch (err: any) {
+      await hapticError();
+      showToast(err?.message || 'Could not save event.', 'error');
+    } finally {
+      setSavingEvent(false);
+    }
+  };
+
+  const deleteEvent = (ev: any) => {
+    Alert.alert('Delete Event', `Delete "${ev.title}"?`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await apiRequest(`/owner/events/${ev.id}`, { method: 'DELETE' });
+            await hapticSuccess();
+            showToast('Event deleted.');
+            setEventModal(false);
+            load();
+          } catch (err: any) {
+            showToast(err?.message || 'Delete failed.', 'error');
+          }
+        },
+      },
+    ]);
+  };
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.bg }]}>
@@ -192,7 +336,21 @@ export function ClassesEventsScreen() {
         ))}
       </View>
 
-      <ScrollView contentContainerStyle={styles.scroll}>
+      <ScrollView
+        contentContainerStyle={styles.scroll}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor={theme.primary} />}
+      >
+        {isOwner ? (
+          <TouchableOpacity
+            style={[styles.primaryBtn, { backgroundColor: theme.primary }]}
+            onPress={() => (tab === 'classes' ? openClassForm() : openEventForm())}
+          >
+            <Text style={{ color: theme.primaryInk, fontWeight: '700', fontSize: 14.5 }}>
+              {tab === 'classes' ? '+ Create Gym Class' : '+ Create Gym Event'}
+            </Text>
+          </TouchableOpacity>
+        ) : null}
+
         {loading ? (
           <ListSkeleton theme={theme} />
         ) : tab === 'classes' ? (
@@ -200,7 +358,12 @@ export function ClassesEventsScreen() {
             <Text style={{ color: theme.textMuted, textAlign: 'center', marginTop: 24 }}>No classes listed yet.</Text>
           ) : (
             data.classes.map((c: any) => (
-              <View key={c.id} style={[styles.row, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+              <TouchableOpacity
+                key={c.id}
+                disabled={!isOwner}
+                onPress={() => openClassForm(c)}
+                style={[styles.row, { backgroundColor: theme.surface, borderColor: theme.border }]}
+              >
                 <View style={styles.rowBetween}>
                   <Text style={{ color: theme.text, fontWeight: '700', fontSize: 15 }}>{c.title}</Text>
                   {c.fees ? (
@@ -209,41 +372,107 @@ export function ClassesEventsScreen() {
                     </Text>
                   ) : null}
                 </View>
-                <Text style={{ color: theme.textMuted, fontSize: 12.5, marginTop: 3 }}>{c.notes || 'Group training session'}</Text>
-              </View>
+                <Text style={{ color: theme.textMuted, fontSize: 12.5, marginTop: 3 }}>
+                  {c.notes || 'Group training session'} {isOwner ? '• Tap to edit' : ''}
+                </Text>
+              </TouchableOpacity>
             ))
           )
         ) : (data?.events || []).length === 0 ? (
           <Text style={{ color: theme.textMuted, textAlign: 'center', marginTop: 24 }}>No events scheduled yet.</Text>
         ) : (
           data.events.map((ev: any) => (
-            <View key={ev.id} style={[styles.row, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            <TouchableOpacity
+              key={ev.id}
+              disabled={!isOwner}
+              onPress={() => openEventForm(ev)}
+              style={[styles.row, { backgroundColor: theme.surface, borderColor: theme.border }]}
+            >
               <View style={styles.rowBetween}>
                 <Text style={{ color: theme.text, fontWeight: '700', fontSize: 15 }}>{ev.title}</Text>
                 <Text style={{ color: theme.primary, fontSize: 11.5, fontWeight: '700' }}>{ev.status}</Text>
               </View>
               <Text style={{ color: theme.textSecondary, fontSize: 12.5, marginTop: 2 }}>
-                {ev.type} &middot; {ev.start_date}
+                {ev.type} &middot; {ev.start_date} {isOwner ? '• Tap to edit' : ''}
               </Text>
               {ev.description ? <Text style={{ color: theme.textMuted, fontSize: 12, marginTop: 4 }}>{ev.description}</Text> : null}
-            </View>
+            </TouchableOpacity>
           ))
         )}
       </ScrollView>
+
+      {/* Class Modal */}
+      <Modal visible={classModal} transparent animationType="slide" onRequestClose={() => setClassModal(false)}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalOverlay}>
+          <View style={[styles.modalSheet, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            <View style={styles.rowBetween}>
+              <Text style={[styles.modalTitle, { color: theme.text }]}>{editClass ? 'Edit Class' : 'Create Class'}</Text>
+              <TouchableOpacity onPress={() => setClassModal(false)}>
+                <Text style={{ color: theme.textMuted, fontWeight: '600' }}>Close</Text>
+              </TouchableOpacity>
+            </View>
+            <Text style={[styles.label, { color: theme.textSecondary }]}>Class Title *</Text>
+            <TextInput style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]} value={cTitle} onChangeText={setCTitle} placeholder="e.g. Morning HIIT / Yoga" placeholderTextColor={theme.textMuted} />
+            <Text style={[styles.label, { color: theme.textSecondary }]}>Fees ({branding.currency_symbol})</Text>
+            <TextInput style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]} keyboardType="numeric" value={cFees} onChangeText={setCFees} placeholder="0 for included" placeholderTextColor={theme.textMuted} />
+            <Text style={[styles.label, { color: theme.textSecondary }]}>Schedule / Notes</Text>
+            <TextInput style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]} value={cNotes} onChangeText={setCNotes} placeholder="Mon-Fri 7:00 AM" placeholderTextColor={theme.textMuted} />
+            <TouchableOpacity style={[styles.primaryBtn, { backgroundColor: theme.primary, marginTop: 18, opacity: savingClass ? 0.6 : 1 }]} onPress={saveClass} disabled={savingClass}>
+              {savingClass ? <ActivityIndicator color={theme.primaryInk} /> : <Text style={{ color: theme.primaryInk, fontWeight: '700' }}>{editClass ? 'Save Changes' : 'Create Class'}</Text>}
+            </TouchableOpacity>
+            {editClass ? (
+              <TouchableOpacity style={[styles.deleteBtn, { borderColor: theme.danger }]} onPress={() => deleteClass(editClass)}>
+                <Text style={{ color: theme.danger, fontWeight: '700' }}>Delete Class</Text>
+              </TouchableOpacity>
+            ) : null}
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
+
+      {/* Event Modal */}
+      <Modal visible={eventModal} transparent animationType="slide" onRequestClose={() => setEventModal(false)}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalOverlay}>
+          <View style={[styles.modalSheet, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            <View style={styles.rowBetween}>
+              <Text style={[styles.modalTitle, { color: theme.text }]}>{editEvent ? 'Edit Event' : 'Create Event'}</Text>
+              <TouchableOpacity onPress={() => setEventModal(false)}>
+                <Text style={{ color: theme.textMuted, fontWeight: '600' }}>Close</Text>
+              </TouchableOpacity>
+            </View>
+            <Text style={[styles.label, { color: theme.textSecondary }]}>Event Name *</Text>
+            <TextInput style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]} value={eTitle} onChangeText={setETitle} placeholder="e.g. Sunday Deadlifts Challenge" placeholderTextColor={theme.textMuted} />
+            <Text style={[styles.label, { color: theme.textSecondary }]}>Date (YYYY-MM-DD)</Text>
+            <TextInput style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]} value={eDate} onChangeText={setEDate} placeholder="2026-12-15" placeholderTextColor={theme.textMuted} />
+            <Text style={[styles.label, { color: theme.textSecondary }]}>Description</Text>
+            <TextInput style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text, height: 74, textAlignVertical: 'top' }]} multiline value={eDesc} onChangeText={setEDesc} placeholder="Details & rules..." placeholderTextColor={theme.textMuted} />
+            <TouchableOpacity style={[styles.primaryBtn, { backgroundColor: theme.primary, marginTop: 18, opacity: savingEvent ? 0.6 : 1 }]} onPress={saveEvent} disabled={savingEvent}>
+              {savingEvent ? <ActivityIndicator color={theme.primaryInk} /> : <Text style={{ color: theme.primaryInk, fontWeight: '700' }}>{editEvent ? 'Save Changes' : 'Create Event'}</Text>}
+            </TouchableOpacity>
+            {editEvent ? (
+              <TouchableOpacity style={[styles.deleteBtn, { borderColor: theme.danger }]} onPress={() => deleteEvent(editEvent)}>
+                <Text style={{ color: theme.danger, fontWeight: '700' }}>Delete Event</Text>
+              </TouchableOpacity>
+            ) : null}
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
     </SafeAreaView>
   );
 }
 
-// ─── 3. NOTICE BOARD SCREEN ───────────────────────────────────────────────────
+// ─── 3. NOTICE BOARD SCREEN (FULL CRUD + PUSH TOGGLE) ─────────────────────────
 
 export function NoticeBoardScreen() {
   const { user, theme } = useAuth();
+  const { showToast } = useToast();
   const isOwner = user?.role === 'owner' || user?.role === 'super_admin';
   const [notices, setNotices] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
+  const [editing, setEditing] = useState<any>(null);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
+  const [sendPush, setSendPush] = useState(true);
   const [saving, setSaving] = useState(false);
 
   const load = useCallback(async () => {
@@ -259,35 +488,72 @@ export function NoticeBoardScreen() {
     load();
   }, [load]);
 
-  const handlePost = async () => {
+  const openForm = (n?: any) => {
+    hapticTap();
+    setEditing(n || null);
+    setTitle(n?.title || '');
+    setDescription(n?.description || '');
+    setSendPush(!n);
+    setModalOpen(true);
+  };
+
+  const handleSave = async () => {
     if (!title.trim() || !description.trim()) {
-      Alert.alert('Missing Details', 'Enter a notice title and description.');
+      showToast('Enter a notice title and description.', 'error');
       return;
     }
     setSaving(true);
     try {
-      await apiRequest('/notices', { method: 'POST', body: { title: title.trim(), description: description.trim() } });
+      if (editing) {
+        await apiRequest(`/notices/${editing.id}`, {
+          method: 'PUT',
+          body: { title: title.trim(), description: description.trim() },
+        });
+        showToast('Notice updated!');
+      } else {
+        const res = await apiRequest<{ message: string }>('/notices', {
+          method: 'POST',
+          body: { title: title.trim(), description: description.trim(), send_push: sendPush },
+        });
+        showToast(res.message);
+      }
       await hapticSuccess();
       setModalOpen(false);
-      setTitle('');
-      setDescription('');
       load();
     } catch (err: any) {
       await hapticError();
-      Alert.alert('Failed', err?.message || 'Unable to post notice.');
+      showToast(err?.message || 'Unable to save notice.', 'error');
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleDelete = (n: any) => {
+    Alert.alert('Delete Notice', `Delete "${n.title}"?`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await apiRequest(`/notices/${n.id}`, { method: 'DELETE' });
+            await hapticSuccess();
+            showToast('Notice deleted.');
+            setModalOpen(false);
+            load();
+          } catch (err: any) {
+            showToast(err?.message || 'Delete failed.', 'error');
+          }
+        },
+      },
+    ]);
   };
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.bg }]}>
       <ScrollView contentContainerStyle={styles.scroll}>
         {isOwner ? (
-          <TouchableOpacity
-            style={[styles.primaryBtn, { backgroundColor: theme.primary }]}
-            onPress={() => { hapticTap(); setModalOpen(true); }}
-          >
+          <TouchableOpacity style={[styles.primaryBtn, { backgroundColor: theme.primary }]} onPress={() => openForm()}>
             <Text style={{ color: theme.primaryInk, fontWeight: '700', fontSize: 14.5 }}>+ Post Gym Notice</Text>
           </TouchableOpacity>
         ) : null}
@@ -298,10 +564,16 @@ export function NoticeBoardScreen() {
           <Text style={{ color: theme.textMuted, textAlign: 'center', marginTop: 24 }}>No gym notices posted yet.</Text>
         ) : (
           notices.map((n) => (
-            <View key={n.id} style={[styles.row, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            <TouchableOpacity
+              key={n.id}
+              disabled={!isOwner}
+              onPress={() => openForm(n)}
+              style={[styles.row, { backgroundColor: theme.surface, borderColor: theme.border }]}
+            >
               <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 15, marginBottom: 4 }}>{n.title}</Text>
               <Text style={{ color: theme.textSecondary, fontSize: 13.5, lineHeight: 20 }}>{n.description}</Text>
-            </View>
+              {isOwner ? <Text style={{ color: theme.textMuted, fontSize: 11.5, marginTop: 6 }}>Tap to edit or delete</Text> : null}
+            </TouchableOpacity>
           ))
         )}
       </ScrollView>
@@ -310,7 +582,7 @@ export function NoticeBoardScreen() {
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalOverlay}>
           <View style={[styles.modalSheet, { backgroundColor: theme.surface, borderColor: theme.border }]}>
             <View style={styles.rowBetween}>
-              <Text style={[styles.modalTitle, { color: theme.text }]}>Post Notice</Text>
+              <Text style={[styles.modalTitle, { color: theme.text }]}>{editing ? 'Edit Notice' : 'Post Notice'}</Text>
               <TouchableOpacity onPress={() => setModalOpen(false)}>
                 <Text style={{ color: theme.textMuted, fontWeight: '600' }}>Close</Text>
               </TouchableOpacity>
@@ -319,9 +591,20 @@ export function NoticeBoardScreen() {
             <TextInput style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]} value={title} onChangeText={setTitle} placeholder="e.g. New Morning Yoga Batch" placeholderTextColor={theme.textMuted} />
             <Text style={[styles.label, { color: theme.textSecondary }]}>Details *</Text>
             <TextInput style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text, height: 90, textAlignVertical: 'top' }]} multiline value={description} onChangeText={setDescription} placeholder="Write details for all members..." placeholderTextColor={theme.textMuted} />
-            <TouchableOpacity style={[styles.primaryBtn, { backgroundColor: theme.primary, marginTop: 16, opacity: saving ? 0.6 : 1 }]} onPress={handlePost} disabled={saving}>
-              {saving ? <ActivityIndicator color={theme.primaryInk} /> : <Text style={{ color: theme.primaryInk, fontWeight: '700' }}>Publish Notice</Text>}
+            {!editing ? (
+              <View style={[styles.rowBetween, { marginTop: 14 }]}>
+                <Text style={{ color: theme.text, fontWeight: '600', fontSize: 13.5 }}>Also send as Push Notification</Text>
+                <Switch value={sendPush} onValueChange={setSendPush} trackColor={{ false: theme.border, true: theme.primary }} thumbColor="#FFF" />
+              </View>
+            ) : null}
+            <TouchableOpacity style={[styles.primaryBtn, { backgroundColor: theme.primary, marginTop: 16, opacity: saving ? 0.6 : 1 }]} onPress={handleSave} disabled={saving}>
+              {saving ? <ActivityIndicator color={theme.primaryInk} /> : <Text style={{ color: theme.primaryInk, fontWeight: '700' }}>{editing ? 'Save Changes' : 'Publish Notice'}</Text>}
             </TouchableOpacity>
+            {editing ? (
+              <TouchableOpacity style={[styles.deleteBtn, { borderColor: theme.danger }]} onPress={() => handleDelete(editing)}>
+                <Text style={{ color: theme.danger, fontWeight: '700' }}>Delete Notice</Text>
+              </TouchableOpacity>
+            ) : null}
           </View>
         </KeyboardAvoidingView>
       </Modal>
@@ -329,29 +612,112 @@ export function NoticeBoardScreen() {
   );
 }
 
-// ─── 4. PRODUCTS & SUPPLEMENTS CATALOG ────────────────────────────────────────
+// ─── 4. PRODUCTS & SUPPLEMENTS CATALOG (FULL CRUD) ────────────────────────────
 
 export function ProductsScreen() {
-  const { branding, theme } = useAuth();
+  const { user, branding, theme } = useAuth();
+  const { showToast } = useToast();
+  const isOwner = user?.role === 'owner' || user?.role === 'super_admin';
+
   const [products, setProducts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editing, setEditing] = useState<any>(null);
+  const [title, setTitle] = useState('');
+  const [price, setPrice] = useState('');
+  const [description, setDescription] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      const res = await apiRequest('/products');
+      setProducts(res.products || []);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    apiRequest('/products')
-      .then((res) => setProducts(res.products || []))
-      .finally(() => setLoading(false));
-  }, []);
+    load();
+  }, [load]);
+
+  const openForm = (p?: any) => {
+    hapticTap();
+    setEditing(p || null);
+    setTitle(p?.title || '');
+    setPrice(p?.price !== undefined ? String(p.price) : '');
+    setDescription(p?.description || '');
+    setModalOpen(true);
+  };
+
+  const handleSave = async () => {
+    if (!title.trim() || price === '') {
+      showToast('Enter product name and price.', 'error');
+      return;
+    }
+    setSaving(true);
+    try {
+      const body = { title: title.trim(), price: parseFloat(price) || 0, description: description.trim() };
+      if (editing) {
+        await apiRequest(`/owner/products/${editing.id}`, { method: 'PUT', body });
+        showToast('Product updated!');
+      } else {
+        await apiRequest('/owner/products', { method: 'POST', body });
+        showToast('Product added!');
+      }
+      await hapticSuccess();
+      setModalOpen(false);
+      load();
+    } catch (err: any) {
+      await hapticError();
+      showToast(err?.message || 'Could not save product.', 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = (p: any) => {
+    Alert.alert('Delete Product', `Delete "${p.title}"?`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await apiRequest(`/owner/products/${p.id}`, { method: 'DELETE' });
+            await hapticSuccess();
+            showToast('Product deleted.');
+            setModalOpen(false);
+            load();
+          } catch (err: any) {
+            showToast(err?.message || 'Delete failed.', 'error');
+          }
+        },
+      },
+    ]);
+  };
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.bg }]}>
       <ScrollView contentContainerStyle={styles.scroll}>
+        {isOwner ? (
+          <TouchableOpacity style={[styles.primaryBtn, { backgroundColor: theme.primary }]} onPress={() => openForm()}>
+            <Text style={{ color: theme.primaryInk, fontWeight: '700', fontSize: 14.5 }}>+ Add Store Product</Text>
+          </TouchableOpacity>
+        ) : null}
+
         {loading ? (
           <ListSkeleton theme={theme} />
         ) : products.length === 0 ? (
           <Text style={{ color: theme.textMuted, textAlign: 'center', marginTop: 24 }}>No products added yet.</Text>
         ) : (
           products.map((p) => (
-            <View key={p.id} style={[styles.row, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            <TouchableOpacity
+              key={p.id}
+              disabled={!isOwner}
+              onPress={() => openForm(p)}
+              style={[styles.row, { backgroundColor: theme.surface, borderColor: theme.border }]}
+            >
               <View style={styles.rowBetween}>
                 <Text style={{ color: theme.text, fontWeight: '700', fontSize: 15 }}>{p.title}</Text>
                 <Text style={{ color: theme.primary, fontWeight: '800', fontSize: 15 }}>
@@ -359,30 +725,128 @@ export function ProductsScreen() {
                 </Text>
               </View>
               {p.description ? <Text style={{ color: theme.textMuted, fontSize: 12.5, marginTop: 4 }}>{p.description}</Text> : null}
-            </View>
+            </TouchableOpacity>
           ))
         )}
       </ScrollView>
+
+      <Modal visible={modalOpen} transparent animationType="slide" onRequestClose={() => setModalOpen(false)}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalOverlay}>
+          <View style={[styles.modalSheet, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            <View style={styles.rowBetween}>
+              <Text style={[styles.modalTitle, { color: theme.text }]}>{editing ? 'Edit Product' : 'Add Product'}</Text>
+              <TouchableOpacity onPress={() => setModalOpen(false)}>
+                <Text style={{ color: theme.textMuted, fontWeight: '600' }}>Close</Text>
+              </TouchableOpacity>
+            </View>
+            <Text style={[styles.label, { color: theme.textSecondary }]}>Product Name *</Text>
+            <TextInput style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]} value={title} onChangeText={setTitle} placeholder="e.g. Whey Protein 1kg" placeholderTextColor={theme.textMuted} />
+            <Text style={[styles.label, { color: theme.textSecondary }]}>Price ({branding.currency_symbol}) *</Text>
+            <TextInput style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]} keyboardType="numeric" value={price} onChangeText={setPrice} placeholder="2500" placeholderTextColor={theme.textMuted} />
+            <Text style={[styles.label, { color: theme.textSecondary }]}>Description</Text>
+            <TextInput style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]} value={description} onChangeText={setDescription} placeholder="Flavor / size details" placeholderTextColor={theme.textMuted} />
+            <TouchableOpacity style={[styles.primaryBtn, { backgroundColor: theme.primary, marginTop: 18, opacity: saving ? 0.6 : 1 }]} onPress={handleSave} disabled={saving}>
+              {saving ? <ActivityIndicator color={theme.primaryInk} /> : <Text style={{ color: theme.primaryInk, fontWeight: '700' }}>{editing ? 'Save Changes' : 'Add Product'}</Text>}
+            </TouchableOpacity>
+            {editing ? (
+              <TouchableOpacity style={[styles.deleteBtn, { borderColor: theme.danger }]} onPress={() => handleDelete(editing)}>
+                <Text style={{ color: theme.danger, fontWeight: '700' }}>Delete Product</Text>
+              </TouchableOpacity>
+            ) : null}
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
     </SafeAreaView>
   );
 }
 
-// ─── 5. LOCKERS SCREEN ────────────────────────────────────────────────────────
+// ─── 5. LOCKERS SCREEN (CREATE / 1-TAP TOGGLE AVAILABLE / DELETE) ─────────────
 
 export function LockersScreen() {
   const { theme } = useAuth();
+  const { showToast } = useToast();
   const [lockers, setLockers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [adding, setAdding] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      const res = await apiRequest('/owner/lockers');
+      setLockers(res.lockers || []);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    apiRequest('/owner/lockers')
-      .then((res) => setLockers(res.lockers || []))
-      .finally(() => setLoading(false));
-  }, []);
+    load();
+  }, [load]);
+
+  const addLocker = async () => {
+    setAdding(true);
+    try {
+      const res = await apiRequest<{ message: string }>('/owner/lockers', { method: 'POST' });
+      await hapticSuccess();
+      showToast(res.message);
+      load();
+    } catch (err: any) {
+      showToast(err?.message || 'Could not add locker.', 'error');
+    } finally {
+      setAdding(false);
+    }
+  };
+
+  const toggleLocker = async (l: any) => {
+    hapticTap();
+    try {
+      const res = await apiRequest<{ message: string }>(`/owner/lockers/${l.id}`, {
+        method: 'PUT',
+        body: { available: !l.available },
+      });
+      await hapticSuccess();
+      showToast(res.message, 'info');
+      load();
+    } catch (err: any) {
+      showToast(err?.message || 'Update failed.', 'error');
+    }
+  };
+
+  const confirmDelete = (l: any) => {
+    Alert.alert('Delete Locker', `Delete ${l.label}?`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await apiRequest(`/owner/lockers/${l.id}`, { method: 'DELETE' });
+            await hapticSuccess();
+            showToast('Locker deleted.');
+            load();
+          } catch (err: any) {
+            showToast(err?.message || 'Delete failed.', 'error');
+          }
+        },
+      },
+    ]);
+  };
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.bg }]}>
       <ScrollView contentContainerStyle={styles.scroll}>
+        <TouchableOpacity
+          style={[styles.primaryBtn, { backgroundColor: theme.primary, opacity: adding ? 0.6 : 1 }]}
+          onPress={addLocker}
+          disabled={adding}
+        >
+          {adding ? <ActivityIndicator color={theme.primaryInk} /> : (
+            <Text style={{ color: theme.primaryInk, fontWeight: '700', fontSize: 14.5 }}>+ Add New Locker</Text>
+          )}
+        </TouchableOpacity>
+        <Text style={{ color: theme.textMuted, fontSize: 12, marginBottom: 12 }}>
+          Tap any locker to toggle Available / Occupied. Long-press to delete.
+        </Text>
+
         {loading ? (
           <ListSkeleton theme={theme} />
         ) : lockers.length === 0 ? (
@@ -390,8 +854,10 @@ export function LockersScreen() {
         ) : (
           <View style={styles.lockerGrid}>
             {lockers.map((l) => (
-              <View
+              <TouchableOpacity
                 key={l.id}
+                onPress={() => toggleLocker(l)}
+                onLongPress={() => confirmDelete(l)}
                 style={[
                   styles.lockerCard,
                   {
@@ -402,9 +868,9 @@ export function LockersScreen() {
               >
                 <Text style={{ color: theme.text, fontWeight: '700', fontSize: 14.5 }}>{l.label}</Text>
                 <Text style={{ color: l.available ? theme.success : theme.danger, fontSize: 12, fontWeight: '600', marginTop: 4 }}>
-                  {l.available ? 'Available' : 'Occupied'}
+                  {l.available ? '✓ Available' : '● Occupied'}
                 </Text>
-              </View>
+              </TouchableOpacity>
             ))}
           </View>
         )}
@@ -417,6 +883,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1 },
   scroll: { padding: 18, paddingBottom: 40 },
   primaryBtn: { borderRadius: 12, paddingVertical: 13, alignItems: 'center', marginBottom: 14 },
+  deleteBtn: { borderRadius: 12, paddingVertical: 12, alignItems: 'center', borderWidth: 1.2, marginTop: 4 },
   row: { borderRadius: 12, borderWidth: 1, padding: 14, marginBottom: 10 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 },

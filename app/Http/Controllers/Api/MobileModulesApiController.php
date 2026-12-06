@@ -19,6 +19,7 @@ use App\Models\Product;
 use App\Models\TraineeDetail;
 use App\Models\Type;
 use App\Models\User;
+use App\Services\ExpoPushService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -235,6 +236,7 @@ class MobileModulesApiController extends Controller
                 'member_phone' => $a->users?->phone_number,
                 'date' => $a->date,
                 'checked_in_time' => $a->checked_in_time,
+                'checked_out_time' => $a->checked_out_time,
                 'notes' => $a->notes,
             ]);
 
@@ -502,7 +504,7 @@ class MobileModulesApiController extends Controller
         return response()->json(['success' => true, 'notices' => $notices]);
     }
 
-    public function storeNotice(Request $request)
+    public function storeNotice(Request $request, ExpoPushService $pushService)
     {
         $user = $request->user();
         if (! $this->isOwnerOrStaff($user)) {
@@ -512,15 +514,31 @@ class MobileModulesApiController extends Controller
         $data = $request->validate([
             'title' => ['required', 'string', 'max:200'],
             'description' => ['required', 'string', 'max:2000'],
+            'send_push' => ['nullable', 'boolean'],
         ]);
 
+        $orgId = $this->orgIdFor($user);
         $notice = NoticeBoard::create([
             'title' => trim($data['title']),
             'description' => trim($data['description']),
-            'parent_id' => $this->orgIdFor($user),
+            'parent_id' => $orgId,
         ]);
 
-        return response()->json(['success' => true, 'message' => 'Notice posted!', 'notice' => $notice], 201);
+        if (! empty($data['send_push'])) {
+            $tokens = User::where('parent_id', $orgId)
+                ->where('type', 'trainee')
+                ->whereNotNull('expo_push_token')
+                ->where('expo_push_token', '!=', '')
+                ->pluck('expo_push_token')
+                ->all();
+            $pushService->send($tokens, $notice->title, $notice->description, ['type' => 'notice']);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => ! empty($data['send_push']) ? 'Notice posted & push sent!' : 'Notice posted!',
+            'notice' => $notice,
+        ], 201);
     }
 
     // ─── 7. LOCKERS & PRODUCTS ────────────────────────────────────────────────
