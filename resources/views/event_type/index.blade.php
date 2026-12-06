@@ -31,8 +31,8 @@
                         @if (Gate::check('create event type'))
                             <div class="col-auto">
                                 <a href="#" class="btn btn-secondary customModal" data-size="md"
-                                    data-url="{{ route('event-type.create') }}" data-title="{{ __('Create Event Type') }}">
-                                    <i class="ti ti-circle-plus align-text-bottom"></i> {{ __('Create Event Type') }}</a>
+                                    data-url="{{ route('event-type.create') }}" data-title="{{ __('Add Type') }}">
+                                    <i class="ti ti-circle-plus align-text-bottom"></i> {{ __('Add Type') }}</a>
                             </div>
                         @endif
                     </div>

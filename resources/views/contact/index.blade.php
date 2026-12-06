@@ -163,7 +163,7 @@
                                                         data-action-url="{{ route('contact.convert', $contact->id) }}"
                                                         data-lead-name="{{ $contact->name }}"
                                                         data-lead-email="{{ $contact->email }}">
-                                                        <i class="ti ti-arrow-right me-1"></i> {{ __('Convert to Member') }}
+                                                        <i class="ti ti-arrow-right me-1"></i> {{ __('Convert') }}
                                                     </button>
                                                 @endif
                                             </div>
@@ -219,7 +219,7 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
-                        <button type="submit" class="btn btn-primary">{{ __('Create Member Account') }}</button>
+                        <button type="submit" class="btn btn-primary">{{ __('Create Member') }}</button>
                     </div>
                 </form>
             </div>

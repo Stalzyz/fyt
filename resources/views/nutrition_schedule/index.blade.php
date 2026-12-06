@@ -29,9 +29,9 @@
                         @if (Gate::check('create nutrition schedule'))
                             <div class="col-auto">
                                 <a href="{{ route('nutrition-schedule.create') }}" class="btn btn-secondary" data-size="lg"
-                                    data-title="{{ __('Create Nutrition Schedule') }}">
+                                    data-title="{{ __('Add Diet Plan') }}">
                                     <i class="ti ti-circle-plus align-text-bottom"></i>
-                                    {{ __('Create Nutrition Schedule') }}</a>
+                                    {{ __('Add Diet Plan') }}</a>
                             </div>
                         @endif
                     </div>

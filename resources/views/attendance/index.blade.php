@@ -20,9 +20,9 @@
             {{ __('Scan QR') }}
         </a>
         <a class="btn btn-secondary btn-sm ml-20 customModal" href="#" data-size="md"
-            data-url="{{ route('attendances.create') }}" data-title="{{ __('Create Attendance') }}"> <i
+            data-url="{{ route('attendances.create') }}" data-title="{{ __('Check-In') }}"> <i
                 class="ti-plus mr-5"></i>
-            {{ __('Create Attendance') }}
+            {{ __('Check-In') }}
         </a>
     @endif
     @if (Gate::check('manage attendance'))
@@ -55,9 +55,9 @@
                                 @endif
                                 @if (Gate::check('create attendance'))
                                     <a href="#" class="btn btn-secondary customModal" data-size="lg"
-                                        data-url="{{ route('attendances.create') }}" data-title="{{ __('Create Attendance') }}">
+                                        data-url="{{ route('attendances.create') }}" data-title="{{ __('Check-In') }}">
                                         <i class="ti ti-circle-plus align-text-bottom"></i>
-                                        {{ __('Create Attendance') }}</a>
+                                        {{ __('Check-In') }}</a>
                                 @endif
                             </div>
                         @endif

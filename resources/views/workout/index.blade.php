@@ -29,8 +29,8 @@
                         @if (Gate::check('create workout'))
                             <div class="col-auto">
                                 <a href="#" class="btn btn-secondary customModal" data-size="xl"
-                                    data-url="{{ route('workouts.create') }}" data-title="{{ __('Create Workout') }}">
-                                    <i class="ti ti-circle-plus align-text-bottom"></i> {{ __('Create Workout') }}</a>
+                                    data-url="{{ route('workouts.create') }}" data-title="{{ __('Add Workout') }}">
+                                    <i class="ti ti-circle-plus align-text-bottom"></i> {{ __('Add Workout') }}</a>
                             </div>
                         @endif
                     </div>

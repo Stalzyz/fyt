@@ -28,8 +28,8 @@
                         @if (Gate::check('create membership'))
                             <div class="col-auto">
                                 <a href="#" class="btn btn-secondary customModal" data-size="lg"
-                                    data-url="{{ route('membership.create') }}" data-title="{{ __('Create Membership') }}">
-                                    <i class="ti ti-circle-plus align-text-bottom"></i> {{ __('Create Membership') }}</a>
+                                    data-url="{{ route('membership.create') }}" data-title="{{ __('Add Plan') }}">
+                                    <i class="ti ti-circle-plus align-text-bottom"></i> {{ __('Add Plan') }}</a>
                             </div>
                         @endif
                     </div>

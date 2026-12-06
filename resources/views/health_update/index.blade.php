@@ -31,9 +31,9 @@
                             <div class="col-auto">
                                 <a href="#" class="btn btn-secondary customModal" data-size="lg"
                                     data-url="{{ route('health-update.create') }}"
-                                    data-title="{{ __('Create Health Update') }}">
+                                    data-title="{{ __('Log Health') }}">
                                     <i class="ti ti-circle-plus align-text-bottom"></i>
-                                    {{ __('Create Health Update') }}</a>
+                                    {{ __('Log Health') }}</a>
                             </div>
                         @endif
                     </div>

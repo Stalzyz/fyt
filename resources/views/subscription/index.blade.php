@@ -21,7 +21,7 @@
                             <div class="col-auto">
                                 <a href="#" class="btn btn-primary customModal" data-size="md"
                                     data-url="{{ route('subscriptions.create') }}" data-title="{{ __('Create Subscription Plan') }}">
-                                    <i class="ti ti-circle-plus align-text-bottom"></i> {{ __('Create Package') }}
+                                    <i class="ti ti-circle-plus align-text-bottom"></i> {{ __('Add Package') }}
                                 </a>
                             </div>
                         @endif

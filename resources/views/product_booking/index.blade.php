@@ -29,7 +29,7 @@
                                 <a href="{{ route('product-booking.create') }}" class="btn btn-secondary" data-size="lg"
                                     data-title="{{ __('Create product booking') }}">
                                     <i class="ti ti-circle-plus align-text-bottom"></i>
-                                    {{ __('Create Product Booking') }}</a>
+                                    {{ __('New Booking') }}</a>
                             </div>
                         </div>
                     </div>

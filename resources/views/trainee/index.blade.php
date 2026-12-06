@@ -26,15 +26,15 @@
                         <div class="col-auto d-flex flex-wrap gap-2">
                             @if (Gate::check('create attendance'))
                                 <a href="{{ route('qr.attendance.scan') }}" class="btn btn-outline-secondary">
-                                    <i class="ti ti-scan align-text-bottom"></i> {{ __('Scan QR') }}
+                                    <i class="ti ti-scan align-text-bottom"></i> {{ __('Scan') }}
                                 </a>
                             @endif
                             @if (Gate::check('create trainee') || Gate::check('create user'))
                                 <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#importMembersCsvModal">
-                                    <i class="ti ti-upload align-text-bottom"></i> {{ __('Import CSV') }}
+                                    <i class="ti ti-upload align-text-bottom"></i> {{ __('Import') }}
                                 </button>
                                 <a href="{{ route('trainees.create') }}" class="btn btn-primary">
-                                    <i class="ti ti-user-plus align-text-bottom"></i> {{ __('Register Member') }}
+                                    <i class="ti ti-user-plus align-text-bottom"></i> {{ __('Add Member') }}
                                 </a>
                             @endif
                         </div>

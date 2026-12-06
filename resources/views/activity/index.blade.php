@@ -17,8 +17,8 @@
 @section('card-action-btn')
     @if (Gate::check('create workout activity'))
         <a class="btn btn-secondary btn-sm ml-20 customModal" href="#" data-size="md"
-            data-url="{{ route('activity.create') }}" data-title="{{ __('Create Activity') }}"> <i class="ti-plus mr-5"></i>
-            {{ __('Create Activity') }}
+            data-url="{{ route('activity.create') }}" data-title="{{ __('Add Activity') }}"> <i class="ti-plus mr-5"></i>
+            {{ __('Add Activity') }}
         </a>
     @endif
 @endsection
@@ -34,9 +34,9 @@
                         @if (Gate::check('create workout activity'))
                             <div class="col-auto">
                                 <a href="#" class="btn btn-secondary customModal" data-size="lg"
-                                    data-url="{{ route('activity.create') }}"data-title="{{ __('Create Activity') }}">
+                                    data-url="{{ route('activity.create') }}"data-title="{{ __('Add Activity') }}">
                                     <i class="ti ti-circle-plus align-text-bottom"></i>
-                                    {{ __('Create Activity') }}</a>
+                                    {{ __('Add Activity') }}</a>
                             </div>
                         @endif
                     </div>

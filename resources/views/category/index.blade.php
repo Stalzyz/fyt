@@ -29,9 +29,9 @@
                         @if (Gate::check('create category'))
                             <div class="col-auto">
                                 <a href="#" class="btn btn-secondary customModal" data-size="lg"
-                                    data-url="{{ route('category.create') }}"data-title="{{ __('Create Category') }}">
+                                    data-url="{{ route('category.create') }}"data-title="{{ __('Add Category') }}">
                                     <i class="ti ti-circle-plus align-text-bottom"></i>
-                                    {{ __('Create Category') }}</a>
+                                    {{ __('Add Category') }}</a>
                             </div>
                         @endif
                     </div>

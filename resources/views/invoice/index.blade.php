@@ -25,9 +25,9 @@
                         @if (Gate::check('create invoice'))
                             <div class="col-auto">
                                 <a href="{{ route('invoices.create') }}" class="btn btn-secondary"
-                                    data-title="{{ __('Create Invoice') }}">
+                                    data-title="{{ __('New Invoice') }}">
                                     <i class="ti ti-circle-plus align-text-bottom"></i>
-                                    {{ __('Create Invoice') }}</a>
+                                    {{ __('New Invoice') }}</a>
                             </div>
                         @endif
                     </div>

@@ -28,9 +28,9 @@
                         @if (Gate::check('create expense'))
                             <div class="col-auto">
                                 <a href="#" class="btn btn-secondary customModal" data-size="lg"
-                                    data-url="{{ route('expense.create') }}"data-title="{{ __('Create Expense') }}">
+                                    data-url="{{ route('expense.create') }}"data-title="{{ __('Add Expense') }}">
                                     <i class="ti ti-circle-plus align-text-bottom"></i>
-                                    {{ __('Create Expense') }}</a>
+                                    {{ __('Add Expense') }}</a>
                             </div>
                         @endif
                     </div>

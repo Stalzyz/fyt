@@ -45,7 +45,7 @@
                 @if (\Auth::user()->type === 'owner')
                     <li class="pc-h-item me-2" data-bs-toggle="tooltip" data-bs-original-title="{{ __('Setup Checklist') }}" data-bs-placement="bottom">
                         <a href="{{ route('onboarding.index') }}"
-                           class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1"
+                           class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1 bg-hdr-checklist"
                            aria-label="{{ __('Setup Checklist') }}">
                             <i class="ti ti-list-check"></i>
                             <span class="d-none d-md-inline">{{ __('Setup Checklist') }}</span>
@@ -53,7 +53,7 @@
                     </li>
                 @endif
                 @if (\Auth::user()->type !== 'super admin' && \Auth::user()->type !== 'trainee')
-                    <li class="dropdown pc-h-item me-2">
+                    <li class="dropdown pc-h-item me-2 bg-hdr-quickcreate">
                         <a class="btn btn-sm btn-primary dropdown-toggle arrow-none d-inline-flex align-items-center gap-1"
                            data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false">
                             <i class="ti ti-plus"></i>

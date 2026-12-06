@@ -107,7 +107,7 @@ HTML;
                                 <input class="form-check-input" type="checkbox" id="hidePoweredBy" name="whitelabel_hide_powered_by" {{ $hidePoweredBy ? 'checked' : '' }}>
                                 <label class="form-check-label" for="hidePoweredBy">{{ __('Hide "Powered by" footer on branded login portal') }}</label>
                             </div>
-                            <button type="submit" class="btn btn-primary w-100">{{ __('Save White-Label Settings') }}</button>
+                            <button type="submit" class="btn btn-primary w-100">{{ __('Save Settings') }}</button>
                         </form>
                     </div>
                 </div>

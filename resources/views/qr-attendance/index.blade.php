@@ -69,7 +69,7 @@
                             </div>
                             <div class="d-grid gap-2">
                                 <a class="btn btn-secondary" href="{{ route('qr.attendance.download', $user->id) }}"><i class="ti ti-download"></i> {{ __('Download SVG') }}</a>
-                                <a class="btn btn-outline-secondary" href="{{ route('qr.attendance.scan') }}"><i class="ti ti-scan"></i> {{ __('Scan for admission') }}</a>
+                                <a class="btn btn-outline-secondary" href="{{ route('qr.attendance.scan') }}"><i class="ti ti-scan"></i> {{ __('Scan QR') }}</a>
                             </div>
                         </div>
                     </div>

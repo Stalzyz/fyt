@@ -26,7 +26,7 @@
                                 <div class="col-auto">
                                     <a href="#" class="btn btn-secondary customModal" data-size="lg"
                                         data-url="{{ route('product.create') }}" data-title="{{ __('Create product') }}">
-                                        <i class="ti ti-circle-plus align-text-bottom"></i> {{ __('Create Product') }}</a>
+                                        <i class="ti ti-circle-plus align-text-bottom"></i> {{ __('Add Product') }}</a>
                                 </div>
                             @endif
                         </div>

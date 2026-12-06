@@ -163,7 +163,11 @@ function datatable() {
         $(".basic-datatable").DataTable({
             scrollX: true,
             dom: "Bfrtip",
-            ordering:false,
+            ordering: false,
+            language: {
+                search: "",
+                searchPlaceholder: "Search...",
+            },
             buttons: ["copy", "csv", "excel", "print"],
         });
     }
@@ -173,7 +177,11 @@ function datatable() {
             scrollX: true,
             stateSave: false,
             dom: "Bfrtip",
-            ordering:false,
+            ordering: false,
+            language: {
+                search: "",
+                searchPlaceholder: "Search...",
+            },
             buttons: [
                 {
                     extend: "excelHtml5",
@@ -193,8 +201,10 @@ function datatable() {
                         columns: ":visible",
                     },
                 },
-
-                "colvis",
+                {
+                    extend: "colvis",
+                    text: "Columns",
+                },
             ],
         });
     }

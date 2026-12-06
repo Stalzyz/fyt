@@ -20,7 +20,7 @@
                         <div class="col-auto">
                             <a href="#" class="btn btn-secondary customModal" data-size="md"
                                 data-url="{{ route('permission.create') }}" data-title="{{ __('Create New Permission') }}">
-                                <i class="ti ti-circle-plus align-text-bottom"></i> {{ __('Create Permission') }}</a>
+                                <i class="ti ti-circle-plus align-text-bottom"></i> {{ __('Add Permission') }}</a>
                         </div>
 
                     </div>
