@@ -9,8 +9,8 @@
     $curRoute = \Request::route()?->getName() ?? '';
 @endphp
 
-{{-- Mobile Bottom Tab Bar (matches Bengrid Mobile App; hidden on desktop) --}}
-<nav class="bg-mobile-tabbar" aria-label="Mobile navigation">
+{{-- Mobile Bottom Tab Bar (matches Bengrid Mobile App; hidden on desktop & print) --}}
+<nav class="bg-mobile-tabbar d-print-none" aria-label="Mobile navigation">
     <a href="{{ route('dashboard') }}" class="bg-mobile-tab {{ in_array($curRoute, ['dashboard', 'home']) ? 'active' : '' }}">
         <i class="ti ti-smart-home"></i>
         <span>{{ __('Home') }}</span>
@@ -76,13 +76,13 @@
     </button>
 </nav>
 
-{{-- Signature Bottom-Right Amber + FAB for Owner/Staff on Mobile Web --}}
-@if($isOwnerOrStaff)
-    <button type="button" class="bg-mobile-fab" id="bgMobileFabBtn" aria-label="Quick Create">
+{{-- Signature Bottom-Right + FAB for Owner/Staff on Mobile Web (hidden on invoice detail & print) --}}
+@if($isOwnerOrStaff && $curRoute !== 'invoices.show')
+    <button type="button" class="bg-mobile-fab d-print-none" id="bgMobileFabBtn" aria-label="Quick Create">
         <i class="ti ti-plus"></i>
     </button>
 
-    <div class="bg-mobile-quick-backdrop" id="bgMobileQuickModal">
+    <div class="bg-mobile-quick-backdrop d-print-none" id="bgMobileQuickModal">
         <div class="bg-mobile-quick-card">
             <div class="bg-mobile-quick-head">
                 <h6>{{ __('Quick Create') }}</h6>

@@ -5,7 +5,7 @@
     display: none;
 }
 
-@media (max-width: 991.98px) {
+@media screen and (max-width: 991.98px) {
     body.gymit-app {
         background-color: var(--gm-bg, #141517) !important;
         -webkit-tap-highlight-color: transparent;
@@ -273,5 +273,20 @@
         justify-content: center;
         font-size: 17px;
         flex-shrink: 0;
+    }
+}
+
+/* Never show mobile nav, FAB, quick modal, or toast notifications in Print / PDF */
+@media print {
+    .bg-mobile-tabbar,
+    .bg-mobile-fab,
+    .bg-mobile-quick-backdrop,
+    .notifier-container {
+        display: none !important;
+        visibility: hidden !important;
+    }
+
+    .pc-container {
+        padding-bottom: 0 !important;
     }
 }
