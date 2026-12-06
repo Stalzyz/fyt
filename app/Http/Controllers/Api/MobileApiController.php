@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\OutletCheckinController;
+use App\Models\AppNotification;
 use App\Models\Attendance;
 use App\Models\ClassAssign;
 use App\Models\Classes;
@@ -18,6 +19,7 @@ use App\Models\Subscription;
 use App\Models\TraineeDetail;
 use App\Models\User;
 use App\Models\Workout;
+use App\Services\AppNotificationService;
 use App\Services\ExpoPushService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -191,6 +193,12 @@ class MobileApiController extends Controller
         $orgId = $this->orgIdFor($user);
         $role = $this->normalizedRole($user);
         $branding = $this->orgBranding($orgId);
+        $unreadNotifications = 0;
+        try {
+            $unreadNotifications = AppNotification::where('user_id', $user->id)->whereNull('read_at')->count();
+        } catch (\Throwable $e) {
+            // ignore before migration
+        }
 
         if ($role === 'member') {
             $detail = $user->traineeDetail()->with(['membership', 'outlet'])->first();
@@ -211,6 +219,7 @@ class MobileApiController extends Controller
                 'success' => true,
                 'role' => 'member',
                 'branding' => $branding,
+                'unread_notifications' => $unreadNotifications,
                 'membership' => [
                     'plan_name' => $detail?->membership?->title ?? 'No Plan Assigned',
                     'start_date' => $detail?->membership_start_date,
@@ -243,6 +252,7 @@ class MobileApiController extends Controller
                 'success' => true,
                 'role' => 'coach',
                 'branding' => $branding,
+                'unread_notifications' => $unreadNotifications,
                 'stats' => [
                     'assigned_members' => $memberIds->count(),
                     'assigned_classes' => $classes->count(),
@@ -293,6 +303,7 @@ class MobileApiController extends Controller
             'success' => true,
             'role' => $role,
             'branding' => $branding,
+            'unread_notifications' => $unreadNotifications,
             'subscription' => $subStatus,
             'stats' => [
                 'total_members' => User::where('parent_id', $orgId)->where('type', 'trainee')->count(),
@@ -362,6 +373,19 @@ class MobileApiController extends Controller
             'parent_id' => $orgId,
             'notes' => 'Mobile App QR Check-In: ' . $outlet->name,
         ]);
+
+        // Notify assigned coach on member QR check-in
+        $coachId = $user->traineeDetail?->trainer_assign;
+        if ($coachId) {
+            app(AppNotificationService::class)->notifyUser(
+                User::find($coachId),
+                $orgId,
+                'Client Checked In',
+                "{$user->name} just checked in at {$outlet->name}.",
+                'checkin',
+                ['screen' => 'MemberDetail', 'memberId' => $user->id]
+            );
+        }
 
         return response()->json([
             'success' => true,
@@ -669,6 +693,14 @@ class MobileApiController extends Controller
             'parent_id' => $orgId,
         ]);
 
+        app(AppNotificationService::class)->notifyOrgOwner(
+            $orgId,
+            'New Lead Logged',
+            "{$contact->name} ({$contact->contact_number}) — {$contact->subject}",
+            'lead',
+            ['screen' => 'CrmPipeline']
+        );
+
         return response()->json([
             'success' => true,
             'message' => 'Enquiry logged successfully!',
@@ -759,6 +791,17 @@ class MobileApiController extends Controller
         });
 
         $invoice->refresh();
+
+        if ($invoice->user_id) {
+            app(AppNotificationService::class)->notifyUser(
+                User::find($invoice->user_id),
+                $orgId,
+                'Payment Confirmed',
+                "Payment of {$payAmount} received for " . invoicePrefix() . $invoice->invoice_id . " via " . ($data['payment_type'] ?? 'Cash') . ".",
+                'payment',
+                ['screen' => 'Records', 'initialTab' => 'invoices']
+            );
+        }
 
         return response()->json([
             'success' => true,
@@ -857,25 +900,63 @@ class MobileApiController extends Controller
         }
 
         $memberIds = $userIdsQuery->pluck('user_id');
-        $tokens = User::where('parent_id', $orgId)
+        $recipients = User::where('parent_id', $orgId)
             ->where('type', 'trainee')
             ->when($audience !== 'all', fn ($q) => $q->whereIn('id', $memberIds))
-            ->whereNotNull('expo_push_token')
-            ->where('expo_push_token', '!=', '')
-            ->pluck('expo_push_token')
-            ->all();
+            ->get();
 
-        $result = $pushService->send($tokens, trim($data['title']), trim($data['message']), [
-            'type' => 'announcement',
-            'organization_id' => $orgId,
-        ]);
+        $result = app(AppNotificationService::class)->notifyUsers(
+            $recipients,
+            $orgId,
+            trim($data['title']),
+            trim($data['message']),
+            'notice',
+            ['screen' => 'NoticeBoard']
+        );
 
         return response()->json([
             'success' => true,
             'message' => $result['targeted'] === 0
-                ? 'Announcement saved, but no members in this group have mobile push notifications registered yet.'
-                : "Push sent to {$result['sent']} of {$result['targeted']} registered member device(s).",
+                ? "Announcement delivered to {$recipients->count()} member inbox(es)."
+                : "Sent to {$recipients->count()} inbox(es) & {$result['sent']} push device(s).",
             'stats' => $result,
         ]);
+    }
+
+    public function notifications(Request $request)
+    {
+        $user = $request->user();
+        $items = AppNotification::where('user_id', $user->id)
+            ->orderByDesc('id')
+            ->limit(50)
+            ->get(['id', 'title', 'body', 'category', 'data', 'read_at', 'created_at']);
+
+        $unread = AppNotification::where('user_id', $user->id)->whereNull('read_at')->count();
+
+        return response()->json([
+            'success' => true,
+            'unread_count' => $unread,
+            'notifications' => $items,
+        ]);
+    }
+
+    public function markNotificationRead(Request $request, int $id)
+    {
+        $n = AppNotification::where('user_id', $request->user()->id)->find($id);
+        if ($n && ! $n->read_at) {
+            $n->read_at = now();
+            $n->save();
+        }
+
+        return response()->json(['success' => true]);
+    }
+
+    public function markAllNotificationsRead(Request $request)
+    {
+        AppNotification::where('user_id', $request->user()->id)
+            ->whereNull('read_at')
+            ->update(['read_at' => now()]);
+
+        return response()->json(['success' => true, 'message' => 'All notifications marked as read.']);
     }
 }

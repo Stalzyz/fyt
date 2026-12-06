@@ -19,6 +19,7 @@ import QrScannerScreen from '../screens/QrScannerScreen';
 import RecordsScreen from '../screens/RecordsScreen';
 import ModulesHubScreen from '../screens/ModulesHubScreen';
 import MoneyHubScreen from '../screens/MoneyHubScreen';
+import NotificationsScreen from '../screens/NotificationsScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import MemberDetailScreen from '../screens/modules/MemberDetailScreen';
 import {
@@ -186,6 +187,7 @@ export default function AppNavigator() {
         }}
       >
         <Stack.Screen name="MainTabs" component={MainTabs} options={{ headerShown: false }} />
+        <Stack.Screen name="Notifications" component={NotificationsScreen} options={{ title: 'Notifications' }} />
         <Stack.Screen name="ProfileScreen" component={ProfileScreen} options={{ title: 'Account' }} />
         <Stack.Screen name="QrScanner" component={QrScannerScreen} options={{ title: 'QR Check-In' }} />
         <Stack.Screen name="MemberDetail" component={MemberDetailScreen} options={{ title: 'Member' }} />

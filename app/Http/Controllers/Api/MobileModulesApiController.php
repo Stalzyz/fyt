@@ -19,6 +19,7 @@ use App\Models\Product;
 use App\Models\TraineeDetail;
 use App\Models\Type;
 use App\Models\User;
+use App\Services\AppNotificationService;
 use App\Services\ExpoPushService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -204,6 +205,15 @@ class MobileModulesApiController extends Controller
             return invoicePrefix() . $nextInvId;
         });
 
+        app(AppNotificationService::class)->notifyUser(
+            $member,
+            $orgId,
+            'Membership Renewed',
+            "Your {$plan->title} plan is active until {$expiryDate} (Invoice {$invoiceNo}).",
+            'renewal',
+            ['screen' => 'Records', 'initialTab' => 'invoices']
+        );
+
         return response()->json([
             'success' => true,
             'message' => "Renewed on {$plan->title}! Invoice {$invoiceNo} created.",
@@ -288,6 +298,18 @@ class MobileModulesApiController extends Controller
             'parent_id' => $orgId,
             'notes' => $data['notes'] ?? ('Manual Check-In by ' . $user->name),
         ]);
+
+        $coachId = $member->traineeDetail?->trainer_assign;
+        if ($coachId && $coachId !== $user->id) {
+            app(AppNotificationService::class)->notifyUser(
+                User::find($coachId),
+                $orgId,
+                'Client Checked In',
+                "{$member->name} just checked in.",
+                'checkin',
+                ['screen' => 'MemberDetail', 'memberId' => $member->id]
+            );
+        }
 
         return response()->json([
             'success' => true,
@@ -526,13 +548,15 @@ class MobileModulesApiController extends Controller
         ]);
 
         if (! empty($data['send_push'])) {
-            $tokens = User::where('parent_id', $orgId)
-                ->where('type', 'trainee')
-                ->whereNotNull('expo_push_token')
-                ->where('expo_push_token', '!=', '')
-                ->pluck('expo_push_token')
-                ->all();
-            $pushService->send($tokens, $notice->title, $notice->description, ['type' => 'notice']);
+            $members = User::where('parent_id', $orgId)->where('type', 'trainee')->get();
+            app(AppNotificationService::class)->notifyUsers(
+                $members,
+                $orgId,
+                $notice->title,
+                $notice->description,
+                'notice',
+                ['screen' => 'NoticeBoard']
+            );
         }
 
         return response()->json([

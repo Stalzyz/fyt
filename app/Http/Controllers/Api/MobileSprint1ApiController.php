@@ -19,6 +19,7 @@ use App\Models\TraineeDetail;
 use App\Models\TrainerDetail;
 use App\Models\User;
 use App\Models\Workout;
+use App\Services\AppNotificationService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -301,7 +302,18 @@ class MobileSprint1ApiController extends Controller
                 $updates['status'] = $data['is_active'] ? 1 : 0;
             }
             if (! empty($updates)) {
+                $prevCoach = $member->traineeDetail->trainer_assign;
                 $member->traineeDetail->update($updates);
+                if (! empty($updates['trainer_assign']) && (int) $updates['trainer_assign'] !== (int) $prevCoach) {
+                    app(AppNotificationService::class)->notifyUser(
+                        User::find((int) $updates['trainer_assign']),
+                        $orgId,
+                        'New Member Assigned',
+                        "{$member->name} has been assigned to you. Tap to build their workout plan.",
+                        'general',
+                        ['screen' => 'MemberDetail', 'memberId' => $member->id]
+                    );
+                }
             }
         }
 
@@ -399,6 +411,17 @@ class MobileSprint1ApiController extends Controller
 
             return invoicePrefix() . $nextInvId;
         });
+
+        app(AppNotificationService::class)->notifyUser(
+            $member,
+            $orgId,
+            $markPaid ? 'Payment Receipt' : 'New Invoice Issued',
+            $markPaid
+                ? "Paid {$data['amount']} for {$data['item_title']} ({$invoiceNo}). Thank you!"
+                : "New invoice {$invoiceNo} for {$data['item_title']} ({$data['amount']}).",
+            'payment',
+            ['screen' => 'Records', 'initialTab' => 'invoices']
+        );
 
         return response()->json([
             'success' => true,

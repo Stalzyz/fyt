@@ -8,6 +8,7 @@ use App\Models\NutritionSchedule;
 use App\Models\User;
 use App\Models\Workout;
 use App\Models\WorkoutActivity;
+use App\Services\AppNotificationService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -177,6 +178,15 @@ class MobileSprint3ApiController extends Controller
             'parent_id' => $orgId,
         ]);
 
+        app(AppNotificationService::class)->notifyUser(
+            User::find((int) $data['assign_id']),
+            $orgId,
+            'New Workout Plan Assigned',
+            "Your coach assigned a new workout routine (" . count($history) . " exercises). Tap to view!",
+            'workout',
+            ['screen' => 'Records', 'initialTab' => 'workouts']
+        );
+
         return response()->json(['success' => true, 'message' => 'Workout plan assigned!', 'workout' => $workout], 201);
     }
 
@@ -288,6 +298,15 @@ class MobileSprint3ApiController extends Controller
             'end_date' => $data['end_date'] ?? Carbon::today()->addDays(30)->toDateString(),
             'schedules' => json_encode($schedulePayload),
         ]);
+
+        app(AppNotificationService::class)->notifyUser(
+            User::find((int) $data['user_id']),
+            $orgId,
+            'New Diet Plan Assigned',
+            "Your coach updated your nutrition schedule (" . count($mealKeys) . " meals). Tap to view!",
+            'diet',
+            ['screen' => 'Records', 'initialTab' => 'diet']
+        );
 
         return response()->json(['success' => true, 'message' => 'Diet plan assigned!', 'plan' => $plan], 201);
     }

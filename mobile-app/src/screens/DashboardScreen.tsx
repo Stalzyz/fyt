@@ -222,6 +222,28 @@ export default function DashboardScreen() {
             </Text>
           </View>
           <View style={styles.headerRight}>
+            <TouchableOpacity
+              style={[styles.iconCircle, { backgroundColor: theme.surface }]}
+              onPress={() => {
+                hapticTap();
+                navigation.navigate('Notifications');
+              }}
+            >
+              <Ionicons name="notifications-outline" size={20} color={theme.text} />
+              {(data?.unread_notifications ?? 0) > 0 ? (
+                <View
+                  style={{
+                    position: 'absolute',
+                    top: 6,
+                    right: 7,
+                    width: 8,
+                    height: 8,
+                    borderRadius: 4,
+                    backgroundColor: theme.primary,
+                  }}
+                />
+              ) : null}
+            </TouchableOpacity>
             {isOwnerOrStaff ? (
               <TouchableOpacity
                 style={[styles.iconCircle, { backgroundColor: theme.surface }]}

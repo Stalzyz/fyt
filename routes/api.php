@@ -122,5 +122,10 @@ Route::prefix('v1')->group(function () {
         Route::post('/nutrition', [\App\Http\Controllers\Api\MobileSprint3ApiController::class, 'storeNutrition']);
         Route::delete('/nutrition/{id}', [\App\Http\Controllers\Api\MobileSprint3ApiController::class, 'deleteNutrition']);
         Route::delete('/health/{id}', [\App\Http\Controllers\Api\MobileSprint3ApiController::class, 'deleteHealth']);
+
+        // In-App Notifications Inbox
+        Route::get('/notifications', [\App\Http\Controllers\Api\MobileApiController::class, 'notifications']);
+        Route::post('/notifications/{id}/read', [\App\Http\Controllers\Api\MobileApiController::class, 'markNotificationRead']);
+        Route::post('/notifications/read-all', [\App\Http\Controllers\Api\MobileApiController::class, 'markAllNotificationsRead']);
     });
 });
