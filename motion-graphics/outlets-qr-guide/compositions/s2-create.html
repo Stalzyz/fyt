@@ -1,0 +1,233 @@
+<template>
+  <style>
+    #root {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #141517;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 192px 108px;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+    }
+    #s2-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 44px;
+    }
+    #s2-head {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    #s2-badge {
+      padding: 10px 26px;
+      border-radius: 999px;
+      background: rgba(247, 172, 43, 0.14);
+      border: 1px solid rgba(247, 172, 43, 0.36);
+      color: #f7ac2b;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+    }
+    #s2-title {
+      font-size: 68px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #f8f9fa;
+      line-height: 1.08;
+    }
+    #s2-sub {
+      font-size: 28px;
+      color: #a1a7b3;
+    }
+    #s2-card {
+      width: 100%;
+      background: #1e2024;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 32px;
+      padding: 46px;
+      box-shadow: 0 32px 72px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+    }
+    #s2-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    #s2-card-title {
+      font-size: 32px;
+      font-weight: 700;
+      color: #f8f9fa;
+    }
+    #s2-dot-row {
+      display: flex;
+      gap: 10px;
+    }
+    .s2-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+    }
+    .s2-field {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .s2-label {
+      font-size: 28px;
+      font-weight: 600;
+      color: #a1a7b3;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .s2-input {
+      height: 82px;
+      border-radius: 18px;
+      background: #272a30;
+      border: 2px solid rgba(255, 255, 255, 0.08);
+      padding: 0 26px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+    #s2-in1-box {
+      border-color: rgba(247, 172, 43, 0.55);
+    }
+    .s2-val-clip {
+      overflow: hidden;
+      white-space: nowrap;
+      font-size: 32px;
+      font-weight: 600;
+      color: #f8f9fa;
+    }
+    #s2-btn {
+      height: 88px;
+      border-radius: 20px;
+      background: #f7ac2b;
+      color: #141517;
+      font-size: 30px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 8px;
+      box-shadow: 0 14px 32px rgba(247, 172, 43, 0.28);
+    }
+    #s2-toast {
+      width: 100%;
+      padding: 26px 32px;
+      border-radius: 24px;
+      background: rgba(34, 201, 133, 0.14);
+      border: 1px solid rgba(34, 201, 133, 0.42);
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    #s2-toast-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: #22c985;
+      color: #141517;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    #s2-toast-text {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    #s2-toast-h {
+      font-size: 28px;
+      font-weight: 700;
+      color: #f8f9fa;
+    }
+    #s2-toast-p {
+      font-size: 28px;
+      color: #a1a7b3;
+    }
+  </style>
+  <div id="root" data-composition-id="s2-create" data-width="1080" data-height="1920">
+    <div id="s2-wrap">
+      <div id="s2-head">
+        <div id="s2-badge">STEP 01</div>
+        <div id="s2-title">Create Your Outlet</div>
+        <div id="s2-sub">Add your branch name and location in seconds</div>
+      </div>
+
+      <div id="s2-card">
+        <div id="s2-card-top">
+          <div id="s2-card-title">Add New Outlet</div>
+          <div id="s2-dot-row">
+            <span class="s2-dot"></span>
+            <span class="s2-dot"></span>
+            <span class="s2-dot"></span>
+          </div>
+        </div>
+
+        <div class="s2-field">
+          <div class="s2-label">Outlet Name</div>
+          <div id="s2-in1-box" class="s2-input">
+            <div id="s2-val1" class="s2-val-clip">Downtown Flagship</div>
+          </div>
+        </div>
+
+        <div class="s2-field">
+          <div class="s2-label">Address / Area</div>
+          <div id="s2-in2-box" class="s2-input">
+            <div id="s2-val2" class="s2-val-clip">Indiranagar, 2nd Floor</div>
+          </div>
+        </div>
+
+        <div id="s2-btn">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#141517" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Create Outlet</span>
+        </div>
+      </div>
+
+      <div id="s2-toast">
+        <div id="s2-toast-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#141517" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+        <div id="s2-toast-text">
+          <div id="s2-toast-h">Unique Outlet QR Ready</div>
+          <div id="s2-toast-p">Auto-generated and linked to Downtown Flagship</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s2-head", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.08);
+    tl.fromTo("#s2-card", { opacity: 0, y: 56, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "power3.out" }, 0.35);
+    tl.fromTo("#s2-val1", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.55, ease: "power2.out" }, 1.05);
+    tl.fromTo("#s2-val2", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.55, ease: "power2.out" }, 1.75);
+    tl.to("#s2-btn", { scale: 0.94, duration: 0.14, ease: "power2.in" }, 2.55);
+    tl.to("#s2-btn", { scale: 1, duration: 0.22, ease: "back.out(2)" }, 2.69);
+    tl.fromTo("#s2-toast", { opacity: 0, y: 34, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.4)" }, 3.0);
+    tl.to("#s2-wrap", { opacity: 0, y: -34, duration: 0.42, ease: "power2.in" }, 5.02);
+    window.__timelines["s2-create"] = tl;
+    tl.seek(0);
+  </script>
+</template>

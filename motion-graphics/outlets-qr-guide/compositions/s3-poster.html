@@ -1,0 +1,196 @@
+<template>
+  <style>
+    #root {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #141517;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 192px 108px;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+    }
+    #s3-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 42px;
+    }
+    #s3-head {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    #s3-badge {
+      padding: 10px 26px;
+      border-radius: 999px;
+      background: rgba(247, 172, 43, 0.14);
+      border: 1px solid rgba(247, 172, 43, 0.36);
+      color: #f7ac2b;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+    }
+    #s3-title {
+      font-size: 66px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #f8f9fa;
+      line-height: 1.08;
+    }
+    #s3-sub {
+      font-size: 28px;
+      color: #a1a7b3;
+    }
+    #s3-poster-card {
+      width: 720px;
+      background: #f8f9fa;
+      color: #141517;
+      border-radius: 36px;
+      padding: 46px 46px 42px;
+      box-shadow: 0 36px 84px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+    }
+    #s3-poster-top {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    #s3-poster-tag {
+      padding: 8px 22px;
+      border-radius: 999px;
+      background: #141517;
+      color: #f7ac2b;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+    #s3-poster-h {
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: #141517;
+    }
+    #s3-qr-frame {
+      position: relative;
+      width: 420px;
+      height: 420px;
+      border-radius: 28px;
+      background: #ffffff;
+      border: 3px solid rgba(20, 21, 23, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+    }
+    #s3-poster-branch {
+      font-size: 30px;
+      font-weight: 700;
+      color: #3a3f4a;
+    }
+    #s3-chips {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      width: 100%;
+    }
+    .s3-chip {
+      padding: 16px 26px;
+      border-radius: 18px;
+      background: #1e2024;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 28px;
+      font-weight: 600;
+      color: #f8f9fa;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .s3-dot-amber {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #f7ac2b;
+    }
+  </style>
+  <div id="root" data-composition-id="s3-poster" data-width="1080" data-height="1920">
+    <div id="s3-wrap">
+      <div id="s3-head">
+        <div id="s3-badge">STEP 02</div>
+        <div id="s3-title">Place QR at Reception</div>
+        <div id="s3-sub">Download the ready-to-print poster in one tap</div>
+      </div>
+
+      <div id="s3-poster-card">
+        <div id="s3-poster-top">
+          <div id="s3-poster-tag">BENGRID CHECK-IN</div>
+          <div id="s3-poster-h">Scan to Check In</div>
+        </div>
+
+        <div id="s3-qr-frame">
+          <svg width="356" height="356" viewBox="0 0 21 21" shape-rendering="crispEdges">
+            <rect width="21" height="21" fill="#ffffff" />
+            <!-- Top-left finder -->
+            <rect x="1" y="1" width="7" height="7" fill="#141517" />
+            <rect x="2" y="2" width="5" height="5" fill="#ffffff" />
+            <rect x="3" y="3" width="3" height="3" fill="#f7ac2b" />
+            <!-- Top-right finder -->
+            <rect x="13" y="1" width="7" height="7" fill="#141517" />
+            <rect x="14" y="2" width="5" height="5" fill="#ffffff" />
+            <rect x="15" y="3" width="3" height="3" fill="#141517" />
+            <!-- Bottom-left finder -->
+            <rect x="1" y="13" width="7" height="7" fill="#141517" />
+            <rect x="2" y="14" width="5" height="5" fill="#ffffff" />
+            <rect x="3" y="15" width="3" height="3" fill="#141517" />
+            <!-- Data modules -->
+            <rect x="9" y="1" width="2" height="2" fill="#141517" />
+            <rect x="10" y="4" width="2" height="2" fill="#141517" />
+            <rect x="9" y="7" width="3" height="2" fill="#141517" />
+            <rect x="1" y="9" width="2" height="3" fill="#141517" />
+            <rect x="4" y="10" width="3" height="2" fill="#141517" />
+            <rect x="9" y="10" width="3" height="3" fill="#f7ac2b" />
+            <rect x="13" y="9" width="2" height="3" fill="#141517" />
+            <rect x="16" y="10" width="4" height="2" fill="#141517" />
+            <rect x="9" y="14" width="2" height="2" fill="#141517" />
+            <rect x="12" y="13" width="3" height="2" fill="#141517" />
+            <rect x="16" y="14" width="2" height="3" fill="#141517" />
+            <rect x="19" y="13" width="1" height="4" fill="#141517" />
+            <rect x="9" y="17" width="3" height="3" fill="#141517" />
+            <rect x="13" y="16" width="2" height="2" fill="#141517" />
+            <rect x="14" y="19" width="3" height="1" fill="#141517" />
+            <rect x="18" y="18" width="2" height="2" fill="#141517" />
+          </svg>
+        </div>
+
+        <div id="s3-poster-branch">Downtown Flagship</div>
+      </div>
+
+      <div id="s3-chips">
+        <div id="s3-c1" class="s3-chip"><span class="s3-dot-amber"></span><span>Print Poster</span></div>
+        <div id="s3-c2" class="s3-chip"><span class="s3-dot-amber"></span><span>No Hardware</span></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s3-head", { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.08);
+    tl.fromTo("#s3-poster-card", { opacity: 0, y: 64, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.65, ease: "back.out(1.2)" }, 0.35);
+    tl.fromTo("#s3-qr-frame", { opacity: 0, scale: 0.88 }, { opacity: 1, scale: 1, duration: 0.45, ease: "power3.out" }, 0.72);
+    tl.fromTo("#s3-c1", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 1.35);
+    tl.fromTo("#s3-c2", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 1.6);
+    tl.to("#s3-wrap", { opacity: 0, y: -34, duration: 0.42, ease: "power2.in" }, 4.52);
+    window.__timelines["s3-poster"] = tl;
+    tl.seek(0);
+  </script>
+</template>
