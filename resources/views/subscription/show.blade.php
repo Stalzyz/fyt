@@ -206,6 +206,113 @@
             });
         </script>
     @endif
+    @if (
+        ($settings['razorpay_payment'] ?? 'off') === 'on' &&
+            !empty($settings['razorpay_key_id']) &&
+            !empty($settings['razorpay_key_secret']))
+        <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+        <script>
+            $(document).ready(function() {
+                $(document).on('click', '#subscription_pay_with_razorpay', function(e) {
+                    e.preventDefault();
+                    var $btn = $(this);
+                    var $form = $('#razorpay-payment-form');
+                    var planId = $form.find('input[name="plan_id"]').val();
+                    var coupon = $form.find('input[name="coupon"]').val() || '';
+
+                    $btn.prop('disabled', true).text('{{ __('Opening Razorpay...') }}');
+
+                    $.ajax({
+                        url: "{{ route('subscription.razorpay.order') }}",
+                        method: 'POST',
+                        data: {
+                            _token: "{{ csrf_token() }}",
+                            plan_id: planId,
+                            coupon: coupon
+                        },
+                        dataType: 'json',
+                        success: function(res) {
+                            if (res.status === 'free') {
+                                toastrs('Success!', res.message || '{{ __('Subscription activated.') }}', 'success');
+                                window.location.href = res.redirect;
+                                return;
+                            }
+                            if (res.status !== 'order_created') {
+                                toastrs('Error!', res.message || '{{ __('Unable to start Razorpay checkout.') }}', 'error');
+                                $btn.prop('disabled', false).text('{{ __('Pay with Razorpay') }}');
+                                return;
+                            }
+
+                            var options = {
+                                key: res.key_id,
+                                amount: res.amount,
+                                currency: res.currency,
+                                name: "{{ settings()['app_name'] ?? 'Bengrid' }}",
+                                description: res.plan_title + ' Subscription',
+                                order_id: res.order_id,
+                                prefill: {
+                                    name: res.user_name || '',
+                                    email: res.user_email || '',
+                                    contact: res.user_phone || ''
+                                },
+                                theme: {
+                                    color: getComputedStyle(document.documentElement).getPropertyValue('--gm-primary').trim() || '#F7AC2B'
+                                },
+                                handler: function(rzpResp) {
+                                    $btn.prop('disabled', true).text('{{ __('Verifying payment...') }}');
+                                    $.ajax({
+                                        url: "{{ route('subscription.razorpay.verify') }}",
+                                        method: 'POST',
+                                        data: {
+                                            _token: "{{ csrf_token() }}",
+                                            plan_id: planId,
+                                            coupon: coupon,
+                                            razorpay_order_id: rzpResp.razorpay_order_id,
+                                            razorpay_payment_id: rzpResp.razorpay_payment_id,
+                                            razorpay_signature: rzpResp.razorpay_signature
+                                        },
+                                        dataType: 'json',
+                                        success: function(vRes) {
+                                            if (vRes.status === 'success') {
+                                                toastrs('Success!', vRes.message || '{{ __('Subscription activated!') }}', 'success');
+                                                window.location.href = vRes.redirect;
+                                            } else {
+                                                toastrs('Error!', vRes.message || '{{ __('Verification failed.') }}', 'error');
+                                                $btn.prop('disabled', false).text('{{ __('Pay with Razorpay') }}');
+                                            }
+                                        },
+                                        error: function(xhr) {
+                                            var msg = (xhr.responseJSON && xhr.responseJSON.message) || '{{ __('Payment verification failed.') }}';
+                                            toastrs('Error!', msg, 'error');
+                                            $btn.prop('disabled', false).text('{{ __('Pay with Razorpay') }}');
+                                        }
+                                    });
+                                },
+                                modal: {
+                                    ondismiss: function() {
+                                        $btn.prop('disabled', false).text('{{ __('Pay with Razorpay') }}');
+                                    }
+                                }
+                            };
+
+                            var rzp = new Razorpay(options);
+                            rzp.on('payment.failed', function(failResp) {
+                                var errText = (failResp && failResp.error && failResp.error.description) || '{{ __('Payment failed.') }}';
+                                toastrs('Error!', errText, 'error');
+                                $btn.prop('disabled', false).text('{{ __('Pay with Razorpay') }}');
+                            });
+                            rzp.open();
+                        },
+                        error: function(xhr) {
+                            var msg = (xhr.responseJSON && xhr.responseJSON.message) || '{{ __('Unable to initialize Razorpay.') }}';
+                            toastrs('Error!', msg, 'error');
+                            $btn.prop('disabled', false).text('{{ __('Pay with Razorpay') }}');
+                        }
+                    });
+                });
+            });
+        </script>
+    @endif
 
 @endpush
 @section('breadcrumb')
@@ -608,6 +715,70 @@
                                     </div>
                                 </form>
 
+                            </div>
+                        </div>
+                    </div>
+                @endif
+                @if (
+                    ($settings['razorpay_payment'] ?? 'off') == 'on' &&
+                        !empty($settings['razorpay_key_id']) &&
+                        !empty($settings['razorpay_key_secret']))
+                    <div class="col-sm-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="d-inline">{{ __('Razorpay (UPI / Cards / Netbanking)') }}</h5>
+                                @if ($subscription->couponCheck() > 0)
+                                    <div class="setting-card action-menu float-end">
+                                        <div class="form-group mb-0">
+                                            <div class="form-check custom-chek">
+                                                <input class="form-check-input have_coupon" type="checkbox"
+                                                    value="" id="have_razorpay_coupon">
+                                                <label class="form-check-label"
+                                                    for="have_razorpay_coupon">{{ __('Have a Discount Coupon Code?') }}
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endif
+                            </div>
+                            <div class="card-body profile-user-box">
+                                <form id="razorpay-payment-form" method="POST"
+                                    action="{{ route('subscription.razorpay.order') }}" class="require-validation">
+                                    @csrf
+                                    <input type="hidden" name="plan_id"
+                                        value="{{ Crypt::encrypt($subscription->id) }}">
+
+                                    <div class="row">
+                                        @if ($subscription->couponCheck() > 0)
+                                            <div class="col-md-12 coupon_div d-none">
+                                                <div class="form-group">
+                                                    <label class="form-label"
+                                                        for="razorpay_coupon">{{ __('Coupon Code') }}</label>
+                                                    <input type="text" id="razorpay_coupon" name="coupon"
+                                                        class="form-control packageCouponCode"
+                                                        placeholder="{{ __('Enter Coupon Code') }}">
+                                                </div>
+                                            </div>
+                                        @endif
+
+                                        <div class="col-sm-12">
+                                            <p class="small text-muted mb-3">
+                                                {{ __('Pay securely via UPI (GPay, PhonePe, Paytm), Credit/Debit Cards, or Netbanking. Your subscription activates instantly.') }}
+                                            </p>
+                                            @if ($subscription->couponCheck() > 0)
+                                                <button type="button"
+                                                    class="btn btn-warning packageCouponApplyBtn d-none coupon_div me-2">
+                                                    {{ __('Coupon Apply') }}
+                                                </button>
+                                            @endif
+
+                                            <button type="button" class="btn btn-primary"
+                                                id="subscription_pay_with_razorpay">
+                                                <i class="ti ti-shield-check me-1"></i>{{ __('Pay with Razorpay') }}
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
                             </div>
                         </div>
                     </div>

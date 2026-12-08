@@ -395,6 +395,8 @@ class SettingController extends Controller
             'bank_transfer_payment' => $request->bank_transfer_payment ?? 'off',
             'STRIPE_PAYMENT' => $request->stripe_payment ?? 'off',
             'paypal_payment' => $request->paypal_payment ?? 'off',
+            'paystack_payment' => $request->paystack_payment ?? 'off',
+            'razorpay_payment' => $request->razorpay_payment ?? 'off',
         ];
         foreach ($currencyArray as $key => $val) {
             \DB::insert(
@@ -581,6 +583,39 @@ class SettingController extends Controller
                         ]
                     );
                 }
+            }
+        }
+
+        // For Razorpay Settings (UPI, Cards, Netbanking)
+        if (isset($request->razorpay_payment)) {
+            $validator = \Validator::make(
+                $request->all(),
+                [
+                    'razorpay_key_id' => 'required',
+                    'razorpay_key_secret' => 'required',
+                ]
+            );
+            if ($validator->fails()) {
+                $messages = $validator->getMessageBag();
+                return redirect()->back()->with('error', $messages->first());
+            }
+
+            $razorpayArray = [
+                'razorpay_payment' => 'on',
+                'razorpay_key_id' => trim((string) $request->razorpay_key_id),
+                'razorpay_key_secret' => trim((string) $request->razorpay_key_secret),
+            ];
+
+            foreach ($razorpayArray as $key => $val) {
+                \DB::insert(
+                    'insert into settings (`value`, `name`, `type`,`parent_id`) values (?, ?, ?,?) ON DUPLICATE KEY UPDATE `value` = VALUES(`value`) ',
+                    [
+                        $val,
+                        $key,
+                        'payment',
+                        parentId(),
+                    ]
+                );
             }
         }
         return redirect()->back()->with('success', __('Payment successfully saved.'))->with('tab', 'payment_settings');

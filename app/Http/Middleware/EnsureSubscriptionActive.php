@@ -28,6 +28,7 @@ class EnsureSubscriptionActive
             'paypal',
             'flutterwave',
             'paystack',
+            'razorpay',
             'coupon',
             'page/',
         ] as $prefix) {

@@ -729,6 +729,34 @@
 
                                         </div>
 
+                                        <hr>
+                                        {{-- ------------------------Razorpay settings (UPI / Cards / Netbanking)------------------------------- --}}
+                                        <div class="row mt-2">
+                                            <div class="col-auto">
+                                                {{ Form::label('razorpay_payment', __('Razorpay Payment (UPI / Cards / Netbanking)'), ['class' => 'form-label']) }}
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <div class="form-check custom-chek">
+                                                        <input class="form-check-input" type="checkbox"
+                                                            name="razorpay_payment" id="razorpay_payment"
+                                                            {{ ($settings['razorpay_payment'] ?? 'off') == 'on' ? 'checked' : '' }}>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="form-group col-md-6">
+                                                {{ Form::label('razorpay_key_id', __('Razorpay Key ID'), ['class' => 'form-label']) }}
+                                                {{ Form::text('razorpay_key_id', $settings['razorpay_key_id'] ?? '', ['class' => 'form-control', 'placeholder' => __('rzp_live_... or rzp_test_...')]) }}
+                                            </div>
+                                            <div class="form-group col-md-6">
+                                                {{ Form::label('razorpay_key_secret', __('Razorpay Key Secret'), ['class' => 'form-label']) }}
+                                                {{ Form::text('razorpay_key_secret', $settings['razorpay_key_secret'] ?? '', ['class' => 'form-control', 'placeholder' => __('Enter Razorpay key secret')]) }}
+                                            </div>
+                                        </div>
+
                                         <div class="row mt-3">
                                             <div class="col-6"></div>
                                             <div class="col-6 text-end">
@@ -826,6 +854,7 @@
                                             </div>
                                         </div>
 
+
                                         <div class="row mt-3">
                                             <div class="col-6"></div>
                                             <div class="col-6 text-end">
@@ -884,6 +913,7 @@
                                                 </ol>
                                             </div>
                                         </div>
+
 
                                         <div class="row mt-3">
                                             <div class="col-6"></div>

@@ -455,4 +455,213 @@ class PaymentController extends Controller
             return redirect()->route('subscriptions.index')->with('error', __('Subscriptions is deleted.'));
         }
     }
+
+    /**
+     * Create a verified Razorpay Order for self-serve vendor subscription checkout.
+     */
+    public function subscriptionRazorpayOrder(Request $request)
+    {
+        $settings = $this->paymentSettings();
+        if (
+            ($settings['razorpay_payment'] ?? 'off') !== 'on'
+            || empty($settings['razorpay_key_id'])
+            || empty($settings['razorpay_key_secret'])
+        ) {
+            return response()->json([
+                'status' => 'error',
+                'message' => __('Razorpay payment is not configured by the administrator.'),
+            ], 422);
+        }
+
+        try {
+            $planId = \Illuminate\Support\Facades\Crypt::decrypt($request->plan_id);
+        } catch (\Throwable $e) {
+            return response()->json(['status' => 'error', 'message' => __('Invalid subscription plan.')], 422);
+        }
+
+        $subscription = Subscription::find($planId);
+        if (! $subscription) {
+            return response()->json(['status' => 'error', 'message' => __('Subscription plan not found.')], 404);
+        }
+
+        $couponCode = trim((string) ($request->coupon ?? ''));
+        $amount = (float) Coupon::couponApply($planId, $couponCode);
+
+        // Handle 100% coupon discount (zero-amount activation)
+        if ($amount <= 0) {
+            $data = [
+                'holder_name' => \Auth::user()->name,
+                'subscription_id' => $subscription->id,
+                'amount' => 0,
+                'subscription_transactions_id' => 'RZP_FREE_' . strtoupper(uniqid()),
+                'payment_type' => 'Razorpay',
+                'status' => 'Success',
+            ];
+            PackageTransaction::transactionData($data);
+
+            if ($subscription->couponCheck() > 0 && $couponCode !== '') {
+                CouponHistory::couponData([
+                    'coupon' => $couponCode,
+                    'package' => $subscription->id,
+                ]);
+            }
+
+            assignSubscription($subscription->id);
+
+            return response()->json([
+                'status' => 'free',
+                'message' => __('Subscription activated successfully.'),
+                'redirect' => route('subscriptions.index'),
+            ]);
+        }
+
+        $currency = strtoupper(trim((string) ($settings['CURRENCY'] ?? 'INR')));
+        if ($currency === '' || strlen($currency) !== 3) {
+            $currency = 'INR';
+        }
+        $amountPaise = (int) round($amount * 100);
+        $receipt = 'sub_' . $subscription->id . '_' . \Auth::id() . '_' . time();
+
+        try {
+            $response = \Illuminate\Support\Facades\Http::withBasicAuth(
+                $settings['razorpay_key_id'],
+                $settings['razorpay_key_secret']
+            )
+                ->timeout(20)
+                ->post('https://api.razorpay.com/v1/orders', [
+                    'amount' => $amountPaise,
+                    'currency' => $currency,
+                    'receipt' => $receipt,
+                    'notes' => [
+                        'subscription_id' => (string) $subscription->id,
+                        'user_id' => (string) \Auth::id(),
+                        'plan_title' => (string) $subscription->title,
+                    ],
+                ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => __('Unable to connect to Razorpay. Please try again.'),
+            ], 502);
+        }
+
+        if (! $response->successful() || empty($response->json('id'))) {
+            $errMsg = $response->json('error.description') ?? __('Razorpay order creation failed.');
+            return response()->json(['status' => 'error', 'message' => $errMsg], 422);
+        }
+
+        $orderId = $response->json('id');
+
+        session([
+            'razorpay_pending_order' => [
+                'order_id' => $orderId,
+                'subscription_id' => $subscription->id,
+                'amount' => $amount,
+                'coupon' => $couponCode,
+                'user_id' => \Auth::id(),
+            ],
+        ]);
+
+        return response()->json([
+            'status' => 'order_created',
+            'key_id' => $settings['razorpay_key_id'],
+            'order_id' => $orderId,
+            'amount' => $amountPaise,
+            'currency' => $currency,
+            'plan_title' => $subscription->title,
+            'user_name' => \Auth::user()->name,
+            'user_email' => \Auth::user()->email,
+            'user_phone' => \Auth::user()->phone_number ?? '',
+        ]);
+    }
+
+    /**
+     * Verify Razorpay HMAC-SHA256 signature and activate the vendor subscription immediately.
+     */
+    public function subscriptionRazorpayVerify(Request $request)
+    {
+        $validator = \Validator::make($request->all(), [
+            'razorpay_order_id' => 'required|string',
+            'razorpay_payment_id' => 'required|string',
+            'razorpay_signature' => 'required|string',
+            'plan_id' => 'required|string',
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['status' => 'error', 'message' => $validator->errors()->first()], 422);
+        }
+
+        $settings = $this->paymentSettings();
+        $keySecret = (string) ($settings['razorpay_key_secret'] ?? '');
+        if ($keySecret === '') {
+            return response()->json(['status' => 'error', 'message' => __('Razorpay secret is not configured.')], 422);
+        }
+
+        $orderId = (string) $request->razorpay_order_id;
+        $paymentId = (string) $request->razorpay_payment_id;
+        $signature = (string) $request->razorpay_signature;
+
+        $expectedSignature = hash_hmac('sha256', $orderId . '|' . $paymentId, $keySecret);
+        if (! hash_equals($expectedSignature, $signature)) {
+            return response()->json(['status' => 'error', 'message' => __('Payment signature verification failed.')], 422);
+        }
+
+        try {
+            $planId = \Illuminate\Support\Facades\Crypt::decrypt($request->plan_id);
+        } catch (\Throwable $e) {
+            return response()->json(['status' => 'error', 'message' => __('Invalid subscription plan.')], 422);
+        }
+
+        $subscription = Subscription::find($planId);
+        if (! $subscription) {
+            return response()->json(['status' => 'error', 'message' => __('Subscription plan not found.')], 404);
+        }
+
+        // Prevent replay / duplicate crediting of the same Razorpay payment ID
+        if (PackageTransaction::where('subscription_transactions_id', $paymentId)->exists()) {
+            return response()->json([
+                'status' => 'success',
+                'message' => __('Subscription is already activated for this payment.'),
+                'redirect' => route('subscriptions.index'),
+            ]);
+        }
+
+        $pending = session('razorpay_pending_order', []);
+        $couponCode = trim((string) ($request->coupon ?? ($pending['coupon'] ?? '')));
+        $amount = isset($pending['order_id']) && $pending['order_id'] === $orderId
+            ? (float) $pending['amount']
+            : (float) Coupon::couponApply($planId, $couponCode);
+
+        $data = [
+            'holder_name' => \Auth::user()->name,
+            'subscription_id' => $subscription->id,
+            'amount' => $amount,
+            'subscription_transactions_id' => $paymentId,
+            'payment_type' => 'Razorpay',
+            'status' => 'Success',
+        ];
+        PackageTransaction::transactionData($data);
+
+        if ($subscription->couponCheck() > 0 && $couponCode !== '') {
+            CouponHistory::couponData([
+                'coupon' => $couponCode,
+                'package' => $subscription->id,
+            ]);
+        }
+
+        $assignPlan = assignSubscription($subscription->id);
+        session()->forget('razorpay_pending_order');
+
+        if (! empty($assignPlan['is_success'])) {
+            return response()->json([
+                'status' => 'success',
+                'message' => __('Payment successful! Your subscription is now active.'),
+                'redirect' => route('subscriptions.index'),
+            ]);
+        }
+
+        return response()->json([
+            'status' => 'error',
+            'message' => $assignPlan['error'] ?? __('Unable to activate subscription.'),
+        ], 422);
+    }
 }

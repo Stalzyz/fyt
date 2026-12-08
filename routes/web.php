@@ -241,6 +241,8 @@ Route::group(
         Route::get('subscription/flutterwave/{sid}/{tx_ref}', [PaymentController::class, 'subscriptionFl`utterwave'])->name('subscription.flutterwave');
         Route::post('/subscription-pay-with-paystack', [PaymentController::class, 'subscriptionPayWithPaystack'])->name('subscription.pay.with.paystack')->middleware(['auth', 'XSS']);
         Route::get('/subscription/paystack/{pay_id}/{plan_id}', [PaymentController::class, 'getsubscriptionsPaymentStatus'])->name('subscription.paystack');
+        Route::post('/subscription/razorpay/order', [PaymentController::class, 'subscriptionRazorpayOrder'])->name('subscription.razorpay.order');
+        Route::post('/subscription/razorpay/verify', [PaymentController::class, 'subscriptionRazorpayVerify'])->name('subscription.razorpay.verify');
 
 
     }
