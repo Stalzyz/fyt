@@ -92,13 +92,29 @@
                     <label class="form-label">{{ __('Operating Hours') }}</label>
                     <input name="operating_hours" class="form-control" value="{{ old('operating_hours', $orgSettings['operating_hours'] ?? 'Mon–Sat: 5:30 AM – 10:00 PM') }}">
                 </div>
-                <div class="col-md-3">
-                    <label class="form-label">{{ __('Currency Code') }}</label>
-                    <input name="CURRENCY" class="form-control" value="{{ old('CURRENCY', $orgSettings['CURRENCY'] ?: 'USD') }}" placeholder="USD / INR / GBP">
+                @php
+                    $obCur = strtoupper(trim((string) old('CURRENCY', $orgSettings['CURRENCY'] ?: 'INR')));
+                    if (! in_array($obCur, ['INR', 'USD', 'AED', 'EUR'], true)) {
+                        $obCur = 'INR';
+                    }
+                    $obSymMap = ['INR' => '₹', 'USD' => '$', 'AED' => 'د.إ', 'EUR' => '€'];
+                    $obSym = $obSymMap[$obCur] ?? '₹';
+                @endphp
+                <div class="col-md-4">
+                    <label class="form-label">{{ __('Currency') }}</label>
+                    <select name="CURRENCY" id="onboarding_currency_select" class="form-select"
+                        onchange="var m={INR:'₹',USD:'$',AED:'د.إ',EUR:'€'}; var v=m[this.value]||'₹'; var s=document.getElementById('onboarding_currency_symbol'); if(s) s.value=v; var p=document.getElementById('onboarding_currency_symbol_preview'); if(p) p.value=v;">
+                        <option value="INR" {{ $obCur === 'INR' ? 'selected' : '' }}>₹ — {{ __('Indian Rupee (INR)') }}</option>
+                        <option value="USD" {{ $obCur === 'USD' ? 'selected' : '' }}>$ — {{ __('US Dollar (USD)') }}</option>
+                        <option value="AED" {{ $obCur === 'AED' ? 'selected' : '' }}>د.إ — {{ __('UAE Dirham (AED)') }}</option>
+                        <option value="EUR" {{ $obCur === 'EUR' ? 'selected' : '' }}>€ — {{ __('Euro (EUR)') }}</option>
+                    </select>
+                    <input type="hidden" name="CURRENCY_SYMBOL" id="onboarding_currency_symbol" value="{{ $obSym }}">
                 </div>
-                <div class="col-md-3">
-                    <label class="form-label">{{ __('Currency Symbol') }}</label>
-                    <input name="CURRENCY_SYMBOL" class="form-control" value="{{ old('CURRENCY_SYMBOL', $orgSettings['CURRENCY_SYMBOL'] ?: '$') }}" placeholder="$ / ₹ / £">
+                <div class="col-md-2">
+                    <label class="form-label">{{ __('Symbol') }}</label>
+                    <input type="text" class="form-control" value="{{ $obSym }}" disabled
+                        onfocus="this.blur();" id="onboarding_currency_symbol_preview">
                 </div>
                 <div class="col-md-3">
                     <label class="form-label">{{ __('Timezone') }}</label>

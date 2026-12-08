@@ -385,8 +385,16 @@
                                                 {{ Form::textarea('company_address', $settings['company_address'], ['class' => 'form-control', 'rows' => '2']) }}
                                             </div>
                                             <div class="form-group col-md-6">
-                                                {{ Form::label('CURRENCY_SYMBOL', __('Currency Icon'), ['class' => 'form-label']) }}
-                                                {{ Form::text('CURRENCY_SYMBOL', $settings['CURRENCY_SYMBOL'], ['class' => 'form-control', 'placeholder' => __('Enter currency symbol')]) }}
+                                                {{ Form::label('CURRENCY_SYMBOL', __('Currency'), ['class' => 'form-label']) }}
+                                                @php
+                                                    $curSymbol = $settings['CURRENCY_SYMBOL'] ?? '₹';
+                                                @endphp
+                                                <select name="CURRENCY_SYMBOL" id="company_currency_symbol" class="form-select">
+                                                    <option value="₹" {{ $curSymbol === '₹' ? 'selected' : '' }}>₹ — {{ __('Indian Rupee (INR)') }}</option>
+                                                    <option value="$" {{ $curSymbol === '$' ? 'selected' : '' }}>$ — {{ __('US Dollar (USD)') }}</option>
+                                                    <option value="د.إ" {{ in_array($curSymbol, ['د.إ', 'AED', 'AED '], true) ? 'selected' : '' }}>د.إ — {{ __('UAE Dirham (AED)') }}</option>
+                                                    <option value="€" {{ $curSymbol === '€' ? 'selected' : '' }}>€ — {{ __('Euro (EUR)') }}</option>
+                                                </select>
                                             </div>
                                             <div class="col-md-6">
                                                 {{ Form::label('timezone', __('Timezone'), ['class' => 'form-label text-dark']) }}
@@ -551,14 +559,34 @@
                                         id="payment_settings" role="tabpanel" aria-labelledby="payment_settings">
 
                                         {{ Form::model($settings, ['route' => ['setting.payment'], 'method' => 'post']) }}
+                                        @php
+                                            $payCurCode = strtoupper(trim((string) ($settings['CURRENCY'] ?? 'INR')));
+                                            if (! in_array($payCurCode, ['INR', 'USD', 'AED', 'EUR'], true)) {
+                                                $payCurCode = 'INR';
+                                            }
+                                            $payCurMap = [
+                                                'INR' => '₹',
+                                                'USD' => '$',
+                                                'AED' => 'د.إ',
+                                                'EUR' => '€',
+                                            ];
+                                            $payCurSym = $payCurMap[$payCurCode] ?? '₹';
+                                        @endphp
                                         <div class="row">
                                             <div class="form-group col-md-6">
-                                                {{ Form::label('CURRENCY_SYMBOL', __('Currency Icon'), ['class' => 'form-label']) }}
-                                                {{ Form::text('CURRENCY_SYMBOL', $settings['CURRENCY_SYMBOL'], ['class' => 'form-control', 'placeholder' => __('Enter currency icon'), 'required']) }}
+                                                {{ Form::label('CURRENCY', __('Currency'), ['class' => 'form-label']) }}
+                                                <select name="CURRENCY" id="payment_currency_select" class="form-select" required
+                                                    onchange="var m={INR:'₹',USD:'$',AED:'د.إ',EUR:'€'}; var s=document.getElementById('payment_currency_symbol'); if(s) s.value=m[this.value]||'₹';">
+                                                    <option value="INR" {{ $payCurCode === 'INR' ? 'selected' : '' }}>₹ — {{ __('Indian Rupee (INR)') }}</option>
+                                                    <option value="USD" {{ $payCurCode === 'USD' ? 'selected' : '' }}>$ — {{ __('US Dollar (USD)') }}</option>
+                                                    <option value="AED" {{ $payCurCode === 'AED' ? 'selected' : '' }}>د.إ — {{ __('UAE Dirham (AED)') }}</option>
+                                                    <option value="EUR" {{ $payCurCode === 'EUR' ? 'selected' : '' }}>€ — {{ __('Euro (EUR)') }}</option>
+                                                </select>
                                             </div>
                                             <div class="form-group col-md-6">
-                                                {{ Form::label('CURRENCY', __('Currency Code'), ['class' => 'form-label']) }}
-                                                {{ Form::text('CURRENCY', $settings['CURRENCY'], ['class' => 'form-control font-style', 'placeholder' => __('Enter currency code'), 'required']) }}
+                                                {{ Form::label('CURRENCY_SYMBOL', __('Currency Symbol'), ['class' => 'form-label']) }}
+                                                <input type="text" name="CURRENCY_SYMBOL" id="payment_currency_symbol"
+                                                    value="{{ $payCurSym }}" class="form-control" readonly required>
                                             </div>
                                         </div>
                                         <hr>
@@ -855,6 +883,34 @@
                                         </div>
 
 
+                                        <hr>
+                                        {{-- ------------------------Razorpay settings (UPI / Cards / Netbanking)------------------------------- --}}
+                                        <div class="row mt-2">
+                                            <div class="col-auto">
+                                                {{ Form::label('razorpay_payment', __('Razorpay Payment (UPI / Cards / Netbanking)'), ['class' => 'form-label']) }}
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <div class="form-check custom-chek">
+                                                        <input class="form-check-input" type="checkbox"
+                                                            name="razorpay_payment" id="razorpay_payment"
+                                                            {{ ($settings['razorpay_payment'] ?? 'off') == 'on' ? 'checked' : '' }}>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="form-group col-md-6">
+                                                {{ Form::label('razorpay_key_id', __('Razorpay Key ID'), ['class' => 'form-label']) }}
+                                                {{ Form::text('razorpay_key_id', $settings['razorpay_key_id'] ?? '', ['class' => 'form-control', 'placeholder' => __('rzp_live_... or rzp_test_...')]) }}
+                                            </div>
+                                            <div class="form-group col-md-6">
+                                                {{ Form::label('razorpay_key_secret', __('Razorpay Key Secret'), ['class' => 'form-label']) }}
+                                                {{ Form::text('razorpay_key_secret', $settings['razorpay_key_secret'] ?? '', ['class' => 'form-control', 'placeholder' => __('Enter Razorpay key secret')]) }}
+                                            </div>
+                                        </div>
+
                                         <div class="row mt-3">
                                             <div class="col-6"></div>
                                             <div class="col-6 text-end">
@@ -914,6 +970,34 @@
                                             </div>
                                         </div>
 
+
+                                        <hr>
+                                        {{-- ------------------------Razorpay settings (UPI / Cards / Netbanking)------------------------------- --}}
+                                        <div class="row mt-2">
+                                            <div class="col-auto">
+                                                {{ Form::label('razorpay_payment', __('Razorpay Payment (UPI / Cards / Netbanking)'), ['class' => 'form-label']) }}
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <div class="form-check custom-chek">
+                                                        <input class="form-check-input" type="checkbox"
+                                                            name="razorpay_payment" id="razorpay_payment"
+                                                            {{ ($settings['razorpay_payment'] ?? 'off') == 'on' ? 'checked' : '' }}>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="form-group col-md-6">
+                                                {{ Form::label('razorpay_key_id', __('Razorpay Key ID'), ['class' => 'form-label']) }}
+                                                {{ Form::text('razorpay_key_id', $settings['razorpay_key_id'] ?? '', ['class' => 'form-control', 'placeholder' => __('rzp_live_... or rzp_test_...')]) }}
+                                            </div>
+                                            <div class="form-group col-md-6">
+                                                {{ Form::label('razorpay_key_secret', __('Razorpay Key Secret'), ['class' => 'form-label']) }}
+                                                {{ Form::text('razorpay_key_secret', $settings['razorpay_key_secret'] ?? '', ['class' => 'form-control', 'placeholder' => __('Enter Razorpay key secret')]) }}
+                                            </div>
+                                        </div>
 
                                         <div class="row mt-3">
                                             <div class="col-6"></div>
