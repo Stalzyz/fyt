@@ -125,7 +125,12 @@
     {{-- Operational Welcome & Quick Actions --}}
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
         <div>
-            <h2 class="mb-1">{{ __('Welcome to your gym') }}, {{ \Auth::user()->name }}</h2>
+            <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
+                <h2 class="mb-0">{{ __('Welcome to your gym') }}, {{ \Auth::user()->name }}</h2>
+                <span class="badge bg-light-primary text-primary" style="font-size:12px; letter-spacing:0.03em;">
+                    {{ __('Workspace ID') }}: #GYM-{{ str_pad((string) parentId(), 4, '0', STR_PAD_LEFT) }}
+                </span>
+            </div>
             <p class="text-muted mb-0">{{ now()->format('l, F j, Y') }} &middot; {{ __("Let's keep your gym ready for business.") }}</p>
         </div>
         <div class="d-flex flex-wrap gap-2">

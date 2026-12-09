@@ -90,7 +90,9 @@
                                                 <div class="flex-grow-1 ms-3">
                                                     <h5 class="mb-1">
                                                         {{ $user->name }}
-
+                                                        @if (\Auth::user()->type == 'super admin' && $user->type === 'owner')
+                                                            <span class="badge bg-light-primary text-primary ms-1" style="font-size:10.5px;">#GYM-{{ str_pad($user->id, 4, '0', STR_PAD_LEFT) }}</span>
+                                                        @endif
                                                     </h5>
                                                     <p class="text-muted f-12 mb-0">
                                                         {{ !empty($user->phone_number) ? $user->phone_number : '' }} </p>
@@ -167,6 +169,16 @@
                                                         data-url="{{ route('users.edit', encrypt($user->id)) }}"
                                                         data-title="{{ __('Edit User') }}"> <i data-feather="edit"></i></a>
                                                 @endcan
+                                                @if (in_array(\Auth::user()->type, ['super admin', 'owner'], true))
+                                                    <a class="avtar avtar-xs btn-link-primary text-primary js-reset-pw-btn"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#tenantResetPasswordModal"
+                                                        data-action="{{ route('users.reset_password', encrypt($user->id)) }}"
+                                                        data-name="{{ $user->name }} ({{ $user->email }})"
+                                                        title="{{ __('Reset Password') }}" href="#">
+                                                        <i class="ti ti-key"></i>
+                                                    </a>
+                                                @endif
                                                 @can('delete user')
                                                     <a class="avtar avtar-xs btn-link-danger text-danger confirm_dialog"
                                                         data-bs-toggle="tooltip" data-bs-original-title="{{ __('Detete') }}"
@@ -185,4 +197,46 @@
             </div>
         </div>
     </div>
+
+    @if (in_array(\Auth::user()->type, ['super admin', 'owner'], true))
+        <div class="modal fade" id="tenantResetPasswordModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <form method="POST" id="tenantResetPasswordForm" action="">
+                        @csrf
+                        <div class="modal-header">
+                            <h5 class="modal-title"><i class="ti ti-key me-1 text-primary"></i>{{ __('Reset Password') }}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p class="small text-muted mb-3">
+                                {{ __('Set a new password for') }} <strong class="text-white" id="tenantResetPasswordName"></strong>.
+                            </p>
+                            <div class="mb-3">
+                                <label class="form-label">{{ __('New Password') }} <span class="text-danger">*</span></label>
+                                <input type="password" name="password" class="form-control" minlength="6" required placeholder="{{ __('Minimum 6 characters') }}">
+                            </div>
+                            <div class="mb-1">
+                                <label class="form-label">{{ __('Confirm Password') }} <span class="text-danger">*</span></label>
+                                <input type="password" name="password_confirmation" class="form-control" minlength="6" required placeholder="{{ __('Re-enter new password') }}">
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                            <button type="submit" class="btn btn-primary">{{ __('Update Password') }}</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        @push('script-page')
+            <script>
+                $(document).on('click', '.js-reset-pw-btn', function () {
+                    $('#tenantResetPasswordForm').attr('action', $(this).data('action'));
+                    $('#tenantResetPasswordName').text($(this).data('name'));
+                    $('#tenantResetPasswordForm input[type="password"]').val('');
+                });
+            </script>
+        @endpush
+    @endif
 @endsection

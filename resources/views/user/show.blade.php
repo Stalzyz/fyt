@@ -55,7 +55,12 @@
                                                     {!! userAvatarHtml($user, 'gm-avatar-md') !!}
                                                 </div>
                                                 <div class="flex-grow-1 mx-3">
-                                                    <h5 class="mb-1">{{ $user->name }}</h5>
+                                                    <h5 class="mb-1">
+                                                        {{ $user->name }}
+                                                        @if ($user->type === 'owner')
+                                                            <span class="badge bg-light-primary text-primary ms-1" style="font-size:11px;">#GYM-{{ str_pad($user->id, 4, '0', STR_PAD_LEFT) }}</span>
+                                                        @endif
+                                                    </h5>
                                                     <h6 class="text-muted mb-0">{!! $user->SubscriptionLeftDay() !!}</h6>
                                                 </div>
                                                 <div class="flex-shrink-0">
@@ -170,7 +175,12 @@
                                                     {!! userAvatarHtml($user, 'gm-avatar-md') !!}
                                                 </div>
                                                 <div class="flex-grow-1 mx-3">
-                                                    <h5 class="mb-1">{{ $user->name }}</h5>
+                                                    <h5 class="mb-1">
+                                                        {{ $user->name }}
+                                                        @if ($user->type === 'owner')
+                                                            <span class="badge bg-light-primary text-primary ms-1" style="font-size:11px;">#GYM-{{ str_pad($user->id, 4, '0', STR_PAD_LEFT) }}</span>
+                                                        @endif
+                                                    </h5>
                                                     <h6 class="text-muted mb-0">{!! $user->SubscriptionLeftDay() !!}</h6>
                                                 </div>
                                                 <div class="flex-shrink-0">

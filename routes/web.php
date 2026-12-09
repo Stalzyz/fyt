@@ -118,6 +118,7 @@ Route::group(
         })->name('subscription.locked');
         Route::post('/superadmin/users/{id}/suspend', [\App\Http\Controllers\UserController::class, 'toggleSuspend'])->name('superadmin.users.suspend');
         Route::post('/superadmin/users/{id}/extend', [\App\Http\Controllers\UserController::class, 'extendSubscription'])->name('superadmin.users.extend');
+        Route::post('/users/{id}/reset-password', [\App\Http\Controllers\UserController::class, 'resetPassword'])->name('users.reset_password');
         Route::get('coupons/history', [CouponController::class, 'history'])->name('coupons.history');
         Route::delete('coupons/history/{id}/destroy', [CouponController::class, 'historyDestroy'])->name('coupons.history.destroy');
         Route::get('coupons/apply', [CouponController::class, 'apply'])->name('coupons.apply');

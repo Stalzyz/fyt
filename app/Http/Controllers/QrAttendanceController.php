@@ -19,6 +19,9 @@ class QrAttendanceController extends Controller
 
     public function index(Request $request)
     {
+        if (\Auth::user()?->type === 'trainee') {
+            return redirect()->route('dashboard')->with('error', __('Access restricted to gym staff.'));
+        }
         Gate::authorize('manage attendance');
 
         $organizationId = $this->organizationId();
@@ -56,6 +59,9 @@ class QrAttendanceController extends Controller
 
     public function download(User $user)
     {
+        if (\Auth::user()?->type === 'trainee' && (int) \Auth::id() !== (int) $user->id) {
+            abort(403);
+        }
         Gate::authorize('manage attendance');
 
         $organizationId = $this->organizationId();
@@ -77,12 +83,18 @@ class QrAttendanceController extends Controller
 
     public function scan()
     {
+        if (\Auth::user()?->type === 'trainee') {
+            return redirect()->route('dashboard')->with('error', __('Access restricted to gym staff.'));
+        }
         Gate::authorize('create attendance');
         return view('qr-attendance.scan');
     }
 
     public function store(Request $request)
     {
+        if (\Auth::user()?->type === 'trainee') {
+            abort(403);
+        }
         Gate::authorize('create attendance');
 
         $data = $request->validate([

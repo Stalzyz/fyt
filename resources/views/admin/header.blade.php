@@ -31,9 +31,23 @@
                     </a>
                 </li>
                 <li class="pc-h-item d-none d-md-inline-flex align-items-center ms-2">
-                    <span class="gm-topbar-env">
+                    @php
+                        $hdrUser = \Auth::user();
+                        $hdrRole = $hdrUser->type;
+                        $hdrTenantCode = '#GYM-' . str_pad((string) parentId(), 4, '0', STR_PAD_LEFT);
+                        if ($hdrRole === 'super admin') {
+                            $hdrWorkspaceLabel = __('Platform Super Admin');
+                        } elseif ($hdrRole === 'trainee') {
+                            $hdrWorkspaceLabel = $hdrUser->name . "'s " . __('Workspace · Member');
+                        } elseif ($hdrRole === 'trainer') {
+                            $hdrWorkspaceLabel = __('Coach') . ' ' . $hdrUser->name . ' · ' . $hdrTenantCode;
+                        } else {
+                            $hdrWorkspaceLabel = $mobileAppName . ' · ' . $hdrTenantCode;
+                        }
+                    @endphp
+                    <span class="gm-topbar-env" title="{{ $hdrWorkspaceLabel }}">
                         <span class="gm-topbar-env__dot" aria-hidden="true"></span>
-                        <span>{{ ucfirst(\Auth::user()->type) }} Workspace</span>
+                        <span>{{ $hdrWorkspaceLabel }}</span>
                     </span>
                 </li>
 
@@ -97,7 +111,7 @@
                         </div>
                     </li>
                 @endif
-                @if (\Auth::user()->type !== 'super admin' && Gate::check('manage automation'))
+                @if (!in_array(\Auth::user()->type, ['super admin', 'trainee', 'trainer'], true) && Gate::check('manage automation'))
                     <li class="pc-h-item d-none d-lg-inline-flex align-items-center me-2">
                         <a href="{{ route('automation.index') }}" class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1">
                             <i class="ti ti-bolt"></i>

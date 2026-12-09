@@ -166,7 +166,14 @@ if (!function_exists('settings')) {
 if (!function_exists('subscriptionPaymentSettings')) {
     function subscriptionPaymentSettings()
     {
-        $settingData = DB::table('settings')->where('type', 'payment')->where('parent_id', '=', 1)->get();
+        $settingData = DB::table('settings')
+            ->where('parent_id', '=', 1)
+            ->where(function ($q) {
+                $q->where('type', 'payment')
+                    ->orWhereIn('name', ['CURRENCY', 'CURRENCY_SYMBOL']);
+            })
+            ->orderByRaw("CASE WHEN type = 'payment' THEN 1 ELSE 0 END ASC")
+            ->get();
         $result = [
             'CURRENCY' => "USD",
             'CURRENCY_SYMBOL' => "$",

@@ -399,6 +399,12 @@ class SettingController extends Controller
             'razorpay_payment' => $request->razorpay_payment ?? 'off',
         ];
         foreach ($currencyArray as $key => $val) {
+            if (in_array($key, ['CURRENCY', 'CURRENCY_SYMBOL'], true)) {
+                \DB::table('settings')
+                    ->where('parent_id', parentId())
+                    ->where('name', $key)
+                    ->delete();
+            }
             \DB::insert(
                 'insert into settings (`value`, `name`, `type`,`parent_id`) values (?, ?, ?,?) ON DUPLICATE KEY UPDATE `value` = VALUES(`value`) ',
                 [
@@ -646,6 +652,37 @@ class SettingController extends Controller
 
         $settings = $request->all();
         unset($settings['_token']);
+
+        // Keep CURRENCY_SYMBOL & CURRENCY strictly unified across company & payment settings
+        if (!empty($settings['CURRENCY_SYMBOL'])) {
+            $symToCode = [
+                '₹' => 'INR',
+                '$' => 'USD',
+                'د.إ' => 'AED',
+                '€' => 'EUR',
+            ];
+            $syncedSym = trim((string) $settings['CURRENCY_SYMBOL']);
+            $syncedCode = $symToCode[$syncedSym] ?? null;
+            unset($settings['CURRENCY_SYMBOL']);
+
+            \DB::table('settings')->where('parent_id', parentId())->where('name', 'CURRENCY_SYMBOL')->delete();
+            \DB::table('settings')->insert([
+                'name' => 'CURRENCY_SYMBOL',
+                'value' => $syncedSym,
+                'type' => 'payment',
+                'parent_id' => parentId(),
+            ]);
+
+            if ($syncedCode !== null) {
+                \DB::table('settings')->where('parent_id', parentId())->where('name', 'CURRENCY')->delete();
+                \DB::table('settings')->insert([
+                    'name' => 'CURRENCY',
+                    'value' => $syncedCode,
+                    'type' => 'payment',
+                    'parent_id' => parentId(),
+                ]);
+            }
+        }
 
         foreach ($settings as $key => $val) {
             \DB::insert(

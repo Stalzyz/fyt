@@ -5,6 +5,8 @@
     $routeName = \Request::route()?->getName() ?? '';
     $pricing_feature_settings = getSettingsValByIdName(1, 'pricing_feature');
     $isSuperAdmin = \Auth::user()->type === 'super admin';
+    $isMember = \Auth::user()->type === 'trainee';
+    $isCoach = \Auth::user()->type === 'trainer';
 
     $attendanceRoutes = ['attendances.index', 'today.attendance', 'bulk.attendance', 'qr.attendance.index', 'qr.attendance.scan'];
     $trainingRoutes = ['workouts.index', 'today.workout', 'nutrition-schedule.index', 'health-update.index', 'activity.index'];
@@ -159,9 +161,157 @@
                         </li>
                     @endif
 
+                @elseif ($isMember)
+                    {{-- ============================================================
+                         MEMBER (TRAINEE) — STRICT STANDALONE PERSONAL WORKSPACE
+                         ============================================================ --}}
+                    <li class="pc-item pc-caption gm-caption-first">
+                        <label>{{ __('My Workspace') }}</label>
+                    </li>
+                    <li class="pc-item {{ in_array($routeName, ['dashboard', 'home', '']) ? 'active' : '' }}">
+                        <a href="{{ route('dashboard') }}" class="pc-link">
+                            <span class="pc-micon"><i class="ti ti-dashboard"></i></span>
+                            <span class="pc-mtext">{{ __('My Dashboard') }}</span>
+                        </a>
+                    </li>
+                    <li class="pc-item {{ $routeName === 'attendances.index' ? 'active' : '' }}">
+                        <a href="{{ route('attendances.index') }}" class="pc-link">
+                            <span class="pc-micon"><i class="ti ti-calendar-check"></i></span>
+                            <span class="pc-mtext">{{ __('My Visits') }}</span>
+                        </a>
+                    </li>
+                    <li class="pc-item {{ str_starts_with($routeName, 'classes.') ? 'active' : '' }}">
+                        <a href="{{ route('classes.index') }}" class="pc-link">
+                            <span class="pc-micon"><i class="ti ti-calendar-event"></i></span>
+                            <span class="pc-mtext">{{ __('Classes') }}</span>
+                        </a>
+                    </li>
+
+                    <li class="pc-item pc-caption">
+                        <label>{{ __('Training & Health') }}</label>
+                    </li>
+                    <li class="pc-item {{ str_starts_with($routeName, 'workouts.') ? 'active' : '' }}">
+                        <a href="{{ route('workouts.index') }}" class="pc-link">
+                            <span class="pc-micon"><i class="ti ti-barbell"></i></span>
+                            <span class="pc-mtext">{{ __('My Workouts') }}</span>
+                        </a>
+                    </li>
+                    <li class="pc-item {{ str_starts_with($routeName, 'nutrition-schedule.') ? 'active' : '' }}">
+                        <a href="{{ route('nutrition-schedule.index') }}" class="pc-link">
+                            <span class="pc-micon"><i class="ti ti-apple"></i></span>
+                            <span class="pc-mtext">{{ __('My Diet Plan') }}</span>
+                        </a>
+                    </li>
+                    <li class="pc-item {{ str_starts_with($routeName, 'health-update.') ? 'active' : '' }}">
+                        <a href="{{ route('health-update.index') }}" class="pc-link">
+                            <span class="pc-micon"><i class="ti ti-heartbeat"></i></span>
+                            <span class="pc-mtext">{{ __('Health & BMI') }}</span>
+                        </a>
+                    </li>
+
+                    <li class="pc-item pc-caption">
+                        <label>{{ __('Billing & Notices') }}</label>
+                    </li>
+                    <li class="pc-item {{ str_starts_with($routeName, 'invoices.') ? 'active' : '' }}">
+                        <a href="{{ route('invoices.index') }}" class="pc-link">
+                            <span class="pc-micon"><i class="ti ti-file-invoice"></i></span>
+                            <span class="pc-mtext">{{ __('My Invoices') }}</span>
+                        </a>
+                    </li>
+                    <li class="pc-item {{ str_starts_with($routeName, 'note.') ? 'active' : '' }}">
+                        <a href="{{ route('note.index') }}" class="pc-link">
+                            <span class="pc-micon"><i class="ti ti-bell"></i></span>
+                            <span class="pc-mtext">{{ __('Notice Board') }}</span>
+                        </a>
+                    </li>
+
+                @elseif ($isCoach)
+                    {{-- ============================================================
+                         COACH (TRAINER) — STRICT STANDALONE COACHING WORKSPACE
+                         ============================================================ --}}
+                    <li class="pc-item pc-caption gm-caption-first">
+                        <label>{{ __('Coach Workspace') }}</label>
+                    </li>
+                    <li class="pc-item {{ in_array($routeName, ['dashboard', 'home', '']) ? 'active' : '' }}">
+                        <a href="{{ route('dashboard') }}" class="pc-link">
+                            <span class="pc-micon"><i class="ti ti-dashboard"></i></span>
+                            <span class="pc-mtext">{{ __('Coach Dashboard') }}</span>
+                        </a>
+                    </li>
+                    <li class="pc-item {{ str_starts_with($routeName, 'trainees.') ? 'active' : '' }}">
+                        <a href="{{ route('trainees.index') }}" class="pc-link">
+                            <span class="pc-micon"><i class="ti ti-users"></i></span>
+                            <span class="pc-mtext">{{ __('My Members') }}</span>
+                        </a>
+                    </li>
+                    <li class="pc-item {{ str_starts_with($routeName, 'classes.') ? 'active' : '' }}">
+                        <a href="{{ route('classes.index') }}" class="pc-link">
+                            <span class="pc-micon"><i class="ti ti-calendar-event"></i></span>
+                            <span class="pc-mtext">{{ __('Classes & Schedule') }}</span>
+                        </a>
+                    </li>
+
+                    <li class="pc-item pc-caption">
+                        <label>{{ __('Check-Ins') }}</label>
+                    </li>
+                    <li class="pc-item {{ $routeName === 'today.attendance' ? 'active' : '' }}">
+                        <a href="{{ route('today.attendance') }}" class="pc-link">
+                            <span class="pc-micon"><i class="ti ti-clock"></i></span>
+                            <span class="pc-mtext">{{ __('Today Check-ins') }}</span>
+                        </a>
+                    </li>
+                    @if (Route::has('qr.attendance.scan'))
+                        <li class="pc-item {{ $routeName === 'qr.attendance.scan' ? 'active' : '' }}">
+                            <a href="{{ route('qr.attendance.scan') }}" class="pc-link">
+                                <span class="pc-micon"><i class="ti ti-scan"></i></span>
+                                <span class="pc-mtext">{{ __('Scan QR') }}</span>
+                            </a>
+                        </li>
+                    @endif
+                    <li class="pc-item {{ $routeName === 'attendances.index' ? 'active' : '' }}">
+                        <a href="{{ route('attendances.index') }}" class="pc-link">
+                            <span class="pc-micon"><i class="ti ti-circle-check"></i></span>
+                            <span class="pc-mtext">{{ __('Attendance Log') }}</span>
+                        </a>
+                    </li>
+
+                    <li class="pc-item pc-caption">
+                        <label>{{ __('Training Studio') }}</label>
+                    </li>
+                    <li class="pc-item {{ $routeName === 'workouts.index' ? 'active' : '' }}">
+                        <a href="{{ route('workouts.index') }}" class="pc-link">
+                            <span class="pc-micon"><i class="ti ti-barbell"></i></span>
+                            <span class="pc-mtext">{{ __('Workouts') }}</span>
+                        </a>
+                    </li>
+                    <li class="pc-item {{ $routeName === 'today.workout' ? 'active' : '' }}">
+                        <a href="{{ route('today.workout') }}" class="pc-link">
+                            <span class="pc-micon"><i class="ti ti-flame"></i></span>
+                            <span class="pc-mtext">{{ __("Today's Workouts") }}</span>
+                        </a>
+                    </li>
+                    <li class="pc-item {{ str_starts_with($routeName, 'nutrition-schedule.') ? 'active' : '' }}">
+                        <a href="{{ route('nutrition-schedule.index') }}" class="pc-link">
+                            <span class="pc-micon"><i class="ti ti-apple"></i></span>
+                            <span class="pc-mtext">{{ __('Diet Plans') }}</span>
+                        </a>
+                    </li>
+                    <li class="pc-item {{ str_starts_with($routeName, 'health-update.') ? 'active' : '' }}">
+                        <a href="{{ route('health-update.index') }}" class="pc-link">
+                            <span class="pc-micon"><i class="ti ti-heartbeat"></i></span>
+                            <span class="pc-mtext">{{ __('Health & BMI') }}</span>
+                        </a>
+                    </li>
+                    <li class="pc-item {{ str_starts_with($routeName, 'note.') ? 'active' : '' }}">
+                        <a href="{{ route('note.index') }}" class="pc-link">
+                            <span class="pc-micon"><i class="ti ti-bell"></i></span>
+                            <span class="pc-mtext">{{ __('Notice Board') }}</span>
+                        </a>
+                    </li>
+
                 @else
                     {{-- ============================================================
-                         GYM WORKSPACE (OWNER, ADMIN, STAFF, COACH, MEMBER)
+                         GYM OWNER & ADMIN STAFF WORKSPACE
                          ============================================================ --}}
 
                     {{-- ============ 1. HOME ============ --}}

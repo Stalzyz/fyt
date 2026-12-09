@@ -339,4 +339,40 @@ class UserController extends Controller
             'date' => $owner->subscription_expire_date,
         ]));
     }
+
+    public function resetPassword(Request $request, string $id)
+    {
+        $actor = Auth::user();
+        if (! $actor || ! in_array($actor->type, ['super admin', 'owner'], true)) {
+            return redirect()->back()->with('error', __('Permission Denied.'));
+        }
+
+        $validator = \Validator::make($request->all(), [
+            'password' => 'required|string|min:6|confirmed',
+        ]);
+        if ($validator->fails()) {
+            return redirect()->back()->with('error', $validator->errors()->first());
+        }
+
+        $targetId = decrypt($id);
+        $target = User::findOrFail($targetId);
+
+        // Super admin can reset any tenant/user; gym owner can only reset users inside their own workspace
+        if ($actor->type !== 'super admin' && (int) $target->parent_id !== (int) parentId()) {
+            return redirect()->back()->with('error', __('Permission Denied.'));
+        }
+
+        $target->password = \Hash::make($request->password);
+        $target->save();
+
+        // Revoke active Sanctum API tokens so old credentials cannot persist
+        \DB::table('personal_access_tokens')
+            ->where('tokenable_type', User::class)
+            ->where('tokenable_id', $target->id)
+            ->delete();
+
+        return redirect()->back()->with('success', __('Password updated for :name. Active mobile sessions have been signed out.', [
+            'name' => $target->name,
+        ]));
+    }
 }
