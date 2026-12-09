@@ -43,7 +43,7 @@
     </script>
 
     <script>
-        @if ($settings['STRIPE_PAYMENT'] == 'on' && !empty($settings['STRIPE_KEY']) && !empty($settings['STRIPE_SECRET']))
+        @if (($settings['STRIPE_PAYMENT'] ?? 'off') == 'on' && !empty($settings['STRIPE_KEY']) && !empty($settings['STRIPE_SECRET']))
             var stripe_key = Stripe('{{ $settings['STRIPE_KEY'] }}');
             var stripe_elements = stripe_key.elements();
             var strip_css = {
@@ -85,7 +85,7 @@
 
     <script>
         @if (
-            $settings['flutterwave_payment'] == 'on' &&
+            ($settings['flutterwave_payment'] ?? 'off') == 'on' &&
                 !empty($settings['flutterwave_public_key']) &&
                 !empty($settings['flutterwave_secret_key']))
 
@@ -378,7 +378,7 @@
     <div class="row pricing-grid">
         <div class="col-lg-12">
             <div class="row">
-                @if ($settings['bank_transfer_payment'] == 'on')
+                @if (($settings['bank_transfer_payment'] ?? 'off') == 'on')
                     <div class="col-sm-6">
                         <div class="card">
                             <div class="card-header">
@@ -474,7 +474,7 @@
                         </div>
                     </div>
                 @endif
-                @if ($settings['STRIPE_PAYMENT'] == 'on' && !empty($settings['STRIPE_KEY']) && !empty($settings['STRIPE_SECRET']))
+                @if (($settings['STRIPE_PAYMENT'] ?? 'off') == 'on' && !empty($settings['STRIPE_KEY']) && !empty($settings['STRIPE_SECRET']))
                     <div class="col-sm-6">
                         <div class="card">
                             <div class="card-header">
@@ -545,7 +545,7 @@
                 @endif
 
                 @if (
-                    $settings['paypal_payment'] == 'on' &&
+                    ($settings['paypal_payment'] ?? 'off') == 'on' &&
                         !empty($settings['paypal_client_id']) &&
                         !empty($settings['paypal_secret_key']))
                     <div class="col-sm-6">
@@ -658,7 +658,7 @@
                     </div>
                 @endif
                    @if (
-                    $settings['paystack_payment'] == 'on' &&
+                    ($settings['paystack_payment'] ?? 'off') == 'on' &&
                         !empty($settings['paystack_public_key']) &&
                         !empty($settings['paystack_secret_key']))
                     <div class="col-sm-6">

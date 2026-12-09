@@ -60,19 +60,22 @@ class RegisteredUserController extends Controller
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
-        $defaultPlan = \App\Models\Subscription::where('interval', 'Trial')->first()
-            ?? \App\Models\Subscription::find(1)
-            ?? \App\Models\Subscription::first();
+        $trialPlan = \App\Models\Subscription::where('interval', 'Trial')->first()
+            ?? \App\Models\Subscription::where('trial_days', '>', 0)->orderBy('id')->first()
+            ?? \App\Models\Subscription::where('package_amount', '<=', 0)->orderBy('id')->first();
+
+        $requiresPayment = $trialPlan === null;
+
         $userData = [
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
             'type' => 'owner',
             'lang' => 'english',
-            'subscription' => $defaultPlan ? $defaultPlan->id : 1,
-            'subscription_expire_date' => $defaultPlan
-                ? $defaultPlan->calculateExpiryDate(Carbon::today(), true)
-                : Carbon::today()->addDays(14)->toDateString(),
+            'subscription' => $trialPlan ? $trialPlan->id : 0,
+            'subscription_expire_date' => $trialPlan
+                ? $trialPlan->calculateExpiryDate(Carbon::today(), true)
+                : Carbon::today()->subDays(5)->toDateString(),
             'parent_id' => 1,
         ];
         $owner_email_verification = getSettingsValByName('owner_email_verification');
@@ -124,6 +127,18 @@ class RegisteredUserController extends Controller
             $owner->email_verified_at = now();
             $owner->email_verification_token = null;
             $owner->save();
+            if ($requiresPayment) {
+                $paidPlans = \App\Models\Subscription::orderBy('id')->get();
+                if ($paidPlans->count() === 1) {
+                    return redirect()
+                        ->route('subscriptions.show', \Illuminate\Support\Facades\Crypt::encrypt($paidPlans->first()->id))
+                        ->with('success', __('Account created! Complete payment to activate your subscription.'));
+                }
+
+                return redirect()
+                    ->route('subscriptions.index')
+                    ->with('success', __('Account created! Please select a plan and complete payment to activate your workspace.'));
+            }
             return redirect()->route('onboarding.index');
         }
 

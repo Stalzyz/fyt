@@ -146,21 +146,29 @@
 
                             </tbody>
                             <tfoot>
+                                @php
+                                    $ownerAccess = \Auth::user()->type !== 'super admin'
+                                        ? \Auth::user()->subscriptionAccessState()
+                                        : ['is_expired' => false, 'state' => 'active'];
+                                @endphp
                                 <tr>
                                     <td></td>
                                     @foreach ($subscriptions as $subscription)
                                         <td class="text-center">
-                                            @if (\Auth::user()->type != 'super admin' && \Auth::user()->subscription == $subscription->id)
+                                            @if (\Auth::user()->type != 'super admin' && \Auth::user()->subscription == $subscription->id && !($ownerAccess['is_expired'] ?? false))
                                                 <span class="badge text-bg-success">{{ __('Active') }}</span>
                                                 <br>
                                                 <span>{{ \Auth::user()->subscription_expire_date ? dateFormat(\Auth::user()->subscription_expire_date) : __('Unlimited') }}</span>
                                                 {{ __('Expiry Date') }}
                                             @else
-                                                @if (\Auth::user()->type == 'owner' && \Auth::user()->subscription != $subscription->id)
+                                                @if (\Auth::user()->type == 'owner')
                                                 <div class="border-start py-4 py-md-5">
+                                                    @if (\Auth::user()->subscription == $subscription->id && ($ownerAccess['is_expired'] ?? false))
+                                                        <div class="mb-2"><span class="badge text-bg-danger">{{ __('Expired') }}</span></div>
+                                                    @endif
                                                     <a href="{{ route('subscriptions.show', \Illuminate\Support\Facades\Crypt::encrypt($subscription->id)) }}"
                                                         class="btn btn-outline-primary bg-light text-primary">
-                                                        {{ __('Purchase Now') }}
+                                                        {{ \Auth::user()->subscription == $subscription->id ? __('Renew Now') : __('Purchase Now') }}
                                                     </a>
                                                 </div>
                                                 @endif
