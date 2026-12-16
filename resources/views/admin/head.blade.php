@@ -18,18 +18,29 @@
     <meta name="description" content="{{ $settings['meta_seo_description'] }}">
 
 
+    @php
+        $ogImage = gymOgImageUrl();
+        $ogTitle = !empty($settings['meta_seo_title']) ? $settings['meta_seo_title'] : 'Bengrid — Gym Management System';
+        $ogDesc = !empty($settings['meta_seo_description']) ? $settings['meta_seo_description'] : 'Manage members, classes, fees and your entire gym — all in one place. One-Time Payment.';
+        $canonicalUrl = url()->current();
+    @endphp
+    <link rel="canonical" href="{{ $canonicalUrl }}">
+    <meta property="og:site_name" content="Bengrid">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="{{ env('APP_URL') }}">
-    <meta property="og:title" content="{{ $settings['meta_seo_title'] }}">
-    <meta property="og:description" content="{{ $settings['meta_seo_description'] }}">
-    <meta property="og:image" content="{{ asset(Storage::url('upload/seo')) . '/' . $settings['meta_seo_image'] }}">
+    <meta property="og:url" content="{{ $canonicalUrl }}">
+    <meta property="og:title" content="{{ $ogTitle }}">
+    <meta property="og:description" content="{{ $ogDesc }}">
+    <meta property="og:image" content="{{ $ogImage }}">
+    <meta property="og:image:secure_url" content="{{ $ogImage }}">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1024">
+    <meta property="og:image:height" content="546">
 
-    <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="{{ env('APP_URL') }}">
-    <meta property="twitter:title" content="{{ $settings['meta_seo_title'] }}">
-    <meta property="twitter:description" content="{{ $settings['meta_seo_description'] }}">
-    <meta property="twitter:image"
-        content="{{ asset(Storage::url('upload/seo')) . '/' . $settings['meta_seo_image'] }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="{{ $canonicalUrl }}">
+    <meta name="twitter:title" content="{{ $ogTitle }}">
+    <meta name="twitter:description" content="{{ $ogDesc }}">
+    <meta name="twitter:image" content="{{ $ogImage }}">
 
     <!-- shortcut icon-->
     @php $faviconUrl = gymFaviconUrl(); @endphp

@@ -13,9 +13,31 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $appName }} — @yield('tab-title', __('Sign In'))</title>
 
-    <meta name="title" content="{{ $settings['meta_seo_title'] ?? $appName }}">
+    @php
+        $ogImage = gymOgImageUrl();
+        $ogTitle = !empty($settings['meta_seo_title']) ? $settings['meta_seo_title'] : $appName . ' — Gym Management System';
+        $ogDesc = !empty($settings['meta_seo_description']) ? $settings['meta_seo_description'] : 'Manage members, classes, fees and your entire gym — all in one place. One-Time Payment.';
+        $canonicalUrl = url()->current();
+    @endphp
+    <meta name="title" content="{{ $ogTitle }}">
     <meta name="keywords" content="{{ $settings['meta_seo_keyword'] ?? '' }}">
-    <meta name="description" content="{{ $settings['meta_seo_description'] ?? '' }}">
+    <meta name="description" content="{{ $ogDesc }}">
+    <link rel="canonical" href="{{ $canonicalUrl }}">
+    <meta property="og:site_name" content="{{ $appName }}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ $canonicalUrl }}">
+    <meta property="og:title" content="{{ $ogTitle }}">
+    <meta property="og:description" content="{{ $ogDesc }}">
+    <meta property="og:image" content="{{ $ogImage }}">
+    <meta property="og:image:secure_url" content="{{ $ogImage }}">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1024">
+    <meta property="og:image:height" content="546">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="{{ $canonicalUrl }}">
+    <meta name="twitter:title" content="{{ $ogTitle }}">
+    <meta name="twitter:description" content="{{ $ogDesc }}">
+    <meta name="twitter:image" content="{{ $ogImage }}">
 
     @php
         $faviconUrl = gymFaviconUrl();

@@ -121,18 +121,28 @@
     <meta name="keywords" content="{{ $seoKeywords }}">
     <meta name="description" content="{{ $seoDesc }}">
 
+    @php
+        $ogImage = gymOgImageUrl();
+        $canonicalUrl = url()->current();
+    @endphp
+    <link rel="canonical" href="{{ $canonicalUrl }}">
+    <meta property="og:site_name" content="Bengrid">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="{{ url('/') }}">
+    <meta property="og:url" content="{{ $canonicalUrl }}">
     <meta property="og:title" content="{{ $seoTitle }}">
     <meta property="og:description" content="{{ $seoDesc }}">
-    @if (!empty($settings['meta_seo_image']))
-        <meta property="og:image" content="{{ asset(Storage::url('upload/seo')) . '/' . $settings['meta_seo_image'] }}">
-    @endif
+    <meta property="og:image" content="{{ $ogImage }}">
+    <meta property="og:image:secure_url" content="{{ $ogImage }}">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1024">
+    <meta property="og:image:height" content="546">
+    <meta property="og:image:alt" content="Bengrid — Gym Management System (One-Time Payment)">
 
-    <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="{{ url('/') }}">
-    <meta property="twitter:title" content="{{ $seoTitle }}">
-    <meta property="twitter:description" content="{{ $seoDesc }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="{{ $canonicalUrl }}">
+    <meta name="twitter:title" content="{{ $seoTitle }}">
+    <meta name="twitter:description" content="{{ $seoDesc }}">
+    <meta name="twitter:image" content="{{ $ogImage }}">
 
     @php $landingFavicon = gymFaviconUrl(); @endphp
     <link rel="icon" href="{{ $landingFavicon }}" />

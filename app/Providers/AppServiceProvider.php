@@ -24,7 +24,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-            Schema::defaultStringLength(191);
+        Schema::defaultStringLength(191);
+
+        if (str_starts_with((string) config('app.url'), 'https://')) {
+            \Illuminate\Support\Facades\URL::forceScheme('https');
+        }
 
         // Real mygym triggers -> queued mygym automation. No unsupported fake triggers.
         \App\Models\User::observe(\App\Observers\UserObserver::class);

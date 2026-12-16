@@ -2345,6 +2345,24 @@ if (!function_exists('gymFaviconUrl')) {
     }
 }
 
+if (!function_exists('gymOgImageUrl')) {
+    function gymOgImageUrl(): string
+    {
+        $configured = trim((string) (getSettingsValByIdName(1, 'meta_seo_image') ?: getSettingsValByName('meta_seo_image')));
+        if ($configured !== '') {
+            $url = gymMediaUrl('upload/seo', $configured);
+            if ($url) {
+                return $url;
+            }
+        }
+
+        $defaultOg = public_path('assets/images/brand/bengrid-og-preview.jpg');
+        $ver = is_file($defaultOg) ? (@filemtime($defaultOg) ?: 1) : 1;
+
+        return asset('assets/images/brand/bengrid-og-preview.jpg') . '?v=' . $ver;
+    }
+}
+
 if (!function_exists('userAvatarHtml')) {
     function userAvatarHtml($user = null, string $sizeClass = 'gm-avatar-sm', ?string $genderOverride = null): string
     {
