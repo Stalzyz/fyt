@@ -6,10 +6,39 @@
 }
 
 @media screen and (max-width: 991.98px) {
+    html,
     body.gymit-app {
         background-color: var(--gm-bg, #141517) !important;
         -webkit-tap-highlight-color: transparent;
-        overflow-x: hidden;
+        max-width: 100vw !important;
+        overflow-x: hidden !important;
+    }
+
+    /* Bulletproof zero-horizontal-overflow grid foundation on mobile */
+    .pc-container,
+    .pc-container .pc-content {
+        max-width: 100vw !important;
+        overflow-x: hidden !important;
+        box-sizing: border-box !important;
+    }
+
+    .pc-content .row {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+
+    .pc-content .row > [class*="col-"],
+    .pc-content .row > form {
+        min-width: 0 !important;
+        max-width: 100% !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+
+    .pc-content .card-body .row > [class*="col-"],
+    .pc-content .modal-body .row > [class*="col-"] {
+        padding-left: 6px !important;
+        padding-right: 6px !important;
     }
 
     /* Clean compact app-like top bar */
@@ -86,37 +115,157 @@
         color: #F8F9FA !important;
     }
 
-    /* Minimal Bengrid cards matching the active theme */
+    /* Minimal Bengrid cards matching the active theme — never bleed past viewport */
     .gymit-app .card {
         background-color: var(--gm-surface, #1E2024) !important;
         border: 1px solid var(--gm-border, rgba(255, 255, 255, 0.06)) !important;
         border-radius: 14px !important;
         box-shadow: none !important;
         margin-bottom: 14px !important;
+        max-width: 100% !important;
+        overflow: hidden !important;
     }
 
     .gymit-app .card-header {
         background: transparent !important;
         border-bottom: 1px solid var(--gm-border, rgba(255, 255, 255, 0.06)) !important;
-        padding: 13px 15px !important;
+        padding: 13px 14px !important;
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+    }
+
+    .gymit-app .card-header .d-flex,
+    .gymit-app .card-header .row {
+        flex-wrap: wrap !important;
+        gap: 8px !important;
     }
 
     .gymit-app .card-body {
-        padding: 14px 15px !important;
+        padding: 14px !important;
+        max-width: 100% !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
     }
 
-    /* Touch-friendly inputs & buttons */
+    /* Key-value profile/detail tables (Contact & Identity, Gym Profile, etc.) stay strictly inside card */
+    .gymit-app .card-body > table.table:not(.dataTable):not(.advance-datatable):not(.basic-datatable),
+    .gymit-app .card-body .table-borderless {
+        width: 100% !important;
+        max-width: 100% !important;
+        table-layout: fixed !important;
+        margin-bottom: 0 !important;
+    }
+
+    .gymit-app .card-body > table.table:not(.dataTable):not(.advance-datatable):not(.basic-datatable) th,
+    .gymit-app .card-body > table.table:not(.dataTable):not(.advance-datatable):not(.basic-datatable) td,
+    .gymit-app .card-body .table-borderless th,
+    .gymit-app .card-body .table-borderless td {
+        padding: 10px 6px !important;
+        white-space: normal !important;
+        word-break: break-word !important;
+        overflow-wrap: anywhere !important;
+        font-size: 13.5px !important;
+        vertical-align: middle !important;
+    }
+
+    .gymit-app .card-body > table.table:not(.dataTable):not(.advance-datatable):not(.basic-datatable) tr > td:first-child,
+    .gymit-app .card-body > table.table:not(.dataTable):not(.advance-datatable):not(.basic-datatable) tr > th:first-child {
+        width: 42% !important;
+    }
+
+    /* Repeater tables (Invoice Create/Edit, Workouts, Diet Plans) scroll cleanly inside card */
+    .gymit-app .repeater .table-responsive {
+        width: 100% !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .gymit-app .repeater table {
+        min-width: 560px !important;
+        width: 100% !important;
+    }
+
+    /* Touch-friendly inputs, selects, Select2 & buttons */
+    .gymit-app .form-control,
+    .gymit-app .form-select,
+    .gymit-app .select2-container {
+        max-width: 100% !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
     .gymit-app .form-control,
     .gymit-app .form-select {
         min-height: 44px;
         border-radius: 10px !important;
         background-color: var(--gm-surface-elevated, #272A30) !important;
         border-color: var(--gm-border, rgba(255, 255, 255, 0.08)) !important;
-        font-size: 15px !important;
+        font-size: 16px !important; /* Prevents iOS Safari auto-zoom */
+    }
+
+    .gymit-app .input-group {
+        max-width: 100% !important;
+        flex-wrap: nowrap !important;
+    }
+
+    .gymit-app .input-group > .form-control {
+        min-width: 0 !important;
+        flex: 1 1 auto !important;
+        width: 1% !important;
+    }
+
+    /* Scrollable tabs & pills (Settings, Tenant Detail, Profile) */
+    .gymit-app .nav-tabs,
+    .gymit-app .nav-pills {
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        -webkit-overflow-scrolling: touch;
+        gap: 6px;
+        padding-bottom: 4px;
+    }
+
+    .gymit-app .nav-tabs .nav-link,
+    .gymit-app .nav-pills .nav-link {
+        white-space: nowrap !important;
+    }
+
+    /* Invoice detail sheet fits cleanly inside mobile screens */
+    .gymit-app .gm-inv-sheet {
+        padding: 18px 14px !important;
+        border-radius: 14px !important;
+        max-width: 100% !important;
+        overflow-x: auto !important;
+    }
+
+    .gymit-app .gm-inv-header,
+    .gymit-app .gm-inv-parties,
+    .gymit-app .gm-inv-totals {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 14px !important;
+    }
+
+    /* List-group items (User Show / Tenant Info) never clip emails or long text */
+    .gymit-app .list-group-item .d-flex {
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+    }
+
+    .gymit-app .list-group-item small,
+    .gymit-app .list-group-item .text-muted {
+        word-break: break-word !important;
+        overflow-wrap: anywhere !important;
     }
 
     .gymit-app .btn {
         border-radius: 10px !important;
+    }
+
+    .gymit-app .group-button .btn {
+        width: 100%;
+        min-height: 46px;
+        font-weight: 600;
     }
 
     /* Smooth horizontal scroll for data tables + spacious mobile search bar */

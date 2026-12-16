@@ -72,8 +72,8 @@
 @endsection
 
 @section('content')
+{{Form::model($invoice, array('route' => array('invoices.update', $invoice->id), 'method' => 'PUT')) }}
 <div class="row">
-        {{Form::model($invoice, array('route' => array('invoices.update', $invoice->id), 'method' => 'PUT')) }}
         <div class="col-lg-12">
             <div class="card">
                 <div class="card-body">
@@ -129,7 +129,8 @@
                     </div>
                 </div>
                 <div class="card-body">
-                    <table class="display dataTable cell-border" data-repeater-list="types">
+                    <div class="table-responsive">
+                    <table class="display dataTable cell-border w-100" data-repeater-list="types">
                         <thead>
                         <tr>
                             <th>{{__('Type')}}</th>
@@ -162,17 +163,18 @@
                         </tbody>
 
                     </table>
+                    </div>
                 </div>
             </div>
         </div>
 
         <div class="col-lg-12">
             <div class="group-button text-end">
-                {{Form::submit(__('Update'),array('class'=>'btn btn-secondary btn-rounded','id'=>'invoice-submit'))}}
+                {{Form::submit(__('Update'),array('class'=>'btn btn-primary btn-rounded','id'=>'invoice-submit'))}}
             </div>
         </div>
-        {{ Form::close() }}
     </div>
+{{ Form::close() }}
 @endsection
 
 

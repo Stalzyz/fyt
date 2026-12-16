@@ -176,7 +176,7 @@
                     </li>
                     <li class="pc-item {{ $routeName === 'attendances.index' ? 'active' : '' }}">
                         <a href="{{ route('attendances.index') }}" class="pc-link">
-                            <span class="pc-micon"><i class="ti ti-calendar-check"></i></span>
+                            <span class="pc-micon"><i class="ti ti-user-check"></i></span>
                             <span class="pc-mtext">{{ __('My Visits') }}</span>
                         </a>
                     </li>
@@ -192,7 +192,7 @@
                     </li>
                     <li class="pc-item {{ str_starts_with($routeName, 'workouts.') ? 'active' : '' }}">
                         <a href="{{ route('workouts.index') }}" class="pc-link">
-                            <span class="pc-micon"><i class="ti ti-barbell"></i></span>
+                            <span class="pc-micon"><i class="ti ti-flame"></i></span>
                             <span class="pc-mtext">{{ __('My Workouts') }}</span>
                         </a>
                     </li>
@@ -204,7 +204,7 @@
                     </li>
                     <li class="pc-item {{ str_starts_with($routeName, 'health-update.') ? 'active' : '' }}">
                         <a href="{{ route('health-update.index') }}" class="pc-link">
-                            <span class="pc-micon"><i class="ti ti-heartbeat"></i></span>
+                            <span class="pc-micon"><i class="ti ti-heart"></i></span>
                             <span class="pc-mtext">{{ __('Health & BMI') }}</span>
                         </a>
                     </li>
@@ -280,7 +280,7 @@
                     </li>
                     <li class="pc-item {{ $routeName === 'workouts.index' ? 'active' : '' }}">
                         <a href="{{ route('workouts.index') }}" class="pc-link">
-                            <span class="pc-micon"><i class="ti ti-barbell"></i></span>
+                            <span class="pc-micon"><i class="ti ti-flame"></i></span>
                             <span class="pc-mtext">{{ __('Workouts') }}</span>
                         </a>
                     </li>
@@ -298,7 +298,7 @@
                     </li>
                     <li class="pc-item {{ str_starts_with($routeName, 'health-update.') ? 'active' : '' }}">
                         <a href="{{ route('health-update.index') }}" class="pc-link">
-                            <span class="pc-micon"><i class="ti ti-heartbeat"></i></span>
+                            <span class="pc-micon"><i class="ti ti-heart"></i></span>
                             <span class="pc-mtext">{{ __('Health & BMI') }}</span>
                         </a>
                     </li>

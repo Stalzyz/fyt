@@ -57,8 +57,8 @@
 @endsection
 
 @section('content')
+    {{ Form::open(['url' => 'invoices', 'method' => 'post', 'id' => 'invoice_form']) }}
     <div class="row">
-        {{ Form::open(['url' => 'invoices', 'method' => 'post', 'id' => 'invoice_form']) }}
         <div class="col-12">
             <div class="card">
 
@@ -104,22 +104,23 @@
                             <h5>{{ __('Types') }}</h5>
                         </div>
 
-                        <div class="col-auto d-flex gap-2">
+                        <div class="col-auto d-flex flex-wrap gap-2">
                             <button type="button" class="btn btn-outline-primary"
                                 data-gm-quick-create="finance_type"
                                 data-target-select=".gm-invoice-type-select">
-                                <i class="ti ti-plus align-text-bottom"></i> {{ __('New Billing Category') }}
+                                <i class="ti ti-plus align-text-bottom"></i> {{ __('New Category') }}
                             </button>
                             <a href="#" class="btn btn-secondary" data-title="{{ __('Create Invoice') }}"
                                 data-repeater-create="">
                                 <i class="ti ti-circle-plus align-text-bottom"></i>
-                                {{ __('Add Line Item') }}</a>
+                                {{ __('Add Item') }}</a>
                         </div>
 
                     </div>
                 </div>
                 <div class="card-body">
-                    <table class="display dataTable cell-border" data-repeater-list="types">
+                    <div class="table-responsive">
+                    <table class="display dataTable cell-border w-100" data-repeater-list="types">
                         <thead>
                             <tr>
                                 <th>{{ __('Type') }}</th>
@@ -153,15 +154,16 @@
                         </tbody>
 
                     </table>
+                    </div>
                 </div>
             </div>
 
             <div class="col-lg-12">
                 <div class="group-button text-end">
-                    {{ Form::submit(__('Create'), ['class' => 'btn btn-secondary btn-rounded', 'id' => 'invoice-submit']) }}
+                    {{ Form::submit(__('Create'), ['class' => 'btn btn-primary btn-rounded', 'id' => 'invoice-submit']) }}
                 </div>
             </div>
         </div>
-        {{ Form::close() }}
     </div>
+    {{ Form::close() }}
 @endsection

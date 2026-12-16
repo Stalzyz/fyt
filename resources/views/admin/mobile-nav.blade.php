@@ -31,11 +31,11 @@
         </a>
     @elseif($isMember)
         <a href="{{ route('workouts.index') }}" class="bg-mobile-tab {{ str_starts_with($curRoute, 'workouts.') ? 'active' : '' }}">
-            <i class="ti ti-barbell"></i>
+            <i class="ti ti-flame"></i>
             <span>{{ __('Workouts') }}</span>
         </a>
         <a href="{{ route('attendances.index') }}" class="bg-mobile-tab {{ str_starts_with($curRoute, 'attendances.') ? 'active' : '' }}">
-            <i class="ti ti-calendar-check"></i>
+            <i class="ti ti-user-check"></i>
             <span>{{ __('Visits') }}</span>
         </a>
         <a href="{{ route('invoices.index') }}" class="bg-mobile-tab {{ str_starts_with($curRoute, 'invoices.') ? 'active' : '' }}">
@@ -48,11 +48,11 @@
             <span>{{ __('Members') }}</span>
         </a>
         <a href="{{ route('workouts.index') }}" class="bg-mobile-tab {{ str_starts_with($curRoute, 'workouts.') ? 'active' : '' }}">
-            <i class="ti ti-barbell"></i>
+            <i class="ti ti-flame"></i>
             <span>{{ __('Workouts') }}</span>
         </a>
         <a href="{{ route('attendances.index') }}" class="bg-mobile-tab {{ str_starts_with($curRoute, 'attendances.') ? 'active' : '' }}">
-            <i class="ti ti-calendar-check"></i>
+            <i class="ti ti-user-check"></i>
             <span>{{ __('Check-Ins') }}</span>
         </a>
     @else
@@ -103,7 +103,7 @@
                 <span>{{ __('New Lead / Enquiry') }}</span>
             </a>
             <a href="{{ route('attendances.index') }}" class="bg-mobile-quick-item">
-                <span class="bg-mobile-quick-icon"><i class="ti ti-calendar-check"></i></span>
+                <span class="bg-mobile-quick-icon"><i class="ti ti-user-check"></i></span>
                 <span>{{ __('Mark Check-In') }}</span>
             </a>
             <a href="{{ route('expense.index') }}" class="bg-mobile-quick-item">
