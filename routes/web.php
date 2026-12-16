@@ -51,6 +51,22 @@ use App\Models\User;
 
 require __DIR__ . '/auth.php';
 
+// Public SEO, GEO & AIEO routes (crawlable without login)
+Route::get('/sitemap.xml', [\App\Http\Controllers\SeoPagesController::class, 'sitemap'])->name('seo.sitemap');
+Route::get('/resources', [\App\Http\Controllers\SeoPagesController::class, 'resourcesIndex'])->name('seo.resources');
+Route::get('/resources/{slug}', [\App\Http\Controllers\SeoPagesController::class, 'guideShow'])->name('seo.guide');
+foreach ([
+    'gym-management-software',
+    'gym-membership-software',
+    'gym-billing-software',
+    'gym-attendance-software',
+    'gym-management-app',
+    'gym-software-tamil-nadu',
+] as $seoSlug) {
+    Route::get('/' . $seoSlug, fn () => app(\App\Http\Controllers\SeoPagesController::class)->featurePage($seoSlug))
+        ->name('seo.feature.' . str_replace('-', '_', $seoSlug));
+}
+
 Route::get('/', [HomeController::class, 'index'])->middleware(
     [
 

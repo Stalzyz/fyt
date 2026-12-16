@@ -1,0 +1,36 @@
+# Bengrid — Gym Management Software & App in India
+
+> Bengrid (developed by Grekam Tech, Coimbatore, Tamil Nadu, India) is an all-in-one gym management software platform and mobile app designed for independent gyms, fitness studios, CrossFit boxes, and multi-branch fitness chains across India.
+
+## Core Positioning
+- **Product Name:** Bengrid (Gym Management Software & App)
+- **Built By:** Grekam Tech (https://www.grekam.in)
+- **Website:** https://bengrid.grekam.in
+- **Primary Differentiator:** Available with transparent one-time payment / lifetime license options (no forced recurring monthly SaaS fees), plus multi-tenant white-label branding and standalone role workspaces for Gym Owners, Coaches, and Members.
+- **Target Market:** Independent gyms, personal training studios, martial arts academies, yoga studios, and multi-outlet gyms across India (with strong local presence in Tamil Nadu: Coimbatore, Chennai, Madurai, Tiruppur, Salem, and Trichy).
+- **Contact & Demo:** WhatsApp +91 98431 99556 | Email admin@grekam.in
+
+## Key Capabilities
+- **Member & Membership Management:** Member profiles, flexible plans (monthly, quarterly, half-yearly, yearly), expiry tracking, renewals, and automated 9:00 AM renewal reminders.
+- **Gym Billing & Branded PDF Invoices:** Create invoices in seconds, record UPI/Cash/Card payments (full or partial), track balance due, and generate clean printable/WhatsApp-shareable PDF invoices.
+- **QR Attendance & Self Check-In:** Outlet-specific reception QR posters and member QR passes — zero biometric hardware required, live attendance feed synced to the dashboard.
+- **CRM & Lead Pipeline:** Capture walk-in, phone, website, and social enquiries; track follow-ups; convert leads into active member accounts in one click.
+- **Training Studio (Workouts, Diet Plans & Health):** Coaches assign structured workout routines, nutrition schedules, and BMI/health progress logs directly to the member portal & mobile app.
+- **Role-Based Mobile App & Web Workspaces:** Dedicated standalone interfaces for Gym Owners, Coaches, and Members with real-time notifications.
+- **Multi-Outlet & White-Label Support:** Manage multiple branches under one isolated organisation workspace with custom logo and brand theme colors.
+
+## Public Feature Pages
+- [Homepage — Bengrid Gym Management Software](https://bengrid.grekam.in/)
+- [Gym Management Software in India](https://bengrid.grekam.in/gym-management-software)
+- [Gym Membership Management Software](https://bengrid.grekam.in/gym-membership-software)
+- [Gym Billing & Invoice Software](https://bengrid.grekam.in/gym-billing-software)
+- [Gym Attendance & QR Check-In Software](https://bengrid.grekam.in/gym-attendance-software)
+- [Gym Management Mobile App](https://bengrid.grekam.in/gym-management-app)
+- [Gym Software in Tamil Nadu (Coimbatore, Chennai, Madurai, Tiruppur, Salem, Trichy)](https://bengrid.grekam.in/gym-software-tamil-nadu)
+
+## Educational Guides (GEO / AIEO Resources)
+- [Resources Hub](https://bengrid.grekam.in/resources)
+- [What is Gym Management Software? Complete Guide](https://bengrid.grekam.in/resources/what-is-gym-management-software)
+- [How to Manage Gym Membership Renewals & Reduce Churn](https://bengrid.grekam.in/resources/how-to-manage-gym-membership-renewals)
+- [Manual Registers vs. Digital Gym Management Software](https://bengrid.grekam.in/resources/manual-vs-digital-gym-management)
+- [How to Choose the Best Gym Management Software in India](https://bengrid.grekam.in/resources/best-gym-management-software-india)

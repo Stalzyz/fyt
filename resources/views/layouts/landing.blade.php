@@ -7,13 +7,13 @@
     $appName = !empty($settings['app_name']) ? $settings['app_name'] : 'Bengrid';
     $seoTitle = !empty($settings['meta_seo_title'])
         ? $settings['meta_seo_title']
-        : 'Bengrid — The Operating System for Modern Fitness Businesses';
+        : 'Bengrid – Gym Management Software & App in India';
     $seoDesc = !empty($settings['meta_seo_description'])
         ? $settings['meta_seo_description']
-        : 'Manage smarter. Grow faster. Scale your fitness business with Bengrid — the complete Gym Management Operating System.';
+        : 'Manage gym members, memberships, payments, attendance, enquiries and renewals with Bengrid Gym Management Software. Simplify your gym operations with one-time payment options.';
     $seoKeywords = !empty($settings['meta_seo_keyword'])
         ? $settings['meta_seo_keyword']
-        : 'gym management software, fitness business operating system, gym CRM, membership management, WhatsApp gym automation, multi-outlet gym software';
+        : 'gym management software India, gym management app, gym membership management software, gym billing software, gym attendance management system, gym software with one-time payment, Bengrid';
 
     $gymitFaqs = [
         [
@@ -143,6 +143,60 @@
     <meta name="twitter:title" content="{{ $seoTitle }}">
     <meta name="twitter:description" content="{{ $seoDesc }}">
     <meta name="twitter:image" content="{{ $ogImage }}">
+
+    @php
+        $orgSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'Organization',
+            'name' => 'Bengrid by Grekam Tech',
+            'url' => url('/'),
+            'logo' => asset('assets/images/brand/bengrid-logo.png'),
+            'email' => 'admin@grekam.in',
+            'telephone' => '+91-98431-99556',
+            'address' => [
+                '@type' => 'PostalAddress',
+                'addressLocality' => 'Coimbatore',
+                'addressRegion' => 'Tamil Nadu',
+                'addressCountry' => 'IN',
+            ],
+            'parentOrganization' => [
+                '@type' => 'Organization',
+                'name' => 'Grekam Tech',
+                'url' => 'https://www.grekam.in',
+            ],
+        ];
+        $webSiteSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'WebSite',
+            'name' => 'Bengrid',
+            'url' => url('/'),
+            'description' => $seoDesc,
+        ];
+        $softwareSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'SoftwareApplication',
+            'name' => 'Bengrid Gym Management Software',
+            'applicationCategory' => 'BusinessApplication',
+            'operatingSystem' => 'Web, Android, iOS',
+            'url' => url('/'),
+            'image' => $ogImage,
+            'description' => $seoDesc,
+            'publisher' => ['@type' => 'Organization', 'name' => 'Grekam Tech', 'url' => 'https://www.grekam.in'],
+        ];
+        $faqSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'FAQPage',
+            'mainEntity' => array_map(fn ($f) => [
+                '@type' => 'Question',
+                'name' => $f['q'],
+                'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f['a']],
+            ], $gymitFaqs),
+        ];
+    @endphp
+    <script type="application/ld+json">{!! json_encode($orgSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    <script type="application/ld+json">{!! json_encode($webSiteSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    <script type="application/ld+json">{!! json_encode($softwareSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    <script type="application/ld+json">{!! json_encode($faqSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
 
     @php $landingFavicon = gymFaviconUrl(); @endphp
     <link rel="icon" href="{{ $landingFavicon }}" />
@@ -761,10 +815,13 @@
                 <div class="gm-footer__col">
                     <h5>Solutions</h5>
                     <ul>
-                        <li><a href="#solutions">Fitness Gyms</a></li>
-                        <li><a href="#solutions">Fitness Studios</a></li>
-                        <li><a href="#solutions">Personal Training Centres</a></li>
-                        <li><a href="#multi-outlet">Multi-Outlet Gyms</a></li>
+                        <li><a href="{{ url('/gym-management-software') }}">Gym Management Software</a></li>
+                        <li><a href="{{ url('/gym-membership-software') }}">Membership Software</a></li>
+                        <li><a href="{{ url('/gym-billing-software') }}">Gym Billing Software</a></li>
+                        <li><a href="{{ url('/gym-attendance-software') }}">QR Attendance System</a></li>
+                        <li><a href="{{ url('/gym-management-app') }}">Gym Management App</a></li>
+                        <li><a href="{{ url('/gym-software-tamil-nadu') }}">Tamil Nadu Gyms</a></li>
+                        <li><a href="{{ url('/resources') }}">Guides &amp; Resources</a></li>
                     </ul>
                 </div>
 

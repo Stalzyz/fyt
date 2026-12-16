@@ -1,2 +1,48 @@
 User-agent: *
-Disallow:
+Allow: /
+Allow: /gym-management-software
+Allow: /gym-membership-software
+Allow: /gym-billing-software
+Allow: /gym-attendance-software
+Allow: /gym-management-app
+Allow: /gym-software-tamil-nadu
+Allow: /resources
+Allow: /resources/
+Allow: /page/
+Disallow: /dashboard
+Disallow: /trainees
+Disallow: /trainers
+Disallow: /invoices
+Disallow: /attendances
+Disallow: /setting
+Disallow: /settings
+Disallow: /users
+Disallow: /roles
+Disallow: /outlets
+Disallow: /onboarding
+Disallow: /subscriptions
+Disallow: /api/
+
+# Explicitly allow AI search & answer engine crawlers (AIEO / GEO)
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+Sitemap: https://bengrid.grekam.in/sitemap.xml
