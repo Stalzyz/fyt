@@ -19,6 +19,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('automation:process-due')->everyMinute()->withoutOverlapping();
         $schedule->command('automation:sync-whatsapp-templates')->everySixHours()->withoutOverlapping();
         $schedule->command('biometric:sync-access')->everyFifteenMinutes()->withoutOverlapping();
+        $schedule->command('attendance:auto-checkout')->dailyAt('23:55')->withoutOverlapping();
         // Membership expiry / inactivity scanning are added as queued jobs; no fake triggers are exposed.
         // $schedule->command('inspire')->hourly();
     }

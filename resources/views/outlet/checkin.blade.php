@@ -255,6 +255,180 @@
             color: #34D399;
             border-color: rgba(34, 201, 133, 0.45);
         }
+        .timer-box {
+            margin-top: 16px;
+            padding: 18px 16px;
+            border-radius: 16px;
+            background: rgba(20, 21, 23, 0.78);
+            border: 1.5px solid rgba(34, 201, 133, 0.48);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+            text-align: center;
+        }
+        .timer-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #34D399;
+            margin-bottom: 8px;
+        }
+        .timer-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 999px;
+            background: #22C985;
+            box-shadow: 0 0 12px #22C985;
+            animation: gmPulse 1.4s infinite ease-in-out;
+        }
+        @keyframes gmPulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.8); }
+        }
+        .timer-clock {
+            font-family: 'Space Grotesk', monospace;
+            font-size: 2.35rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            color: #FFFFFF;
+            line-height: 1.1;
+            margin-bottom: 6px;
+        }
+        .timer-hint {
+            font-size: 0.8rem;
+            color: #9CA3AF;
+            margin-bottom: 14px;
+        }
+        .btn-checkout {
+            width: 100%;
+            padding: 13px 16px;
+            border: none;
+            border-radius: 10px;
+            background: #EF4444;
+            color: #FFFFFF;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-checkout:hover {
+            background: #DC2626;
+        }
+        .tool-grid {
+            margin-top: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            text-align: left;
+        }
+        .tool-panel {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 12px;
+            padding: 12px;
+        }
+        .tool-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #D1D5DB;
+            margin-bottom: 8px;
+        }
+        .pill-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .t-pill {
+            flex: 1;
+            min-width: 52px;
+            padding: 7px 8px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(20, 21, 23, 0.75);
+            color: #FFFFFF;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+        }
+        .t-pill.active {
+            background: var(--primary);
+            color: #141517;
+            border-color: var(--primary);
+        }
+        .stepper-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .step-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(20, 21, 23, 0.8);
+            color: #FFFFFF;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .log-set-btn {
+            flex: 1;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: none;
+            background: var(--primary);
+            color: #141517;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .nudge-banner {
+            display: none;
+            margin-top: 10px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: rgba(247, 172, 43, 0.18);
+            border: 1px solid rgba(247, 172, 43, 0.5);
+            color: #FDE68A;
+            font-size: 0.82rem;
+            font-weight: 600;
+            text-align: center;
+        }
+        .workout-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .workout-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            background: rgba(20, 21, 23, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 0.82rem;
+            cursor: pointer;
+        }
+        .workout-item input[type="checkbox"] {
+            width: 17px;
+            height: 17px;
+            margin: 0;
+            accent-color: #22C985;
+            flex-shrink: 0;
+        }
+        .workout-item.checked {
+            opacity: 0.6;
+            text-decoration: line-through;
+        }
     </style>
 </head>
 <body>
@@ -272,16 +446,154 @@
                 {{ __('QR check-in is currently paused for this outlet. Please contact the front desk.') }}
             </div>
         @elseif ($result && $checkedInMember)
+            @php
+                $st = $result['status'] ?? 'checked_in';
+                $isActiveSession = in_array($st, ['checked_in', 'active_session'], true);
+                $isClockedOut = in_array($st, ['checked_out', 'completed_today'], true);
+                $memberIdentifier = $identifierValue ?? ($checkedInMember->email ?: $checkedInMember->phone_number);
+            @endphp
+
             <div class="ok-badge">&#10003;</div>
             <h2 style="margin: 0 0 6px; font-size: 1.25rem;">
-                {{ $result['already'] ? __('Already Checked In Today') : __('Check-In Confirmed!') }}
+                @if ($st === 'checked_out')
+                    {{ __('Clocked Out — Great Session!') }}
+                @elseif ($st === 'completed_today')
+                    {{ __('Today’s Workout Complete') }}
+                @elseif ($st === 'active_session')
+                    {{ __('Workout Session Active') }}
+                @else
+                    {{ __('Check-In Confirmed!') }}
+                @endif
             </h2>
             <p class="sub" style="margin-bottom: 0;">{{ $result['message'] }}</p>
+
+            {{-- Live Ticking Workout Timer Clock & Companion Tools when still clocked in --}}
+            @if ($isActiveSession && !empty($result['checked_in_iso']))
+                <div class="timer-box" id="liveWorkoutTimerBox"
+                    data-start-iso="{{ $result['checked_in_iso'] }}"
+                    data-storage-key="bengrid_session_{{ $checkedInMember->id }}_{{ now()->toDateString() }}">
+                    <div class="timer-status">
+                        <span class="timer-dot"></span>
+                        <span>{{ __('Active Gym Session · Not Clocked Out Yet') }}</span>
+                    </div>
+                    <div class="timer-clock" id="liveWorkoutClock">00:00:00</div>
+                    <div class="timer-hint">{{ __('Keep this tab open — tap Clock Out or re-scan the QR when leaving.') }}</div>
+
+                    <div id="clockNudgeBanner" class="nudge-banner"></div>
+
+                    {{-- Interactive Workout Companion Tools --}}
+                    <div class="tool-grid">
+                        {{-- 1. Rest Timer + Chime --}}
+                        <div class="tool-panel">
+                            <div class="tool-title">
+                                <span>&#9201; {{ __('Rest Timer') }}</span>
+                                <span id="restCountdownText" style="color:var(--primary);">{{ __('Ready') }}</span>
+                            </div>
+                            <div class="pill-row">
+                                <button type="button" class="t-pill" data-rest="30">30s</button>
+                                <button type="button" class="t-pill" data-rest="60">60s</button>
+                                <button type="button" class="t-pill" data-rest="90">90s</button>
+                                <button type="button" class="t-pill" data-rest="120">2m</button>
+                                <button type="button" class="t-pill" data-rest="0">{{ __('Stop') }}</button>
+                            </div>
+                        </div>
+
+                        {{-- 2. Quick Sets & Reps Counter --}}
+                        <div class="tool-panel">
+                            <div class="tool-title">
+                                <span>&#127947; {{ __('Sets & Reps') }}</span>
+                                <span id="setsRepsSummary" style="color:#34D399;">0 {{ __('sets') }} · 0 {{ __('reps') }}</span>
+                            </div>
+                            <div class="stepper-row">
+                                <button type="button" class="step-btn" id="repsMinusBtn">&minus;</button>
+                                <span style="font-size:0.9rem;font-weight:700;min-width:68px;text-align:center;">
+                                    <span id="repsPerSetVal">12</span> {{ __('reps') }}
+                                </span>
+                                <button type="button" class="step-btn" id="repsPlusBtn">+</button>
+                                <button type="button" class="log-set-btn" id="logSetBtn">+ {{ __('Log Set') }}</button>
+                            </div>
+                        </div>
+
+                        {{-- 3. Session Goal Alarm & Clock-Out Reminder --}}
+                        <div class="tool-panel">
+                            <div class="tool-title">
+                                <span>&#128276; {{ __('Goal & Clock-Out Alarm') }}</span>
+                                <span id="goalStatusText" style="color:#9CA3AF;">{{ __('60m') }}</span>
+                            </div>
+                            <div class="pill-row">
+                                <button type="button" class="t-pill" data-goal="0">{{ __('Off') }}</button>
+                                <button type="button" class="t-pill" data-goal="45">45m</button>
+                                <button type="button" class="t-pill active" data-goal="60">60m</button>
+                                <button type="button" class="t-pill" data-goal="90">90m</button>
+                            </div>
+                        </div>
+
+                        {{-- 4. Hydration Tracker & 15-min Nudge --}}
+                        <div class="tool-panel">
+                            <div class="tool-title">
+                                <span>&#128167; {{ __('Hydration') }}</span>
+                                <span id="waterSummaryText" style="color:#38BDF8;">0 {{ __('glasses') }} (0 ml)</span>
+                            </div>
+                            <div class="stepper-row">
+                                <button type="button" class="step-btn" id="waterMinusBtn">&minus;</button>
+                                <button type="button" class="log-set-btn" id="waterPlusBtn" style="background:#0EA5E9;color:#FFFFFF;">
+                                    + {{ __('1 Glass (250ml)') }}
+                                </button>
+                            </div>
+                        </div>
+
+                        {{-- 5. Today's Coach-Assigned Workout Checklist --}}
+                        @if (!empty($result['today_workout']))
+                            <div class="tool-panel">
+                                <div class="tool-title">
+                                    <span>&#9989; {{ __('Today’s Assigned Workout') }}</span>
+                                    <span id="checklistProgress" style="color:#34D399;">0/{{ count($result['today_workout']) }}</span>
+                                </div>
+                                <div class="workout-list" id="todayWorkoutList">
+                                    @foreach ($result['today_workout'] as $idx => $ex)
+                                        <label class="workout-item" data-ex-idx="{{ $idx }}">
+                                            <input type="checkbox" data-ex-check="{{ $idx }}">
+                                            <span style="flex:1;">
+                                                <strong>{{ $ex['name'] }}</strong>
+                                                @if ($ex['sets'] !== '' || $ex['reps'] !== '')
+                                                    <span style="color:#9CA3AF;"> · {{ $ex['sets'] }}×{{ $ex['reps'] }}</span>
+                                                @endif
+                                                @if ($ex['weight'] !== '')
+                                                    <span style="color:var(--primary);"> ({{ $ex['weight'] }})</span>
+                                                @endif
+                                            </span>
+                                        </label>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endif
+                    </div>
+
+                    <form method="POST" action="{{ route('outlet.checkin.submit', ['outlet' => $outlet->id, 'sig' => $sig]) }}" id="clockOutForm" style="margin-top:14px;">
+                        @csrf
+                        <input type="hidden" name="identifier" value="{{ $memberIdentifier }}">
+                        <input type="hidden" name="action" value="checkout">
+                        <input type="hidden" name="session_summary" id="sessionSummaryInput" value="">
+                        <button type="submit" class="btn-checkout">
+                            &#9209; {{ __('Clock Out Now') }}
+                        </button>
+                    </form>
+                </div>
+            @endif
 
             <div class="meta-box">
                 <div class="meta-row"><span>{{ __('Member') }}</span><strong>{{ $checkedInMember->name }}</strong></div>
                 <div class="meta-row"><span>{{ __('Outlet') }}</span><strong>{{ $outlet->name }}</strong></div>
-                <div class="meta-row"><span>{{ __('Time') }}</span><strong>{{ $result['attendance']->checked_in_time }}</strong></div>
+                <div class="meta-row"><span>{{ __('Check-In') }}</span><strong>{{ $result['attendance']->checked_in_time }}</strong></div>
+                @if (!empty($result['attendance']->checked_out_time))
+                    <div class="meta-row"><span>{{ __('Check-Out') }}</span><strong>{{ $result['attendance']->checked_out_time }}</strong></div>
+                @endif
+                @if (!empty($result['duration_label']))
+                    <div class="meta-row"><span>{{ __('Workout Duration') }}</span><strong style="color:#34D399;">{{ $result['duration_label'] }}</strong></div>
+                @endif
+                @if (!empty($result['session_summary']))
+                    <div class="meta-row"><span>{{ __('Session Log') }}</span><strong style="color:var(--primary);">{{ $result['session_summary'] }}</strong></div>
+                @endif
             </div>
 
             @if (!empty($result['streak']))
@@ -350,5 +662,205 @@
             </form>
         @endif
     </div>
+    <script>
+        (function () {
+            var box = document.getElementById('liveWorkoutTimerBox');
+            var clockEl = document.getElementById('liveWorkoutClock');
+            if (!box || !clockEl) return;
+
+            var startMs = Date.parse(box.getAttribute('data-start-iso'));
+            if (isNaN(startMs)) return;
+
+            var storageKey = box.getAttribute('data-storage-key') || 'bengrid_workout_session';
+            var state = { sets: 0, reps: 0, repsPerSet: 12, water: 0, goalMins: 60, goalFired: false, lastWaterNudgeMin: 0, checked: {} };
+            try {
+                var saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
+                if (saved && typeof saved === 'object') Object.assign(state, saved);
+            } catch (e) {}
+
+            function saveState() {
+                try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch (e) {}
+            }
+
+            function playChime() {
+                try {
+                    var AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return;
+                    var ctx = new AudioCtx();
+                    [880, 1174.66].forEach(function (freq, i) {
+                        var osc = ctx.createOscillator();
+                        var gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.value = freq;
+                        gain.gain.setValueAtTime(0.18, ctx.currentTime + i * 0.16);
+                        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.16 + 0.35);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(ctx.currentTime + i * 0.16);
+                        osc.stop(ctx.currentTime + i * 0.16 + 0.36);
+                    });
+                } catch (e) {}
+                if (navigator.vibrate) {
+                    try { navigator.vibrate([180, 90, 180]); } catch (e) {}
+                }
+            }
+
+            var nudgeEl = document.getElementById('clockNudgeBanner');
+            function showNudge(msg) {
+                if (!nudgeEl) return;
+                nudgeEl.textContent = msg;
+                nudgeEl.style.display = 'block';
+            }
+
+            // 1. Live Session Clock + Goal Alarm + 15-min Hydration Nudge
+            function pad(n) { return n < 10 ? '0' + n : String(n); }
+            function tick() {
+                var diffSec = Math.max(0, Math.floor((Date.now() - startMs) / 1000));
+                var h = Math.floor(diffSec / 3600);
+                var m = Math.floor((diffSec % 3600) / 60);
+                var s = diffSec % 60;
+                clockEl.textContent = pad(h) + ':' + pad(m) + ':' + pad(s);
+
+                var totalMins = Math.floor(diffSec / 60);
+                if (state.goalMins > 0 && !state.goalFired && totalMins >= state.goalMins) {
+                    state.goalFired = true;
+                    saveState();
+                    playChime();
+                    showNudge('Goal reached (' + state.goalMins + 'm)! Cool down & remember to Clock Out.');
+                } else if (totalMins >= 15 && totalMins % 15 === 0 && totalMins !== state.lastWaterNudgeMin) {
+                    state.lastWaterNudgeMin = totalMins;
+                    saveState();
+                    showNudge('Hydration check (' + totalMins + 'm in) — take a sip of water!');
+                }
+            }
+            tick();
+            setInterval(tick, 1000);
+
+            // 2. Rest Timer
+            var restInterval = null;
+            var restEndMs = 0;
+            var restText = document.getElementById('restCountdownText');
+            function updateRestUI() {
+                if (!restText) return;
+                var rem = Math.max(0, Math.ceil((restEndMs - Date.now()) / 1000));
+                if (rem <= 0) {
+                    clearInterval(restInterval);
+                    restInterval = null;
+                    restText.textContent = 'Next Set!';
+                    playChime();
+                    showNudge('Rest complete — time for your next set!');
+                    box.querySelectorAll('[data-rest]').forEach(function (b) { b.classList.remove('active'); });
+                    return;
+                }
+                restText.textContent = pad(Math.floor(rem / 60)) + ':' + pad(rem % 60);
+            }
+            box.querySelectorAll('[data-rest]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var secs = parseInt(btn.getAttribute('data-rest'), 10) || 0;
+                    clearInterval(restInterval);
+                    restInterval = null;
+                    box.querySelectorAll('[data-rest]').forEach(function (b) { b.classList.remove('active'); });
+                    if (secs <= 0) {
+                        if (restText) restText.textContent = 'Ready';
+                        return;
+                    }
+                    btn.classList.add('active');
+                    restEndMs = Date.now() + secs * 1000;
+                    updateRestUI();
+                    restInterval = setInterval(updateRestUI, 250);
+                });
+            });
+
+            // 3. Sets & Reps Counter
+            var repsValEl = document.getElementById('repsPerSetVal');
+            var setsRepsEl = document.getElementById('setsRepsSummary');
+            function renderSets() {
+                if (repsValEl) repsValEl.textContent = String(state.repsPerSet);
+                if (setsRepsEl) setsRepsEl.textContent = state.sets + ' sets · ' + state.reps + ' reps';
+            }
+            renderSets();
+            document.getElementById('repsMinusBtn')?.addEventListener('click', function () {
+                state.repsPerSet = Math.max(1, state.repsPerSet - 1);
+                renderSets(); saveState();
+            });
+            document.getElementById('repsPlusBtn')?.addEventListener('click', function () {
+                state.repsPerSet = Math.min(100, state.repsPerSet + 1);
+                renderSets(); saveState();
+            });
+            document.getElementById('logSetBtn')?.addEventListener('click', function () {
+                state.sets += 1;
+                state.reps += state.repsPerSet;
+                renderSets(); saveState();
+            });
+
+            // 4. Goal Alarm Selector
+            var goalStatusEl = document.getElementById('goalStatusText');
+            function renderGoal() {
+                if (goalStatusEl) goalStatusEl.textContent = state.goalMins > 0 ? (state.goalMins + 'm') : 'Off';
+                box.querySelectorAll('[data-goal]').forEach(function (b) {
+                    var g = parseInt(b.getAttribute('data-goal'), 10) || 0;
+                    b.classList.toggle('active', g === state.goalMins);
+                });
+            }
+            renderGoal();
+            box.querySelectorAll('[data-goal]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    state.goalMins = parseInt(btn.getAttribute('data-goal'), 10) || 0;
+                    state.goalFired = false;
+                    renderGoal(); saveState();
+                });
+            });
+
+            // 5. Hydration Tracker
+            var waterEl = document.getElementById('waterSummaryText');
+            function renderWater() {
+                if (waterEl) waterEl.textContent = state.water + ' glasses (' + (state.water * 250) + ' ml)';
+            }
+            renderWater();
+            document.getElementById('waterPlusBtn')?.addEventListener('click', function () {
+                state.water += 1;
+                renderWater(); saveState();
+            });
+            document.getElementById('waterMinusBtn')?.addEventListener('click', function () {
+                state.water = Math.max(0, state.water - 1);
+                renderWater(); saveState();
+            });
+
+            // 6. Today's Coach Workout Checklist
+            var checklistEl = document.getElementById('todayWorkoutList');
+            var progressEl = document.getElementById('checklistProgress');
+            if (checklistEl) {
+                var checks = checklistEl.querySelectorAll('[data-ex-check]');
+                function renderChecklist() {
+                    var done = 0;
+                    checks.forEach(function (cb) {
+                        var idx = cb.getAttribute('data-ex-check');
+                        var isDone = Boolean(state.checked[idx]);
+                        cb.checked = isDone;
+                        cb.closest('.workout-item')?.classList.toggle('checked', isDone);
+                        if (isDone) done++;
+                    });
+                    if (progressEl) progressEl.textContent = done + '/' + checks.length;
+                }
+                checks.forEach(function (cb) {
+                    cb.addEventListener('change', function () {
+                        state.checked[cb.getAttribute('data-ex-check')] = cb.checked;
+                        renderChecklist(); saveState();
+                    });
+                });
+                renderChecklist();
+            }
+
+            // Populate session summary when clocking out
+            document.getElementById('clockOutForm')?.addEventListener('submit', function () {
+                var parts = [];
+                if (state.sets > 0) parts.push(state.sets + ' sets / ' + state.reps + ' reps');
+                if (state.water > 0) parts.push((state.water * 250) + 'ml water');
+                var summaryInput = document.getElementById('sessionSummaryInput');
+                if (summaryInput) summaryInput.value = parts.join(' · ');
+                try { localStorage.removeItem(storageKey); } catch (e) {}
+            });
+        })();
+    </script>
 </body>
 </html>

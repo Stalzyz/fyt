@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Attendance;
 use App\Models\Outlet;
 use App\Models\User;
+use App\Models\Workout;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
 use BaconQrCode\Renderer\ImageRenderer;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
@@ -84,38 +85,147 @@ class OutletCheckinController extends Controller
         ];
     }
 
-    protected function markAttendance(Outlet $outlet, User $member): array
+    protected function markAttendance(Outlet $outlet, User $member, string $action = 'auto', ?string $sessionSummary = null): array
     {
         $today = now()->toDateString();
+        $todayWorkout = $this->todayWorkoutFor((int) $outlet->organization_id, $member);
         $existing = Attendance::where('parent_id', $outlet->organization_id)
             ->where('user_id', $member->id)
             ->where('date', $today)
             ->first();
 
-        if ($existing) {
+        if (! $existing) {
+            $attendance = Attendance::create([
+                'user_id' => $member->id,
+                'date' => $today,
+                'checked_in_time' => now()->format('H:i:s'),
+                'checked_out_time' => null,
+                'parent_id' => $outlet->organization_id,
+                'notes' => 'Outlet QR Check-In: ' . $outlet->name,
+            ]);
+
             return [
-                'already' => true,
-                'attendance' => $existing,
-                'message' => __('Already checked in today at :time.', ['time' => $existing->checked_in_time]),
+                'status' => 'checked_in',
+                'already' => false,
+                'attendance' => $attendance,
+                'checked_in_iso' => Carbon::parse($today . ' ' . $attendance->checked_in_time)->toIso8601String(),
+                'duration_label' => null,
+                'today_workout' => $todayWorkout,
+                'message' => __('Checked in at :outlet! Your live workout timer has started.', ['outlet' => $outlet->name]),
                 'streak' => $this->streakStatsFor((int) $outlet->organization_id, $member),
             ];
         }
 
-        $attendance = Attendance::create([
-            'user_id' => $member->id,
-            'date' => $today,
-            'checked_in_time' => now()->format('H:i:s'),
-            'checked_out_time' => null,
-            'parent_id' => $outlet->organization_id,
-            'notes' => 'Outlet QR Check-In: ' . $outlet->name,
-        ]);
+        // Already checked in today, not yet clocked out
+        if (empty($existing->checked_out_time)) {
+            $checkedInAt = Carbon::parse($today . ' ' . $existing->checked_in_time);
+            $elapsedMinutes = $checkedInAt->diffInMinutes(now());
+
+            // Clock out if explicitly clicked "Clock Out Now" OR scanned again after 2+ minutes
+            if ($action === 'checkout' || $elapsedMinutes >= 2) {
+                $nowTime = now()->format('H:i:s');
+                $existing->checked_out_time = $nowTime;
+                $cleanSummary = trim((string) $sessionSummary);
+                if ($cleanSummary !== '') {
+                    $existing->notes = trim(($existing->notes ? $existing->notes . ' · ' : '') . mb_substr($cleanSummary, 0, 160));
+                }
+                $existing->save();
+
+                $durationMins = max(1, $checkedInAt->diffInMinutes(now()));
+                $hours = intdiv($durationMins, 60);
+                $mins = $durationMins % 60;
+                $durationLabel = $hours > 0 ? "{$hours}h {$mins}m" : "{$mins}m";
+
+                return [
+                    'status' => 'checked_out',
+                    'already' => false,
+                    'attendance' => $existing,
+                    'checked_in_iso' => $checkedInAt->toIso8601String(),
+                    'duration_label' => $durationLabel,
+                    'today_workout' => $todayWorkout,
+                    'session_summary' => $cleanSummary !== '' ? $cleanSummary : null,
+                    'message' => __('Clocked out! Great workout session (:duration).', ['duration' => $durationLabel]),
+                    'streak' => $this->streakStatsFor((int) $outlet->organization_id, $member),
+                ];
+            }
+
+            return [
+                'status' => 'active_session',
+                'already' => true,
+                'attendance' => $existing,
+                'checked_in_iso' => $checkedInAt->toIso8601String(),
+                'duration_label' => null,
+                'today_workout' => $todayWorkout,
+                'message' => __('You are currently clocked in since :time.', ['time' => $existing->checked_in_time]),
+                'streak' => $this->streakStatsFor((int) $outlet->organization_id, $member),
+            ];
+        }
+
+        // Already both checked in and clocked out today
+        $checkedInAt = Carbon::parse($today . ' ' . $existing->checked_in_time);
+        $checkedOutAt = Carbon::parse($today . ' ' . $existing->checked_out_time);
+        $durationMins = max(1, $checkedInAt->diffInMinutes($checkedOutAt));
+        $hours = intdiv($durationMins, 60);
+        $mins = $durationMins % 60;
+        $durationLabel = $hours > 0 ? "{$hours}h {$mins}m" : "{$mins}m";
 
         return [
-            'already' => false,
-            'attendance' => $attendance,
-            'message' => __('Attendance marked successfully at :outlet!', ['outlet' => $outlet->name]),
+            'status' => 'completed_today',
+            'already' => true,
+            'attendance' => $existing,
+            'checked_in_iso' => $checkedInAt->toIso8601String(),
+            'duration_label' => $durationLabel,
+            'today_workout' => $todayWorkout,
+            'message' => __('Today’s session is complete (:duration). See you tomorrow!', ['duration' => $durationLabel]),
             'streak' => $this->streakStatsFor((int) $outlet->organization_id, $member),
         ];
+    }
+
+    protected function todayWorkoutFor(int $orgId, User $member): array
+    {
+        $today = now()->toDateString();
+        $todayDay = strtolower(now()->format('l'));
+
+        $workout = Workout::where('parent_id', $orgId)
+            ->where('assign_to', 'trainee')
+            ->where('assign_id', $member->id)
+            ->whereDate('start_date', '<=', $today)
+            ->whereDate('end_date', '>=', $today)
+            ->orderByDesc('id')
+            ->first();
+
+        if (! $workout || empty($workout->workout_history)) {
+            return [];
+        }
+
+        $decoded = json_decode($workout->workout_history, true);
+        if (! is_array($decoded)) {
+            return [];
+        }
+
+        $items = [];
+        foreach ($decoded as $row) {
+            if (! is_array($row)) {
+                continue;
+            }
+            $rowDay = strtolower(trim((string) ($row['days'] ?? '')));
+            if ($rowDay !== '' && $rowDay !== 'all' && $rowDay !== $todayDay) {
+                continue;
+            }
+            $actName = ! empty($row['activity']) ? Workout::activities($row['activity']) : ($row['name'] ?? '');
+            if ($actName === '') {
+                continue;
+            }
+            $items[] = [
+                'name' => $actName,
+                'sets' => (string) ($row['sets'] ?? ''),
+                'reps' => (string) ($row['reps'] ?? ''),
+                'weight' => (string) ($row['weight'] ?? ''),
+                'rest' => (string) ($row['rest'] ?? ''),
+            ];
+        }
+
+        return array_slice($items, 0, 12);
     }
 
     public function streakStatsFor(int $orgId, User $member): array
@@ -365,9 +475,12 @@ class OutletCheckinController extends Controller
 
         $brand = $this->orgBranding($orgId);
         $paused = false;
-        $result = $this->markAttendance($outlet, $member);
+        $action = $request->input('action') === 'checkout' ? 'checkout' : 'auto';
+        $sessionSummary = $request->input('session_summary');
+        $result = $this->markAttendance($outlet, $member, $action, is_string($sessionSummary) ? $sessionSummary : null);
         $checkedInMember = $member;
+        $identifierValue = $raw;
 
-        return view('outlet.checkin', compact('outlet', 'sig', 'brand', 'paused', 'result', 'checkedInMember'));
+        return view('outlet.checkin', compact('outlet', 'sig', 'brand', 'paused', 'result', 'checkedInMember', 'identifierValue'));
     }
 }
