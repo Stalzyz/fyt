@@ -29,7 +29,7 @@
                         <button type="submit" class="btn btn-secondary"><i class="ti ti-search"></i> {{ __('Filter') }}</button>
                     </form>
                     <div class="mt-3">
-                        <a class="btn btn-primary" href="{{ route('qr.attendance.scan') }}"><i class="ti ti-scan"></i> {{ __('Scan QR') }}</a>
+                        <a class="btn btn-primary" href="{{ route('outlets.index') }}"><i class="ti ti-qrcode"></i> {{ __('Reception QR Posters') }}</a>
                     </div>
                 </div>
             </div>
@@ -69,7 +69,6 @@
                             </div>
                             <div class="d-grid gap-2">
                                 <a class="btn btn-secondary" href="{{ route('qr.attendance.download', $user->id) }}"><i class="ti ti-download"></i> {{ __('Download SVG') }}</a>
-                                <a class="btn btn-outline-secondary" href="{{ route('qr.attendance.scan') }}"><i class="ti ti-scan"></i> {{ __('Scan QR') }}</a>
                             </div>
                         </div>
                     </div>

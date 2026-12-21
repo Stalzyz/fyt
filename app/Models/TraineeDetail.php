@@ -31,7 +31,61 @@ class TraineeDetail extends Model
         'parent_id',
         'outlet_id',
         'emergency_contact',
+        'biometric_pin',
+        'biometric_access_status',
+        'biometric_override',
     ];
+
+    protected static function booted(): void
+    {
+        static::saved(function (TraineeDetail $detail) {
+            if (
+                $detail->wasRecentlyCreated ||
+                $detail->wasChanged(['status', 'membership_plan', 'membership_expiry_date', 'outlet_id', 'biometric_pin', 'biometric_override'])
+            ) {
+                try {
+                    app(\App\Services\Biometric\EsslAdmsService::class)->syncMemberAcrossTenantDevices($detail, true);
+                } catch (\Throwable $e) {
+                    \Illuminate\Support\Facades\Log::warning('Biometric auto-sync skipped: ' . $e->getMessage());
+                }
+            }
+        });
+    }
+
+    public function resolvedBiometricPin(): string
+    {
+        if (! empty($this->biometric_pin)) {
+            return trim((string) $this->biometric_pin);
+        }
+
+        return (string) ($this->trainee_id ?: $this->user_id);
+    }
+
+    public function isBiometricAccessAllowed(int $graceDays = 0): bool
+    {
+        $override = $this->biometric_override ?: 'auto';
+        if ($override === 'force_allow') {
+            return true;
+        }
+        if ($override === 'force_block') {
+            return false;
+        }
+
+        if ((int) $this->status === 0) {
+            return false;
+        }
+        if (empty($this->membership_plan) || (int) $this->membership_plan === 0) {
+            return false;
+        }
+        if (! empty($this->membership_expiry_date)) {
+            $cutoff = now()->subDays(max(0, $graceDays))->format('Y-m-d');
+            if ($this->membership_expiry_date < $cutoff) {
+                return false;
+            }
+        }
+
+        return true;
+    }
 
     public function outlet()
     {

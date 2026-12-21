@@ -83,49 +83,19 @@ class QrAttendanceController extends Controller
 
     public function scan()
     {
-        if (\Auth::user()?->type === 'trainee') {
-            return redirect()->route('dashboard')->with('error', __('Access restricted to gym staff.'));
-        }
-        Gate::authorize('create attendance');
-        return view('qr-attendance.scan');
+        return redirect()->route('outlets.index')->with(
+            'error',
+            __('Admin QR scanning is disabled. Attendance is marked directly by members scanning your gym reception QR poster.')
+        );
     }
 
     public function store(Request $request)
     {
-        if (\Auth::user()?->type === 'trainee') {
-            abort(403);
-        }
-        Gate::authorize('create attendance');
-
-        $data = $request->validate([
-            'qr' => ['required', 'string', 'max:4096'],
-        ]);
-
-        $scanner = \Auth::user();
-        $organizationId = $this->organizationId();
-        $subject = $this->qrAttendance->verifyToken($data['qr'], $organizationId, $scanner);
-
-        if (! $subject) {
-            $message = __('Invalid QR code.');
-            if ($request->expectsJson()) return response()->json(['success' => false, 'message' => $message], 422);
-            return redirect()->back()->with('error', $message);
-        }
-
-        $result = $this->qrAttendance->createAdmission($scanner, $subject);
-
+        $message = __('Admin QR scanning is disabled. Members must scan the gym reception QR poster to mark attendance.');
         if ($request->expectsJson()) {
-            return response()->json([
-                'success' => (bool) ($result['success'] ?? false),
-                'already_admitted' => (bool) ($result['already_admitted'] ?? false),
-                'message' => $result['message'] ?? null,
-                'user' => [
-                    'id' => $subject->id,
-                    'name' => $subject->name,
-                    'role' => $this->qrAttendance->roleFor($subject),
-                ],
-            ], ($result['success'] ?? false) ? 200 : 422);
+            return response()->json(['success' => false, 'message' => $message], 403);
         }
 
-        return redirect()->back()->with(($result['success'] ?? false) ? 'success' : 'error', $result['message'] ?? null);
+        return redirect()->route('outlets.index')->with('error', $message);
     }
 }

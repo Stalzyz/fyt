@@ -24,11 +24,6 @@
                             <small class="text-muted">{{ __('Manage fitness coaches, specialisations, class schedules, and member assignments.') }}</small>
                         </div>
                         <div class="col-auto d-flex flex-wrap gap-2">
-                            @if (Gate::check('create attendance'))
-                                <a href="{{ route('qr.attendance.scan') }}" class="btn btn-outline-secondary">
-                                    <i class="ti ti-scan align-text-bottom"></i> {{ __('Scan QR') }}
-                                </a>
-                            @endif
                             @if (Gate::check('create trainer') || Gate::check('create user'))
                                 <a href="{{ route('trainers.create') }}" class="btn btn-primary">
                                     <i class="ti ti-user-plus align-text-bottom"></i> {{ __('Add Coach') }}

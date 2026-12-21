@@ -24,11 +24,6 @@
                             <small class="text-muted">{{ __('Track active memberships, walk-in registrations, renewals, and attendance.') }}</small>
                         </div>
                         <div class="col-auto d-flex flex-wrap gap-2">
-                            @if (Gate::check('create attendance'))
-                                <a href="{{ route('qr.attendance.scan') }}" class="btn btn-outline-secondary">
-                                    <i class="ti ti-scan align-text-bottom"></i> {{ __('Scan') }}
-                                </a>
-                            @endif
                             @if (Gate::check('create trainee') || Gate::check('create user'))
                                 <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#importMembersCsvModal">
                                     <i class="ti ti-upload align-text-bottom"></i> {{ __('Import') }}

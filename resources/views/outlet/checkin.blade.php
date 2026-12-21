@@ -136,6 +136,125 @@
             padding: 4px 0;
         }
         .meta-row strong { color: #FFFFFF; }
+        .streak-card {
+            margin-top: 18px;
+            border-radius: 16px;
+            padding: 18px 16px;
+            background: linear-gradient(145deg, rgba(247, 172, 43, 0.16), rgba(34, 201, 133, 0.08));
+            border: 1px solid rgba(247, 172, 43, 0.35);
+            text-align: left;
+        }
+        .streak-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .streak-flame {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        .streak-pill {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: rgba(34, 201, 133, 0.18);
+            border: 1px solid rgba(34, 201, 133, 0.45);
+            color: #34D399;
+        }
+        .appreciation-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #FFFFFF;
+            margin: 0 0 4px;
+        }
+        .appreciation-sub {
+            font-size: 0.84rem;
+            color: #D1D5DB;
+            margin: 0 0 14px;
+            line-height: 1.45;
+        }
+        .streak-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .streak-stat {
+            background: rgba(20, 21, 23, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 8px 6px;
+            text-align: center;
+        }
+        .streak-stat-val {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #FFFFFF;
+        }
+        .streak-stat-lbl {
+            font-size: 0.7rem;
+            color: #9CA3AF;
+            margin-top: 2px;
+        }
+        .goal-box {
+            background: rgba(20, 21, 23, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 12px;
+            padding: 12px;
+        }
+        .goal-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            margin-bottom: 8px;
+        }
+        .goal-head strong { color: var(--primary); }
+        .goal-track {
+            width: 100%;
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        .goal-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--primary), #22C985);
+        }
+        .milestones {
+            display: flex;
+            justify-content: space-between;
+            gap: 6px;
+        }
+        .ms-chip {
+            flex: 1;
+            text-align: center;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 5px 4px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #9CA3AF;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .ms-chip.done {
+            background: rgba(34, 201, 133, 0.16);
+            color: #34D399;
+            border-color: rgba(34, 201, 133, 0.45);
+        }
     </style>
 </head>
 <body>
@@ -164,6 +283,54 @@
                 <div class="meta-row"><span>{{ __('Outlet') }}</span><strong>{{ $outlet->name }}</strong></div>
                 <div class="meta-row"><span>{{ __('Time') }}</span><strong>{{ $result['attendance']->checked_in_time }}</strong></div>
             </div>
+
+            @if (!empty($result['streak']))
+                @php $streak = $result['streak']; @endphp
+                <div class="streak-card">
+                    <div class="streak-top">
+                        <div class="streak-flame">
+                            <span>&#128293;</span>
+                            <span>{{ $streak['current'] }} {{ $streak['current'] === 1 ? __('Day Streak') : __('Day Streak') }}</span>
+                        </div>
+                        <span class="streak-pill">{{ $streak['appreciation_badge'] }}</span>
+                    </div>
+
+                    <div class="appreciation-title">{{ $streak['appreciation_title'] }}</div>
+                    <p class="appreciation-sub">{{ $streak['appreciation_subtitle'] }}</p>
+
+                    <div class="streak-stats">
+                        <div class="streak-stat">
+                            <div class="streak-stat-val">{{ $streak['current'] }}d</div>
+                            <div class="streak-stat-lbl">{{ __('Current') }}</div>
+                        </div>
+                        <div class="streak-stat">
+                            <div class="streak-stat-val">{{ $streak['longest'] }}d</div>
+                            <div class="streak-stat-lbl">{{ __('Best Streak') }}</div>
+                        </div>
+                        <div class="streak-stat">
+                            <div class="streak-stat-val">{{ $streak['month_checkins'] }}</div>
+                            <div class="streak-stat-lbl">{{ __('This Month') }}</div>
+                        </div>
+                    </div>
+
+                    <div class="goal-box">
+                        <div class="goal-head">
+                            <span>{{ __('Next Goal') }}: <strong>{{ $streak['next_goal'] }}-{{ __('Day Streak') }}</strong></span>
+                            <span style="color:#9CA3AF;">{{ $streak['days_remaining'] }} {{ $streak['days_remaining'] === 1 ? __('day left') : __('days left') }}</span>
+                        </div>
+                        <div class="goal-track">
+                            <div class="goal-fill" style="width: {{ $streak['progress_pct'] }}%;"></div>
+                        </div>
+                        <div class="milestones">
+                            @foreach ($streak['milestones'] as $ms)
+                                <div class="ms-chip {{ $streak['current'] >= $ms ? 'done' : '' }}">
+                                    {{ $streak['current'] >= $ms ? '✓ ' : '' }}{{ $ms }}d
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+            @endif
         @else
             @if (session('error'))
                 <div class="alert-err">{{ session('error') }}</div>

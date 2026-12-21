@@ -8,7 +8,7 @@
     $isMember = \Auth::user()->type === 'trainee';
     $isCoach = \Auth::user()->type === 'trainer';
 
-    $attendanceRoutes = ['attendances.index', 'today.attendance', 'bulk.attendance', 'qr.attendance.index', 'qr.attendance.scan'];
+    $attendanceRoutes = ['attendances.index', 'today.attendance', 'bulk.attendance', 'qr.attendance.index', 'biometric.index'];
     $trainingRoutes = ['workouts.index', 'today.workout', 'nutrition-schedule.index', 'health-update.index', 'activity.index'];
     $financeRoutes = ['invoices.index', 'invoices.create', 'invoices.edit', 'invoices.show', 'expense.index', 'types.index'];
     $facilityRoutes = ['locker.index', 'event.index', 'product.index', 'product-booking.index'];
@@ -260,14 +260,6 @@
                             <span class="pc-mtext">{{ __('Today Check-ins') }}</span>
                         </a>
                     </li>
-                    @if (Route::has('qr.attendance.scan'))
-                        <li class="pc-item {{ $routeName === 'qr.attendance.scan' ? 'active' : '' }}">
-                            <a href="{{ route('qr.attendance.scan') }}" class="pc-link">
-                                <span class="pc-micon"><i class="ti ti-scan"></i></span>
-                                <span class="pc-mtext">{{ __('Scan QR') }}</span>
-                            </a>
-                        </li>
-                    @endif
                     <li class="pc-item {{ $routeName === 'attendances.index' ? 'active' : '' }}">
                         <a href="{{ route('attendances.index') }}" class="pc-link">
                             <span class="pc-micon"><i class="ti ti-circle-check"></i></span>
@@ -349,9 +341,9 @@
                                             <a class="pc-link" href="{{ route('today.attendance') }}"><span class="pc-micon"><i class="ti ti-clock"></i></span>{{ __('Today Check-ins') }}</a>
                                         </li>
                                     @endif
-                                    @if (Route::has('qr.attendance.scan') && Gate::check('create attendance'))
-                                        <li class="pc-item {{ $routeName === 'qr.attendance.scan' ? 'active' : '' }}">
-                                            <a class="pc-link" href="{{ route('qr.attendance.scan') }}"><span class="pc-micon"><i class="ti ti-scan"></i></span>{{ __('Scan QR') }}</a>
+                                    @if (Route::has('outlets.index') && Gate::check('manage attendance'))
+                                        <li class="pc-item {{ $routeName === 'outlets.index' ? 'active' : '' }}">
+                                            <a class="pc-link" href="{{ route('outlets.index') }}"><span class="pc-micon"><i class="ti ti-qrcode"></i></span>{{ __('Reception QR Poster') }}</a>
                                         </li>
                                     @endif
                                     @if (Gate::check('create bulk attendance'))
@@ -367,6 +359,11 @@
                                     @if (Route::has('qr.attendance.index') && Gate::check('manage attendance'))
                                         <li class="pc-item {{ $routeName === 'qr.attendance.index' ? 'active' : '' }}">
                                             <a class="pc-link" href="{{ route('qr.attendance.index') }}"><span class="pc-micon"><i class="ti ti-qrcode"></i></span>{{ __('QR Codes') }}</a>
+                                        </li>
+                                    @endif
+                                    @if (Route::has('biometric.index') && Gate::check('manage attendance'))
+                                        <li class="pc-item {{ $routeName === 'biometric.index' ? 'active' : '' }}">
+                                            <a class="pc-link" href="{{ route('biometric.index') }}"><span class="pc-micon"><i class="ti ti-fingerprint"></i></span>{{ __('Biometric Doors') }}</a>
                                         </li>
                                     @endif
                                 </ul>

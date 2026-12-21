@@ -122,6 +122,43 @@
                     </table>
                 </div>
             </div>
+
+            @if ($traineeDetail && (Gate::check('manage attendance') || Gate::check('edit trainee')) && Route::has('biometric.member.update'))
+                @php
+                    $doorAllowed = $traineeDetail->isBiometricAccessAllowed(0);
+                    $doorOverride = $traineeDetail->biometric_override ?: 'auto';
+                @endphp
+                <div class="card border mb-3">
+                    <div class="card-header d-flex align-items-center justify-content-between">
+                        <h5 class="mb-0"><i class="ti ti-fingerprint me-1 text-primary"></i>{{ __('Biometric Door Access') }}</h5>
+                        <span class="badge {{ $doorAllowed ? 'bg-light-success text-success' : 'bg-light-danger text-danger' }}">
+                            {{ $doorAllowed ? __('Allowed') : __('Blocked') }}
+                        </span>
+                    </div>
+                    <div class="card-body px-3">
+                        <form method="POST" action="{{ route('biometric.member.update', $trainee->id) }}">
+                            @csrf
+                            <div class="mb-2">
+                                <label class="form-label small text-muted mb-1">{{ __('Door Access Rule') }}</label>
+                                <select name="biometric_override" class="form-select form-select-sm">
+                                    <option value="auto" {{ $doorOverride === 'auto' ? 'selected' : '' }}>{{ __('Auto (Follow Plan & Grace Days)') }}</option>
+                                    <option value="force_allow" {{ $doorOverride === 'force_allow' ? 'selected' : '' }}>{{ __('Force Allow (Always Unlock Door)') }}</option>
+                                    <option value="force_block" {{ $doorOverride === 'force_block' ? 'selected' : '' }}>{{ __('Force Block (Deny Door Access)') }}</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small text-muted mb-1">{{ __('Biometric PIN (Optional)') }}</label>
+                                <input type="text" name="biometric_pin" class="form-control form-control-sm"
+                                    value="{{ $traineeDetail->biometric_pin }}"
+                                    placeholder="{{ __('Default:') }} {{ $traineeDetail->resolvedBiometricPin() }}">
+                            </div>
+                            <button type="submit" class="btn btn-sm btn-primary w-100">
+                                <i class="ti ti-refresh me-1"></i>{{ __('Save & Sync to Door') }}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            @endif
         </div>
 
         <div class="col-lg-4">

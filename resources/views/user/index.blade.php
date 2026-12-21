@@ -37,14 +37,8 @@
                                 @endif
                             </h5>
                         </div>
-                        @if (Gate::check('create user') || Gate::check('create attendance'))
+                        @if (Gate::check('create user'))
                             <div class="col-auto d-flex flex-wrap gap-2">
-                                @if (Gate::check('create attendance'))
-                                    <a href="{{ route('qr.attendance.scan') }}" class="btn btn-primary" data-size="lg" data-title="{{ __('Scan QR for admission') }}">
-                                        <i class="ti ti-scan align-text-bottom"></i>
-                                        {{ __('Scan QR') }}
-                                    </a>
-                                @endif
                                 @if (Gate::check('create user'))
                                     <a href="#" class="btn btn-secondary customModal" data-size="lg"
                                         data-url="{{ route('users.create') }}"
@@ -143,9 +137,6 @@
                                         <td>
                                             <div class="cart-action">
                                                 {!! Form::open(['method' => 'DELETE', 'route' => ['users.destroy', encrypt($user->id)]]) !!}
-                                                @if (Gate::check('create attendance'))
-                                                    <a class="avtar avtar-xs btn-link-primary text-primary" data-bs-toggle="tooltip" data-bs-original-title="{{ __('Scan QR for admission') }}" href="{{ route('qr.attendance.scan') }}"><i data-feather="scan-line"></i></a>
-                                                @endif
                                                 @if (Gate::check('manage attendance'))
                                                     <a class="avtar avtar-xs btn-link-secondary text-secondary" data-bs-toggle="tooltip" data-bs-original-title="{{ __('QR admission code') }}" href="{{ route('qr.attendance.download', $user->id) }}"><i class="ti ti-qrcode"></i></a>
                                                 @endif

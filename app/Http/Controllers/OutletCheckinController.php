@@ -9,6 +9,7 @@ use BaconQrCode\Renderer\Image\SvgImageBackEnd;
 use BaconQrCode\Renderer\ImageRenderer;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
 use BaconQrCode\Writer;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Response;
@@ -96,6 +97,7 @@ class OutletCheckinController extends Controller
                 'already' => true,
                 'attendance' => $existing,
                 'message' => __('Already checked in today at :time.', ['time' => $existing->checked_in_time]),
+                'streak' => $this->streakStatsFor((int) $outlet->organization_id, $member),
             ];
         }
 
@@ -112,6 +114,133 @@ class OutletCheckinController extends Controller
             'already' => false,
             'attendance' => $attendance,
             'message' => __('Attendance marked successfully at :outlet!', ['outlet' => $outlet->name]),
+            'streak' => $this->streakStatsFor((int) $outlet->organization_id, $member),
+        ];
+    }
+
+    public function streakStatsFor(int $orgId, User $member): array
+    {
+        $dates = Attendance::where('parent_id', $orgId)
+            ->where('user_id', $member->id)
+            ->select('date')
+            ->distinct()
+            ->orderByDesc('date')
+            ->pluck('date')
+            ->map(fn ($d) => Carbon::parse($d)->toDateString())
+            ->unique()
+            ->values();
+
+        $totalCheckins = $dates->count();
+        $monthPrefix = now()->format('Y-m');
+        $monthCheckins = $dates->filter(fn ($d) => str_starts_with($d, $monthPrefix))->count();
+
+        // Current consecutive daily streak ending today (or yesterday)
+        $currentStreak = 0;
+        if ($dates->isNotEmpty()) {
+            $cursor = Carbon::parse($dates->first());
+            $today = Carbon::today();
+            if ($cursor->equalTo($today) || $cursor->equalTo($today->copy()->subDay())) {
+                $dateSet = $dates->flip();
+                while ($dateSet->has($cursor->toDateString())) {
+                    $currentStreak++;
+                    $cursor->subDay();
+                }
+            }
+        }
+
+        // Longest streak ever achieved
+        $longestStreak = 0;
+        $run = 0;
+        $prev = null;
+        foreach ($dates->sort()->values() as $dStr) {
+            $d = Carbon::parse($dStr);
+            if ($prev && $prev->copy()->addDay()->equalTo($d)) {
+                $run++;
+            } else {
+                $run = 1;
+            }
+            if ($run > $longestStreak) {
+                $longestStreak = $run;
+            }
+            $prev = $d;
+        }
+
+        $milestones = [3, 7, 14, 21, 30, 50, 75, 100];
+        $nextGoal = null;
+        $prevGoal = 0;
+        foreach ($milestones as $m) {
+            if ($currentStreak < $m) {
+                $nextGoal = $m;
+                break;
+            }
+            $prevGoal = $m;
+        }
+        if ($nextGoal === null) {
+            $prevGoal = (int) (floor($currentStreak / 25) * 25);
+            $nextGoal = $prevGoal + 25;
+        }
+
+        $daysRemaining = max(1, $nextGoal - $currentStreak);
+        $span = max(1, $nextGoal - $prevGoal);
+        $progressPct = (int) min(100, max(5, round((($currentStreak - $prevGoal) / $span) * 100)));
+        $isMilestoneHit = in_array($currentStreak, $milestones, true);
+
+        [$title, $subtitle, $badge] = match (true) {
+            $currentStreak >= 50 => [
+                __(':days-Day Elite Legend!', ['days' => $currentStreak]),
+                __('Unbelievable discipline — you are setting the standard for the entire gym!'),
+                'ELITE STREAK',
+            ],
+            $currentStreak >= 30 => [
+                __('30-Day Champion Unlocked!'),
+                __('A full month of unstoppable consistency. Hats off to your dedication!'),
+                '30-DAY LEGEND',
+            ],
+            $currentStreak >= 21 => [
+                __('21-Day Habit Master!'),
+                __('You have officially built a lasting fitness habit. Keep pushing!'),
+                'HABIT UNLOCKED',
+            ],
+            $currentStreak >= 14 => [
+                __('2 Weeks Strong!'),
+                __('14+ days of showing up — your strength and consistency are paying off!'),
+                '2-WEEK POWER',
+            ],
+            $currentStreak >= 7 => [
+                __('1-Week Streak Achieved!'),
+                __('A full week of pure commitment — awesome job staying locked in!'),
+                'WEEK WARRIOR',
+            ],
+            $currentStreak >= 3 => [
+                __(':days-Day Streak Going Strong!', ['days' => $currentStreak]),
+                __('Momentum is building! Keep showing up to unlock your 7-Day Warrior badge.'),
+                'ON FIRE',
+            ],
+            $currentStreak === 2 => [
+                __('2 Days in a Row!'),
+                __('Great consistency — come back tomorrow to hit your first 3-Day Streak!'),
+                'BUILDING',
+            ],
+            default => [
+                __('Awesome Start! Day 1 Locked In'),
+                __('Every great transformation starts with showing up. See you tomorrow for Day 2!'),
+                'DAY 1 COMPLETE',
+            ],
+        };
+
+        return [
+            'current' => $currentStreak,
+            'longest' => max($longestStreak, $currentStreak),
+            'month_checkins' => $monthCheckins,
+            'total_checkins' => $totalCheckins,
+            'milestones' => [3, 7, 14, 21, 30],
+            'is_milestone_hit' => $isMilestoneHit,
+            'next_goal' => $nextGoal,
+            'days_remaining' => $daysRemaining,
+            'progress_pct' => $progressPct,
+            'appreciation_title' => $title,
+            'appreciation_subtitle' => $subtitle,
+            'appreciation_badge' => $badge,
         ];
     }
 

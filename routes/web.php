@@ -613,6 +613,27 @@ Route::prefix('app')->middleware(['auth', 'XSS'])->group(function () {
         Route::post('scan', [\App\Http\Controllers\QrAttendanceController::class, 'store'])->name('qr.attendance.store');
         Route::get('{user}/download', [\App\Http\Controllers\QrAttendanceController::class, 'download'])->name('qr.attendance.download');
     });
+
+    // ------------------------------- eSSL Biometric Doors -------------------------------
+    Route::prefix('biometric-doors')->group(function () {
+        Route::get('/', [\App\Http\Controllers\BiometricDeviceController::class, 'index'])->name('biometric.index');
+        Route::post('/', [\App\Http\Controllers\BiometricDeviceController::class, 'store'])->name('biometric.store');
+        Route::put('/{device}', [\App\Http\Controllers\BiometricDeviceController::class, 'update'])->name('biometric.update');
+        Route::delete('/{device}', [\App\Http\Controllers\BiometricDeviceController::class, 'destroy'])->name('biometric.destroy');
+        Route::post('/{device}/sync-all', [\App\Http\Controllers\BiometricDeviceController::class, 'syncAll'])->name('biometric.sync_all');
+        Route::post('/{device}/sync-staff', [\App\Http\Controllers\BiometricDeviceController::class, 'syncStaff'])->name('biometric.sync_staff');
+        Route::post('/{device}/unlock', [\App\Http\Controllers\BiometricDeviceController::class, 'unlockDoor'])->name('biometric.unlock');
+        Route::post('/sync-expiry', [\App\Http\Controllers\BiometricDeviceController::class, 'syncExpiry'])->name('biometric.sync_expiry');
+        Route::post('/member/{user}', [\App\Http\Controllers\BiometricDeviceController::class, 'updateMemberAccess'])->name('biometric.member.update');
+    });
+});
+
+// eSSL / ZKTeco ADMS Cloud Push Protocol Endpoints (No auth/CSRF; tenant-isolated by device SN)
+Route::prefix('iclock')->group(function () {
+    Route::get('cdata', [\App\Http\Controllers\BiometricAdmsController::class, 'handshake'])->name('iclock.handshake');
+    Route::post('cdata', [\App\Http\Controllers\BiometricAdmsController::class, 'receiveData'])->name('iclock.cdata');
+    Route::get('getrequest', [\App\Http\Controllers\BiometricAdmsController::class, 'getRequest'])->name('iclock.getrequest');
+    Route::post('devicecmd', [\App\Http\Controllers\BiometricAdmsController::class, 'deviceCmd'])->name('iclock.devicecmd');
 });
 
 // Public Outlet Common QR Check-In & White-Label Branded Portal Login

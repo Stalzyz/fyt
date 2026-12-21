@@ -24,7 +24,37 @@ class TrainerDetail extends Model
         'parent_id',
         'outlet_id',
         'availability',
+        'biometric_pin',
     ];
+
+    protected static function booted(): void
+    {
+        static::saved(function (TrainerDetail $detail) {
+            if ($detail->wasRecentlyCreated || $detail->wasChanged(['status', 'outlet_id', 'biometric_pin'])) {
+                try {
+                    app(\App\Services\Biometric\EsslAdmsService::class)->syncStaffAcrossTenantDevices($detail);
+                } catch (\Throwable $e) {
+                    \Illuminate\Support\Facades\Log::warning('Biometric staff auto-sync skipped: ' . $e->getMessage());
+                }
+            }
+        });
+    }
+
+    public function resolvedBiometricPin(): string
+    {
+        if (! empty($this->biometric_pin)) {
+            return trim((string) $this->biometric_pin);
+        }
+
+        $num = (int) ($this->trainer_id ?: $this->user_id);
+
+        return '9' . str_pad((string) $num, 4, '0', STR_PAD_LEFT);
+    }
+
+    public function userDetail()
+    {
+        return $this->hasOne('App\Models\User', 'id', 'user_id');
+    }
 
     public function outlet()
     {
