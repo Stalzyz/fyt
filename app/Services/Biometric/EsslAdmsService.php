@@ -254,6 +254,61 @@ class EsslAdmsService
         return $count;
     }
 
+    public function queueBiometricEnrolment(TraineeDetail $detail, string $mode, ?int $deviceId = null): int
+    {
+        if (! Schema::hasTable('biometric_devices') || ! in_array($mode, ['fingerprint', 'face', 'both'], true)) {
+            return 0;
+        }
+
+        $pin = $this->sanitizePin($detail->resolvedBiometricPin());
+        if ($pin === '') {
+            return 0;
+        }
+
+        $query = BiometricDevice::where('parent_id', $detail->parent_id)->where('is_active', true);
+        if ($deviceId) {
+            $query->where('id', $deviceId);
+        } elseif (! empty($detail->outlet_id)) {
+            $query->where(function ($q) use ($detail) {
+                $q->where('outlet_id', $detail->outlet_id)->orWhereNull('outlet_id');
+            });
+        }
+
+        $devices = $query->get();
+        $queued = 0;
+
+        foreach ($devices as $device) {
+            // Ensure user exists on device first
+            $this->syncMemberToDevice($detail, $device, true);
+
+            if ($mode === 'fingerprint' || $mode === 'both') {
+                BiometricCommand::create([
+                    'parent_id' => $device->parent_id,
+                    'device_id' => $device->id,
+                    'user_id' => $detail->user_id,
+                    'command_type' => 'enroll_fp',
+                    'command_payload' => sprintf("ENROLL_FP PIN=%s\tFID=0\tRETRY=3\tOVERWRITE=1", $pin),
+                    'status' => 'pending',
+                ]);
+                $queued++;
+            }
+
+            if ($mode === 'face' || $mode === 'both') {
+                BiometricCommand::create([
+                    'parent_id' => $device->parent_id,
+                    'device_id' => $device->id,
+                    'user_id' => $detail->user_id,
+                    'command_type' => 'enroll_face',
+                    'command_payload' => sprintf("ENROLL_BIO TYPE=9\tPIN=%s\tNO=0\tINDEX=0\tRETRY=3\tOVERWRITE=1", $pin),
+                    'status' => 'pending',
+                ]);
+                $queued++;
+            }
+        }
+
+        return $queued;
+    }
+
     public function queueDoorUnlock(BiometricDevice $device, ?int $requestedByUserId = null): BiometricCommand
     {
         return BiometricCommand::create([

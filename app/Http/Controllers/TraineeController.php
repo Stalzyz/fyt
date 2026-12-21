@@ -74,7 +74,11 @@ class TraineeController extends Controller
         $outlets = Outlet::forOrganization($orgId)->pluck('name', 'id');
         $outlets->prepend(__('Default / Primary Location'), '');
 
-        return view('trainee.create', compact('gender', 'trainer', 'category', 'classes', 'membership', 'outlets'));
+        $biometricDevices = \Illuminate\Support\Facades\Schema::hasTable('biometric_devices')
+            ? \App\Models\BiometricDevice::where('parent_id', $orgId)->where('is_active', true)->orderBy('name')->get()
+            : collect();
+
+        return view('trainee.create', compact('gender', 'trainer', 'category', 'classes', 'membership', 'outlets', 'biometricDevices'));
     }
 
     public function store(Request $request)
@@ -205,9 +209,54 @@ class TraineeController extends Controller
             $traineeDetail->membership_start_date = $startDate;
             $traineeDetail->membership_expiry_date = $expiryDate;
             $traineeDetail->document = $document;
+            $traineeDetail->biometric_pin = trim((string) ($request->biometric_pin ?? '')) ?: null;
+            $traineeDetail->biometric_override = in_array($request->biometric_override, ['auto', 'force_allow', 'force_block'], true)
+                ? $request->biometric_override
+                : 'auto';
             $traineeDetail->parent_id = $orgId;
             $traineeDetail->status = 1;
             $traineeDetail->save();
+
+            // Save initial body measurements (Height, Weight, Chest, Waist, Arms, Thigh, Body Fat) if provided
+            $measurementMap = [
+                'Height' => ['input' => 'height_cm', 'unit' => 'cm'],
+                'Weight' => ['input' => 'weight_kg', 'unit' => 'kg'],
+                'Chest' => ['input' => 'chest_in', 'unit' => 'in'],
+                'Waist' => ['input' => 'waist_in', 'unit' => 'in'],
+                'Arms' => ['input' => 'arms_in', 'unit' => 'in'],
+                'Thigh' => ['input' => 'thigh_in', 'unit' => 'in'],
+                'Fat' => ['input' => 'body_fat_pct', 'unit' => '%'],
+            ];
+            $healthHistory = [];
+            foreach ($measurementMap as $typeLabel => $meta) {
+                $val = trim((string) $request->input($meta['input'], ''));
+                if ($val !== '') {
+                    $healthHistory[] = [
+                        'type' => $typeLabel,
+                        'result' => $val . ' ' . $meta['unit'],
+                    ];
+                }
+            }
+            if (! empty($healthHistory)) {
+                \App\Models\Health::create([
+                    'user_id' => $trainee->id,
+                    'measurement_date' => date('Y-m-d'),
+                    'result' => json_encode($healthHistory),
+                    'notes' => trim((string) $request->input('measurement_notes', '')) ?: __('Initial registration measurements'),
+                    'parent_id' => $orgId,
+                ]);
+            }
+
+            // Queue eSSL remote Finger / Face enrolment if requested
+            $enrollMode = (string) $request->input('biometric_enroll_mode', 'none');
+            if (in_array($enrollMode, ['fingerprint', 'face', 'both'], true)) {
+                try {
+                    $deviceId = $request->filled('biometric_device_id') ? (int) $request->input('biometric_device_id') : null;
+                    app(\App\Services\Biometric\EsslAdmsService::class)->queueBiometricEnrolment($traineeDetail, $enrollMode, $deviceId);
+                } catch (\Throwable $e) {
+                    \Illuminate\Support\Facades\Log::warning('Biometric enrolment queue skipped: ' . $e->getMessage());
+                }
+            }
 
             if ($selectedPlan) {
                 $this->createMembershipInvoice($orgId, $trainee->id, $selectedPlan, $startDate, $expiryDate);

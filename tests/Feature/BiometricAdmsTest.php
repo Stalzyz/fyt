@@ -262,4 +262,37 @@ class BiometricAdmsTest extends TestCase
             'parent_id' => $owner->id,
         ]);
     }
+
+    public function test_remote_finger_and_face_enrolment_queues_adms_commands(): void
+    {
+        $owner = User::factory()->create(['type' => 'owner', 'parent_id' => 1]);
+        $member = User::factory()->create(['type' => 'trainee', 'parent_id' => $owner->id, 'name' => 'Sneha K']);
+
+        $device = BiometricDevice::create([
+            'parent_id' => $owner->id,
+            'name' => 'Reception SpeedFace',
+            'serial_number' => 'ESSLTEST006',
+            'is_active' => true,
+        ]);
+
+        $detail = TraineeDetail::create([
+            'user_id' => $member->id,
+            'trainee_id' => 610,
+            'biometric_pin' => '610',
+            'fitness_goal' => 'Mobility',
+            'membership_plan' => 1,
+            'membership_start_date' => now()->format('Y-m-d'),
+            'membership_expiry_date' => now()->addDays(30)->format('Y-m-d'),
+            'status' => 1,
+            'parent_id' => $owner->id,
+        ]);
+
+        $queued = app(\App\Services\Biometric\EsslAdmsService::class)->queueBiometricEnrolment($detail, 'both', $device->id);
+        $this->assertEquals(2, $queued);
+
+        $poll = $this->get('/iclock/getrequest?SN=ESSLTEST006');
+        $poll->assertStatus(200);
+        $poll->assertSee('ENROLL_FP PIN=610');
+        $poll->assertSee('ENROLL_BIO TYPE=9');
+    }
 }

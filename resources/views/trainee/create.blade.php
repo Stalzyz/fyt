@@ -25,7 +25,29 @@
             }
         }
 
+        function updateLiveBmi() {
+            const h = parseFloat(document.getElementById('height_cm')?.value || '');
+            const w = parseFloat(document.getElementById('weight_kg')?.value || '');
+            const badge = document.getElementById('liveBmiBadge');
+            if (!badge) return;
+            if (h > 50 && w > 10) {
+                const m = h / 100;
+                const bmi = (w / (m * m)).toFixed(1);
+                let cat = 'Normal';
+                if (bmi < 18.5) cat = 'Underweight';
+                else if (bmi >= 25 && bmi < 30) cat = 'Overweight';
+                else if (bmi >= 30) cat = 'Obese';
+                badge.textContent = 'BMI: ' + bmi + ' (' + cat + ')';
+                badge.style.display = 'inline-block';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
         document.addEventListener('DOMContentLoaded', function () {
+            document.getElementById('height_cm')?.addEventListener('input', updateLiveBmi);
+            document.getElementById('weight_kg')?.addEventListener('input', updateLiveBmi);
+            updateLiveBmi();
             const planSelect = document.getElementById('memberPlanSelect');
             const startDateInput = document.getElementById('memberStartDate');
             const startRequiredBadge = document.getElementById('startDateRequiredBadge');
@@ -179,12 +201,112 @@
                 </div>
             </div>
 
+            {{-- 4. Body Measurements & Sizes (Always Visible on Desktop & Mobile) --}}
+            <div class="card mb-3">
+                <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                        <h5 class="mb-0"><i class="ti ti-ruler-measure me-1 text-primary"></i>{{ __('4. Body Measurements & Sizes (Optional)') }}</h5>
+                        <small class="text-muted">{{ __('Record initial height, weight, and body measurements — automatically saved to Health & BMI history.') }}</small>
+                    </div>
+                    <span id="liveBmiBadge" class="badge bg-light-primary text-primary" style="display:none;"></span>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-6 col-md-3">
+                            <label for="height_cm" class="form-label">{{ __('Height (cm)') }}</label>
+                            <input type="number" step="0.1" min="50" max="260" name="height_cm" id="height_cm" value="{{ old('height_cm') }}" class="form-control" placeholder="{{ __('e.g. 175') }}">
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label for="weight_kg" class="form-label">{{ __('Weight (kg)') }}</label>
+                            <input type="number" step="0.1" min="15" max="300" name="weight_kg" id="weight_kg" value="{{ old('weight_kg') }}" class="form-control" placeholder="{{ __('e.g. 72') }}">
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label for="chest_in" class="form-label">{{ __('Chest (in)') }}</label>
+                            <input type="number" step="0.1" min="15" max="80" name="chest_in" id="chest_in" value="{{ old('chest_in') }}" class="form-control" placeholder="{{ __('e.g. 40') }}">
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label for="waist_in" class="form-label">{{ __('Waist (in)') }}</label>
+                            <input type="number" step="0.1" min="15" max="80" name="waist_in" id="waist_in" value="{{ old('waist_in') }}" class="form-control" placeholder="{{ __('e.g. 32') }}">
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label for="arms_in" class="form-label">{{ __('Arms / Biceps (in)') }}</label>
+                            <input type="number" step="0.1" min="5" max="35" name="arms_in" id="arms_in" value="{{ old('arms_in') }}" class="form-control" placeholder="{{ __('e.g. 15') }}">
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label for="thigh_in" class="form-label">{{ __('Thigh (in)') }}</label>
+                            <input type="number" step="0.1" min="10" max="50" name="thigh_in" id="thigh_in" value="{{ old('thigh_in') }}" class="form-control" placeholder="{{ __('e.g. 22') }}">
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label for="body_fat_pct" class="form-label">{{ __('Body Fat (%)') }}</label>
+                            <input type="number" step="0.1" min="2" max="70" name="body_fat_pct" id="body_fat_pct" value="{{ old('body_fat_pct') }}" class="form-control" placeholder="{{ __('e.g. 18') }}">
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label for="measurement_notes" class="form-label">{{ __('Measurement Notes') }}</label>
+                            <input type="text" name="measurement_notes" id="measurement_notes" value="{{ old('measurement_notes') }}" class="form-control" placeholder="{{ __('Optional notes') }}">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- 5. Biometric Door Enrolment: Finger or Face (Optional) --}}
+            <div class="card mb-3">
+                <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                        <h5 class="mb-0"><i class="ti ti-fingerprint me-1 text-primary"></i>{{ __('5. Enrol Member Finger or Face (eSSL Biometric Door)') }}</h5>
+                        <small class="text-muted">{{ __('Trigger instant Finger or Face enrolment on your reception eSSL door device right after saving.') }}</small>
+                    </div>
+                    @if (isset($biometricDevices) && $biometricDevices->isNotEmpty())
+                        <span class="badge bg-light-success text-success">{{ $biometricDevices->count() }} {{ __('Door(s) Connected') }}</span>
+                    @elseif (Route::has('biometric.index'))
+                        <a href="{{ route('biometric.index') }}" class="btn btn-sm btn-outline-primary">{{ __('Connect eSSL Door') }}</a>
+                    @endif
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label for="biometric_enroll_mode" class="form-label">{{ __('Enrol Method') }}</label>
+                            <select name="biometric_enroll_mode" id="biometric_enroll_mode" class="form-select">
+                                <option value="none" {{ old('biometric_enroll_mode', 'none') === 'none' ? 'selected' : '' }}>{{ __('Skip for Now') }}</option>
+                                <option value="fingerprint" {{ old('biometric_enroll_mode') === 'fingerprint' ? 'selected' : '' }}>{{ __('Fingerprint (eSSL)') }}</option>
+                                <option value="face" {{ old('biometric_enroll_mode') === 'face' ? 'selected' : '' }}>{{ __('Face Recognition (eSSL)') }}</option>
+                                <option value="both" {{ old('biometric_enroll_mode') === 'both' ? 'selected' : '' }}>{{ __('Both (Finger + Face)') }}</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="biometric_device_id" class="form-label">{{ __('Target eSSL Door') }}</label>
+                            <select name="biometric_device_id" id="biometric_device_id" class="form-select">
+                                <option value="">{{ __('All Branch Doors') }}</option>
+                                @if (isset($biometricDevices))
+                                    @foreach ($biometricDevices as $dev)
+                                        <option value="{{ $dev->id }}" {{ (string) old('biometric_device_id') === (string) $dev->id ? 'selected' : '' }}>
+                                            {{ $dev->name }} ({{ $dev->isOnline() ? __('Online') : __('Offline') }})
+                                        </option>
+                                    @endforeach
+                                @endif
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="biometric_pin" class="form-label">{{ __('Biometric PIN (Optional)') }}</label>
+                            <input type="text" name="biometric_pin" id="biometric_pin" value="{{ old('biometric_pin') }}" class="form-control" placeholder="{{ __('Auto from Member ID') }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="biometric_override" class="form-label">{{ __('Door Access Rule') }}</label>
+                            <select name="biometric_override" id="biometric_override" class="form-select">
+                                <option value="auto" {{ old('biometric_override', 'auto') === 'auto' ? 'selected' : '' }}>{{ __('Auto (Follow Plan)') }}</option>
+                                <option value="force_allow" {{ old('biometric_override') === 'force_allow' ? 'selected' : '' }}>{{ __('Force Allow (Always Unlock)') }}</option>
+                                <option value="force_block" {{ old('biometric_override') === 'force_block' ? 'selected' : '' }}>{{ __('Force Block (Deny Door)') }}</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             {{-- Progressive Disclosure: Personal Profile, Address & Documents --}}
             <div class="card mb-4">
                 <div class="card-header d-flex justify-content-between align-items-center" style="cursor:pointer;"
                     data-bs-toggle="collapse" data-bs-target="#memberExtraDetails" aria-expanded="false">
                     <div>
-                        <h5 class="mb-0">{{ __('4. Personal Profile, Address & ID Documents (Optional)') }}</h5>
+                        <h5 class="mb-0">{{ __('6. Personal Profile, Address & ID Documents (Optional)') }}</h5>
                         <small class="text-muted">{{ __('Click to expand DOB, gender, address, avatar and KYC upload.') }}</small>
                     </div>
                     <i class="ti ti-chevron-down fs-5"></i>
