@@ -67,6 +67,9 @@ class MemberReceptionCheckinStreakTest extends TestCase
         $response->assertSee('Active Gym Session');
         $response->assertSee('Rest Timer');
         $response->assertSee('Sets &amp; Reps', false);
+        $response->assertSee('exerciseSelect');
+        $response->assertSee('weightKgInput');
+        $response->assertSee('autoRestToggle');
         $response->assertSee('Goal &amp; Clock-Out Alarm', false);
         $response->assertSee('Hydration');
         $response->assertSee('Clock Out Now');
@@ -77,17 +80,18 @@ class MemberReceptionCheckinStreakTest extends TestCase
         $response->assertSee('7-Day Streak');
         $response->assertSee('4 days left');
 
-        // Member taps "Clock Out Now" with session log -> records checked_out_time & saves summary
+        // Member taps "Clock Out Now" with session log -> records checked_out_time & shows share button
         $checkoutResp = $this->post(route('outlet.checkin.submit', ['outlet' => $outlet->id, 'sig' => $sig]), [
             'identifier' => 'karthik.streak@example.com',
             'action' => 'checkout',
-            'session_summary' => '4 sets / 48 reps · 750ml water',
+            'session_summary' => '4 sets / 48 reps · 2,400 kg vol · 750ml water',
         ]);
 
         $checkoutResp->assertStatus(200);
         $checkoutResp->assertSee('Clocked Out');
         $checkoutResp->assertSee('Workout Duration');
-        $checkoutResp->assertSee('4 sets / 48 reps');
+        $checkoutResp->assertSee('2,400 kg vol');
+        $checkoutResp->assertSee('Share on WhatsApp');
 
         $todayAtt = Attendance::where('user_id', $member->id)->where('date', now()->toDateString())->firstOrFail();
         $this->assertNotNull($todayAtt->checked_out_time);
