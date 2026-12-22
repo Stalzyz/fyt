@@ -626,14 +626,23 @@
                                     $userLimitLabel = (int) $subscription->user_limit === 0 ? 'Unlimited' : number_format((int) $subscription->user_limit);
                                     $trainerLimitLabel = (int) $subscription->trainer_limit === 0 ? 'Unlimited' : number_format((int) $subscription->trainer_limit);
                                     $traineeLimitLabel = (int) $subscription->trainee_limit === 0 ? 'Unlimited' : number_format((int) $subscription->trainee_limit);
-                                    $hasCoupons = method_exists($subscription, 'couponCheck') ? $subscription->couponCheck() > 0 : false;
+                                    $multiGymOn = (bool) ($subscription->enabled_multi_gym ?? true);
+                                    $outletLimitLabel = ! $multiGymOn ? '1 (Single Gym)' : ((int) ($subscription->outlet_limit ?? 0) === 0 ? 'Unlimited' : number_format((int) $subscription->outlet_limit));
+                                    $bioOn = (bool) ($subscription->enabled_biometric ?? true);
+                                    $bioLimitLabel = (int) ($subscription->biometric_device_limit ?? 0) === 0 ? 'Unlimited' : number_format((int) $subscription->biometric_device_limit);
+                                    $landingFeatures = \App\Models\Subscription::featureCatalog();
                                 @endphp
                                 <div class="gm-price-card {{ $isFeatured ? 'gm-price-card--featured' : '' }}">
                                     @if ($isFeatured)
                                         <span class="gm-price-tag">Recommended</span>
                                     @endif
                                     <h3 class="gm-price-name">{{ $subscription->title }}</h3>
-                                    <p class="gm-price-desc">Configured Bengrid subscription tier &middot; {{ $subscription->interval }} billing</p>
+                                    <p class="gm-price-desc">
+                                        {{ $subscription->interval }} billing
+                                        @if ((int) ($subscription->trial_days ?? 0) > 0)
+                                            &middot; {{ (int) $subscription->trial_days }}-Day Free Trial
+                                        @endif
+                                    </p>
 
                                     <div class="gm-price-amount">
                                         <span class="gm-price-currency">{{ $currencySymbol }}</span>
@@ -644,24 +653,35 @@
                                     <ul class="gm-price-features">
                                         <li>
                                             <span class="gm-check-icon"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                                            <span><strong>{{ $userLimitLabel }}</strong> Staff / User Limit</span>
+                                            <span><strong>{{ $traineeLimitLabel }}</strong> Members</span>
                                         </li>
                                         <li>
                                             <span class="gm-check-icon"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                                            <span><strong>{{ $trainerLimitLabel }}</strong> Coach / Trainer Limit</span>
+                                            <span><strong>{{ $trainerLimitLabel }}</strong> Coaches &middot; <strong>{{ $userLimitLabel }}</strong> Staff</span>
                                         </li>
                                         <li>
                                             <span class="gm-check-icon"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                                            <span><strong>{{ $traineeLimitLabel }}</strong> Member Limit</span>
+                                            <span><strong>{{ $outletLimitLabel }}</strong> Branches</span>
                                         </li>
-                                        <li class="{{ $subscription->enabled_logged_history ? '' : 'is-disabled' }}">
-                                            <span class="gm-check-icon"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                                            <span>{{ $subscription->enabled_logged_history ? 'Activity & Login History Included' : 'Login History Not Included' }}</span>
-                                        </li>
-                                        <li class="{{ $hasCoupons ? '' : 'is-disabled' }}">
-                                            <span class="gm-check-icon"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
-                                            <span>{{ $hasCoupons ? 'Promotional Coupons Eligible' : 'Standard Rate Plan' }}</span>
-                                        </li>
+                                        @if ($bioOn)
+                                            <li>
+                                                <span class="gm-check-icon"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+                                                <span><strong>{{ $bioLimitLabel }}</strong> eSSL Biometric Doors</span>
+                                            </li>
+                                        @endif
+                                        @foreach ($landingFeatures as $fKey => $fMeta)
+                                            @php $isOn = (bool) ($subscription->{$fKey} ?? true); @endphp
+                                            <li class="{{ $isOn ? '' : 'is-disabled' }}">
+                                                <span class="gm-check-icon">
+                                                    @if ($isOn)
+                                                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                                                    @else
+                                                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                                                    @endif
+                                                </span>
+                                                <span>{{ __($fMeta['label']) }}</span>
+                                            </li>
+                                        @endforeach
                                     </ul>
 
                                     <a href="{{ route('register') }}" class="gm-btn {{ $isFeatured ? 'gm-btn--primary' : 'gm-btn--secondary' }}" style="width: 100%;">

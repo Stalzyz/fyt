@@ -91,7 +91,7 @@ class HomeController extends Controller
 
                 $landingPage = getSettingsValByName('landing_page');
                 if ($landingPage == 'on') {
-                    $subscriptions = Subscription::get();
+                    $subscriptions = Subscription::where('is_public', true)->get();
                     $menus = Page::where('enabled', 1)->get();
                     $FAQs = FAQ::where('enabled', 1)->get();
                     return view('layouts.landing', compact('subscriptions', 'menus', 'FAQs'));
