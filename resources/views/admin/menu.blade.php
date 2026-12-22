@@ -362,8 +362,12 @@
                                         </li>
                                     @endif
                                     @if (Route::has('biometric.index') && Gate::check('manage attendance'))
+                                        @php $bioAllowed = tenantHasFeature('enabled_biometric'); @endphp
                                         <li class="pc-item {{ $routeName === 'biometric.index' ? 'active' : '' }}">
-                                            <a class="pc-link" href="{{ route('biometric.index') }}"><span class="pc-micon"><i class="ti ti-fingerprint"></i></span>{{ __('Biometric Doors') }}</a>
+                                            <a class="pc-link d-flex align-items-center justify-content-between" href="{{ $bioAllowed ? route('biometric.index') : route('subscriptions.index') }}">
+                                                <span><span class="pc-micon"><i class="ti ti-fingerprint"></i></span>{{ __('Biometric Doors') }}</span>
+                                                @if (! $bioAllowed)<i class="ti ti-lock text-warning small"></i>@endif
+                                            </a>
                                         </li>
                                     @endif
                                 </ul>

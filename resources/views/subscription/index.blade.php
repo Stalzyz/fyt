@@ -19,7 +19,7 @@
                         </div>
                         @if (\Auth::user()->type == 'super admin' && Gate::check('create pricing packages'))
                             <div class="col-auto">
-                                <a href="#" class="btn btn-primary customModal" data-size="md"
+                                <a href="#" class="btn btn-primary customModal" data-size="lg"
                                     data-url="{{ route('subscriptions.create') }}" data-title="{{ __('Create Subscription Plan') }}">
                                     <i class="ti ti-circle-plus align-text-bottom"></i> {{ __('Add Package') }}
                                 </a>
@@ -30,16 +30,14 @@
                 <div class="table-responsive">
                     <div class="price-card2">
                         @php
-                            $features = [
-                                __('Trial Period'),
-                                __('User Limit'),
-                                __('Coach Limit'),
-                                __('Member Limit'),
-                                __('Outlet Limit'),
-                                __('Enabled Logged History'),
-                                __('White-Label Portal'),
-                                __('CRM & Automation'),
-                                __('Coupon Applicable'),
+                            $featureCatalog = \App\Models\Subscription::featureCatalog();
+                            $limitRows = [
+                                'trial' => __('Trial Period'),
+                                'user_limit' => __('User Limit'),
+                                'trainer_limit' => __('Coach Limit'),
+                                'trainee_limit' => __('Member Limit'),
+                                'outlet_limit' => __('Branch / Outlet Limit'),
+                                'biometric_device_limit' => __('Biometric Doors Limit'),
                             ];
                         @endphp
                         <table class="table table-striped m-0">
@@ -48,9 +46,14 @@
                                     <th>{{ __('Features') }}</th>
                                     @foreach ($subscriptions as $subscription)
                                         <th>
-                                            <div class="card-body border-start text-center py-5 py-md-5">
-                                                <h3 class="text-primary"><b> {{ $subscription->title }}</b></h3>
-                                                <h3 class="text-muted mb-0 mt-5">
+                                            <div class="card-body border-start text-center py-4">
+                                                <h3 class="text-primary mb-1">
+                                                    <b>{{ $subscription->title }}</b>
+                                                    @if (\Auth::user()->type === 'super admin' && ! ($subscription->is_public ?? true))
+                                                        <span class="badge bg-light-warning text-warning ms-1" style="font-size:11px;">{{ __('Private') }}</span>
+                                                    @endif
+                                                </h3>
+                                                <h3 class="text-muted mb-0 mt-3">
                                                     <b>
                                                         <sup>{{ subscriptionPaymentSettings()['CURRENCY_SYMBOL'] }}</sup>
                                                         {{ $subscription->package_amount }}
@@ -63,86 +66,64 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                @foreach ($features as $feature)
+                                @foreach ($limitRows as $limitKey => $limitLabel)
                                     <tr>
-                                        <td>{{ __($feature) }}</td>
+                                        <td>{{ $limitLabel }}</td>
                                         @foreach ($subscriptions as $subscription)
                                             <td class="text-center">
-                                                @switch($feature)
-                                                    @case(__('Trial Period'))
-                                                        @if ((int) ($subscription->trial_days ?? 0) > 0)
-                                                            <span class="badge text-bg-warning">{{ (int) $subscription->trial_days }} {{ __('Days') }}</span>
-                                                        @elseif ($subscription->interval === 'Trial')
-                                                            <span class="badge text-bg-warning">14 {{ __('Days') }}</span>
-                                                        @else
-                                                            <span class="text-muted">{{ __('None') }}</span>
-                                                        @endif
-                                                    @break
-                                                    @case(__('User Limit'))
-                                                        {{ \App\Models\Subscription::formatLimit($subscription->user_limit) }}
-                                                    @break
-                                                    @case(__('Coach Limit'))
-                                                        {{ \App\Models\Subscription::formatLimit($subscription->trainer_limit) }}
-                                                    @break
-                                                    @case(__('Member Limit'))
-                                                        {{ \App\Models\Subscription::formatLimit($subscription->trainee_limit) }}
-                                                    @break
-                                                    @case(__('Outlet Limit'))
-                                                        {{ \App\Models\Subscription::formatLimit($subscription->outlet_limit ?? 0) }}
-                                                    @break
-
-                                                    @case(__('Enabled Logged History'))
-                                                        @if ($subscription->enabled_logged_history)
-                                                            <div class="bg-success text-white avtar avtar-xs icon">
-                                                                <i class="ti ti-check f-20"></i>
-                                                            </div>
-                                                        @else
-                                                            <div class="bg-danger text-white avtar avtar-xs icon">
-                                                                <i class="ti ti-x f-20"></i>
-                                                            </div>
-                                                        @endif
-                                                    @break
-
-                                                    @case(__('White-Label Portal'))
-                                                        @if (($subscription->enabled_whitelabel ?? 1) == 1)
-                                                            <div class="bg-success text-white avtar avtar-xs icon">
-                                                                <i class="ti ti-check f-20"></i>
-                                                            </div>
-                                                        @else
-                                                            <div class="bg-danger text-white avtar avtar-xs icon">
-                                                                <i class="ti ti-x f-20"></i>
-                                                            </div>
-                                                        @endif
-                                                    @break
-
-                                                    @case(__('CRM & Automation'))
-                                                        @if (($subscription->enabled_automation ?? 1) == 1)
-                                                            <div class="bg-success text-white avtar avtar-xs icon">
-                                                                <i class="ti ti-check f-20"></i>
-                                                            </div>
-                                                        @else
-                                                            <div class="bg-danger text-white avtar avtar-xs icon">
-                                                                <i class="ti ti-x f-20"></i>
-                                                            </div>
-                                                        @endif
-                                                    @break
-
-                                                    @case(__('Coupon Applicable'))
-                                                        @if ($subscription->couponCheck() > 0)
-                                                            <div class="bg-success text-white avtar avtar-xs icon">
-                                                                <i class="ti ti-check f-20"></i>
-                                                            </div>
-                                                        @else
-                                                            <div class="bg-danger text-white avtar avtar-xs icon">
-                                                                <i class="ti ti-x f-20"></i>
-                                                            </div>
-                                                        @endif
-                                                    @break
-                                                @endswitch
+                                                @if ($limitKey === 'trial')
+                                                    @if ((int) ($subscription->trial_days ?? 0) > 0)
+                                                        <span class="badge text-bg-warning">{{ (int) $subscription->trial_days }} {{ __('Days') }}</span>
+                                                    @elseif ($subscription->interval === 'Trial')
+                                                        <span class="badge text-bg-warning">14 {{ __('Days') }}</span>
+                                                    @else
+                                                        <span class="text-muted">{{ __('None') }}</span>
+                                                    @endif
+                                                @elseif ($limitKey === 'outlet_limit' && ! ($subscription->enabled_multi_gym ?? true))
+                                                    <span class="text-muted">1 ({{ __('Single Gym') }})</span>
+                                                @else
+                                                    {{ \App\Models\Subscription::formatLimit($subscription->{$limitKey} ?? 0) }}
+                                                @endif
                                             </td>
                                         @endforeach
                                     </tr>
                                 @endforeach
+
+                                @foreach ($featureCatalog as $fKey => $fMeta)
+                                    <tr>
+                                        <td>{{ __($fMeta['label']) }}</td>
+                                        @foreach ($subscriptions as $subscription)
+                                            <td class="text-center">
+                                                @if (($subscription->{$fKey} ?? true))
+                                                    <div class="bg-success text-white avtar avtar-xs icon">
+                                                        <i class="ti ti-check f-20"></i>
+                                                    </div>
+                                                @else
+                                                    <div class="bg-danger text-white avtar avtar-xs icon">
+                                                        <i class="ti ti-x f-20"></i>
+                                                    </div>
+                                                @endif
+                                            </td>
+                                        @endforeach
+                                    </tr>
+                                @endforeach
+
+                                <tr>
+                                    <td>{{ __('Coupon Applicable') }}</td>
+                                    @foreach ($subscriptions as $subscription)
+                                        <td class="text-center">
+                                            @if ($subscription->couponCheck() > 0)
+                                                <div class="bg-success text-white avtar avtar-xs icon">
+                                                    <i class="ti ti-check f-20"></i>
+                                                </div>
+                                            @else
+                                                <div class="bg-danger text-white avtar avtar-xs icon">
+                                                    <i class="ti ti-x f-20"></i>
+                                                </div>
+                                            @endif
+                                        </td>
+                                    @endforeach
+                                </tr>
 
                             </tbody>
                             <tfoot>

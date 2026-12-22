@@ -68,5 +68,6 @@ class Kernel extends HttpKernel
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'XSS' => \App\Http\Middleware\XSS::class,
         'subscription.api' => \App\Http\Middleware\EnsureMobileSubscriptionActive::class,
+        'package.feature' => \App\Http\Middleware\EnsurePackageFeature::class,
     ];
 }

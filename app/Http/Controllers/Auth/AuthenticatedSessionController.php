@@ -55,6 +55,10 @@ class AuthenticatedSessionController extends Controller
             auth()->logout();
             return redirect()->route('login')->with('error', __('Your account is temporarily inactive. Please contact your administrator to reactivate your account.'));
         }
+        if ($loginUser->type === 'trainee' && ! $loginUser->hasPackageFeature('enabled_member_portal')) {
+            auth()->logout();
+            return redirect()->route('login')->with('error', __('Member self-service portal is not enabled on this gym’s current package. Please contact your gym desk.'));
+        }
         if ($loginUser->type === 'owner'
             && getSettingsValByIdName(1, 'owner_email_verification') === 'on'
             && empty($loginUser->email_verified_at)

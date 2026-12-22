@@ -2428,3 +2428,28 @@ if (!function_exists('userAvatarHtml')) {
         return '<span class="gm-avatar gm-avatar--icon ' . $variant . ' ' . e($sizeClass) . '" title="' . $safeAlt . '" aria-label="' . $safeAlt . '">' . $svg . '</span>';
     }
 }
+
+if (! function_exists('tenantHasFeature')) {
+    function tenantHasFeature(string $featureKey): bool
+    {
+        $user = \Illuminate\Support\Facades\Auth::user();
+        if (! $user) {
+            return true;
+        }
+
+        return $user->hasPackageFeature($featureKey);
+    }
+}
+
+if (! function_exists('tenantEffectiveLimit')) {
+    function tenantEffectiveLimit(string $limitKey): int
+    {
+        $user = \Illuminate\Support\Facades\Auth::user();
+        if (! $user) {
+            return 0;
+        }
+
+        return $user->effectivePackageLimit($limitKey);
+    }
+}
+

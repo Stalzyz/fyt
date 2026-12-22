@@ -14,6 +14,15 @@ class EnsureMobileSubscriptionActive
             return $next($request);
         }
 
+        if (! $user->hasPackageFeature('enabled_mobile_app')) {
+            return response()->json([
+                'success' => false,
+                'feature_locked' => true,
+                'feature' => 'enabled_mobile_app',
+                'message' => __('Mobile app access is not included in your current gym package. Please upgrade your plan.'),
+            ], 403);
+        }
+
         $access = $user->subscriptionAccessState();
         if ($access['state'] === 'active') {
             return $next($request);

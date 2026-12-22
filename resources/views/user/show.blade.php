@@ -41,6 +41,15 @@
                                 {{ __('Packages') }}
                             </a>
                         </li>
+                        @if (\Auth::user()->type === 'super admin' && $user->type === 'owner')
+                            <li class="nav-item">
+                                <a class="nav-link" id="profile-tab-3" data-bs-toggle="tab" href="#profile-3" role="tab"
+                                    aria-selected="false">
+                                    <i class="ti ti-adjustments-horizontal me-1"></i>
+                                    {{ __('Feature & Limit Overrides') }}
+                                </a>
+                            </li>
+                        @endif
                     </ul>
                 </div>
                 <div class="card-body">
@@ -305,6 +314,88 @@
                                 </div>
                             </div>
                         </div>
+
+                        @if (\Auth::user()->type === 'super admin' && $user->type === 'owner')
+                            @php
+                                $ov = is_array($user->feature_overrides) ? $user->feature_overrides : [];
+                                $ovFeatures = $ov['features'] ?? [];
+                                $ovLimits = $ov['limits'] ?? [];
+                                $tenantPlan = $user->subscription ? \App\Models\Subscription::find($user->subscription) : null;
+                                $groupedCatalog = collect(\App\Models\Subscription::featureCatalog())->groupBy('group');
+                            @endphp
+                            <div class="tab-pane" id="profile-3" role="tabpanel" aria-labelledby="profile-tab-3">
+                                <form method="POST" action="{{ route('users.feature_overrides', $user->id) }}">
+                                    @csrf
+                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                                        <div>
+                                            <h5 class="mb-1">{{ __('Per-Tenant Package Overrides for :name', ['name' => $user->name]) }}</h5>
+                                            <p class="text-muted small mb-0">{{ __('Grant or restrict individual modules and bump limits for this gym without creating a custom package.') }}</p>
+                                        </div>
+                                        <button type="submit" class="btn btn-primary btn-sm">
+                                            <i class="ti ti-device-floppy me-1"></i>{{ __('Save Overrides') }}
+                                        </button>
+                                    </div>
+
+                                    <div class="card border mb-3">
+                                        <div class="card-header py-2">
+                                            <h6 class="mb-0">{{ __('Limit Overrides (Leave blank to inherit from plan; 0 = Unlimited)') }}</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row g-3">
+                                                @foreach (\App\Models\Subscription::limitCatalog() as $lKey => $lLabel)
+                                                    @php
+                                                        $planVal = $tenantPlan ? (int) ($tenantPlan->{$lKey} ?? 0) : 0;
+                                                        $curOv = array_key_exists($lKey, $ovLimits) ? $ovLimits[$lKey] : '';
+                                                    @endphp
+                                                    <div class="col-6 col-md-4 col-lg">
+                                                        <label class="form-label small mb-1">{{ __($lLabel) }}</label>
+                                                        <input type="number" min="0" name="limits[{{ $lKey }}]" value="{{ $curOv }}" class="form-control form-control-sm"
+                                                            placeholder="{{ __('Plan:') }} {{ \App\Models\Subscription::formatLimit($planVal) }}">
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row g-3">
+                                        @foreach ($groupedCatalog as $grpName => $grpItems)
+                                            <div class="col-lg-6">
+                                                <div class="card border h-100 mb-0">
+                                                    <div class="card-header py-2">
+                                                        <h6 class="mb-0">{{ __($grpName) }}</h6>
+                                                    </div>
+                                                    <div class="card-body p-2">
+                                                        @foreach ($grpItems as $fKey => $fMeta)
+                                                            @php
+                                                                $planOn = $tenantPlan ? (bool) ($tenantPlan->{$fKey} ?? true) : true;
+                                                                $curMode = 'inherit';
+                                                                if (array_key_exists($fKey, $ovFeatures)) {
+                                                                    $curMode = $ovFeatures[$fKey] ? 'allow' : 'deny';
+                                                                }
+                                                            @endphp
+                                                            <div class="d-flex align-items-center justify-content-between gap-2 py-2 px-2 border-bottom">
+                                                                <div>
+                                                                    <div class="small fw-semibold">{{ __($fMeta['label']) }}</div>
+                                                                    <div class="text-muted" style="font-size:11px;">
+                                                                        {{ __('Plan default:') }}
+                                                                        <span class="{{ $planOn ? 'text-success' : 'text-danger' }}">{{ $planOn ? __('Active') : __('Inactive') }}</span>
+                                                                    </div>
+                                                                </div>
+                                                                <select name="features[{{ $fKey }}]" class="form-select form-select-sm" style="width:140px;">
+                                                                    <option value="inherit" {{ $curMode === 'inherit' ? 'selected' : '' }}>{{ __('Inherit Plan') }}</option>
+                                                                    <option value="allow" {{ $curMode === 'allow' ? 'selected' : '' }}>{{ __('Force ON') }}</option>
+                                                                    <option value="deny" {{ $curMode === 'deny' ? 'selected' : '' }}>{{ __('Force OFF') }}</option>
+                                                                </select>
+                                                            </div>
+                                                        @endforeach
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </form>
+                            </div>
+                        @endif
                     </div>
                 </div>
             </div>

@@ -552,9 +552,11 @@ Route::middleware(['auth', 'XSS'])->group(function () {
     Route::post('outlets/{id}/qr/regenerate', [\App\Http\Controllers\OutletCheckinController::class, 'regenerate'])->name('outlets.qr.regenerate');
 
     // White-Label Settings, Website Login Embed & CRM Webhooks
-    Route::get('whitelabel', [\App\Http\Controllers\WhiteLabelController::class, 'index'])->name('whitelabel.index');
-    Route::post('whitelabel', [\App\Http\Controllers\WhiteLabelController::class, 'update'])->name('whitelabel.update');
-    Route::post('whitelabel/webhook-token/regenerate', [\App\Http\Controllers\WhiteLabelController::class, 'regenerateWebhookToken'])->name('whitelabel.webhook.regenerate');
+    Route::middleware(['package.feature:enabled_whitelabel'])->group(function () {
+        Route::get('whitelabel', [\App\Http\Controllers\WhiteLabelController::class, 'index'])->name('whitelabel.index');
+        Route::post('whitelabel', [\App\Http\Controllers\WhiteLabelController::class, 'update'])->name('whitelabel.update');
+        Route::post('whitelabel/webhook-token/regenerate', [\App\Http\Controllers\WhiteLabelController::class, 'regenerateWebhookToken'])->name('whitelabel.webhook.regenerate');
+    });
 
     Route::post('trainees-import-csv', [\App\Http\Controllers\TraineeController::class, 'importCsv'])->name('trainees.import');
     Route::post('contact/{id}/convert', [\App\Http\Controllers\ContactController::class, 'convertToMember'])->name('contact.convert');
@@ -565,7 +567,7 @@ Route::prefix('app')->middleware(['auth', 'XSS'])->group(function () {
     Route::prefix('communication')->group(function () {
         Route::get('/', fn () => redirect()->route('automation.index'));
 
-        Route::prefix('whatsapp')->group(function () {
+        Route::prefix('whatsapp')->middleware(['package.feature:enabled_whatsapp'])->group(function () {
             Route::get('/settings', [\App\Http\Controllers\Communication\WhatsAppSettingsController::class, 'index'])->name('communication.whatsapp.settings');
             Route::post('/settings', [\App\Http\Controllers\Communication\WhatsAppSettingsController::class, 'store'])->name('communication.whatsapp.store');
             Route::post('/settings/{account}/verify', [\App\Http\Controllers\Communication\WhatsAppSettingsController::class, 'verify'])->name('communication.whatsapp.verify');
@@ -590,7 +592,7 @@ Route::prefix('app')->middleware(['auth', 'XSS'])->group(function () {
         Route::get('/logs', [\App\Http\Controllers\Communication\AutomationController::class, 'communicationLogs'])->name('communication.logs');
     });
 
-    Route::prefix('automation')->group(function () {
+    Route::prefix('automation')->middleware(['package.feature:enabled_automation'])->group(function () {
         Route::get('/', [\App\Http\Controllers\Communication\AutomationController::class, 'index'])->name('automation.index');
         Route::get('/events', [\App\Http\Controllers\Communication\AutomationController::class, 'events'])->name('automation.events');
         Route::post('/', [\App\Http\Controllers\Communication\AutomationController::class, 'store'])->name('automation.store');
@@ -615,7 +617,7 @@ Route::prefix('app')->middleware(['auth', 'XSS'])->group(function () {
     });
 
     // ------------------------------- eSSL Biometric Doors -------------------------------
-    Route::prefix('biometric-doors')->group(function () {
+    Route::prefix('biometric-doors')->middleware(['package.feature:enabled_biometric'])->group(function () {
         Route::get('/', [\App\Http\Controllers\BiometricDeviceController::class, 'index'])->name('biometric.index');
         Route::post('/', [\App\Http\Controllers\BiometricDeviceController::class, 'store'])->name('biometric.store');
         Route::put('/{device}', [\App\Http\Controllers\BiometricDeviceController::class, 'update'])->name('biometric.update');
@@ -626,6 +628,10 @@ Route::prefix('app')->middleware(['auth', 'XSS'])->group(function () {
         Route::post('/sync-expiry', [\App\Http\Controllers\BiometricDeviceController::class, 'syncExpiry'])->name('biometric.sync_expiry');
         Route::post('/member/{user}', [\App\Http\Controllers\BiometricDeviceController::class, 'updateMemberAccess'])->name('biometric.member.update');
     });
+
+    // Super Admin Per-Tenant Package Feature & Limit Overrides
+    Route::post('/tenants/{user}/feature-overrides', [\App\Http\Controllers\UserController::class, 'updateFeatureOverrides'])
+        ->name('users.feature_overrides');
 });
 
 // eSSL / ZKTeco ADMS Cloud Push Protocol Endpoints (No auth/CSRF; tenant-isolated by device SN)

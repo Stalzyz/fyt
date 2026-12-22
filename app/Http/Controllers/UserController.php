@@ -375,4 +375,38 @@ class UserController extends Controller
             'name' => $target->name,
         ]));
     }
+
+    public function updateFeatureOverrides(Request $request, User $user)
+    {
+        if (Auth::user()?->type !== 'super admin') {
+            return redirect()->back()->with('error', __('Permission Denied.'));
+        }
+
+        $featureOverrides = [];
+        $submittedFeatures = $request->input('features', []);
+        foreach (array_keys(\App\Models\Subscription::featureCatalog()) as $key) {
+            $mode = $submittedFeatures[$key] ?? 'inherit';
+            if ($mode === 'allow') {
+                $featureOverrides[$key] = true;
+            } elseif ($mode === 'deny') {
+                $featureOverrides[$key] = false;
+            }
+        }
+
+        $limitOverrides = [];
+        $submittedLimits = $request->input('limits', []);
+        foreach (array_keys(\App\Models\Subscription::limitCatalog()) as $limitKey) {
+            $raw = $submittedLimits[$limitKey] ?? '';
+            if ($raw !== '' && $raw !== null && is_numeric($raw)) {
+                $limitOverrides[$limitKey] = max(0, (int) $raw);
+            }
+        }
+
+        $user->feature_overrides = (empty($featureOverrides) && empty($limitOverrides))
+            ? null
+            : ['features' => $featureOverrides, 'limits' => $limitOverrides];
+        $user->save();
+
+        return redirect()->back()->with('success', __('Package feature & limit overrides updated for :name.', ['name' => $user->name]));
+    }
 }

@@ -24,10 +24,14 @@ class OutletController extends Controller
         if ($owner && $owner->isSubscriptionExpired()) {
             return redirect()->back()->withInput()->with('error', __('Your trial or subscription plan has ended. Please renew or upgrade your plan to add outlets.'));
         }
-        $subscription = $owner ? \App\Models\Subscription::find($owner->subscription) : null;
-        $outletLimit = (int) ($subscription->outlet_limit ?? 0);
-        if ($subscription && $outletLimit > 0 && Outlet::forOrganization($orgId)->count() >= $outletLimit) {
-            return redirect()->back()->withInput()->with('error', __('Your outlet limit is reached. Please upgrade your subscription.'));
+        $outletLimit = $owner ? $owner->effectivePackageLimit('outlet_limit') : 0;
+        $currentCount = Outlet::forOrganization($orgId)->count();
+        if ($outletLimit > 0 && $currentCount >= $outletLimit) {
+            $msg = ($owner && ! $owner->hasPackageFeature('enabled_multi_gym'))
+                ? __('Multiple gym / branch management is not included in your current package. Upgrade your plan to add more branches.')
+                : __('Your branch limit (:limit) is reached. Please upgrade your subscription.', ['limit' => $outletLimit]);
+
+            return redirect()->back()->withInput()->with('error', $msg);
         }
 
         $data = $request->validate([

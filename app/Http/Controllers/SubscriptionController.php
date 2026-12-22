@@ -16,7 +16,17 @@ class SubscriptionController extends Controller
     public function index()
     {
         if (\Auth::user()->can('manage pricing packages')) {
-            $subscriptions = Subscription::get();
+            if (\Auth::user()->type === 'super admin') {
+                $subscriptions = Subscription::get();
+            } else {
+                $currentPlanId = (int) (\Auth::user()->subscription ?? 0);
+                $subscriptions = Subscription::where(function ($q) use ($currentPlanId) {
+                    $q->where('is_public', true);
+                    if ($currentPlanId > 0) {
+                        $q->orWhere('id', $currentPlanId);
+                    }
+                })->get();
+            }
 
             return view('subscription.index', compact('subscriptions'));
         } else {
@@ -64,9 +74,11 @@ class SubscriptionController extends Controller
             $subscription->trainer_limit = max(0, (int) $request->trainer_limit);
             $subscription->trainee_limit = max(0, (int) $request->trainee_limit);
             $subscription->outlet_limit = max(0, (int) ($request->outlet_limit ?? 0));
-            $subscription->enabled_logged_history = isset($request->enabled_logged_history) ? 1 : 0;
-            $subscription->enabled_whitelabel = isset($request->enabled_whitelabel) ? 1 : 0;
-            $subscription->enabled_automation = isset($request->enabled_automation) ? 1 : 0;
+            $subscription->biometric_device_limit = max(0, (int) ($request->biometric_device_limit ?? 0));
+            $subscription->is_public = $request->boolean('is_public', true);
+            foreach (array_keys(Subscription::featureCatalog()) as $featureKey) {
+                $subscription->{$featureKey} = $request->has($featureKey) ? 1 : 0;
+            }
             $subscription->save();
 
             return redirect()->route('subscriptions.index')->with('success', __('Subscription successfully created.'));
@@ -131,9 +143,11 @@ class SubscriptionController extends Controller
             $subscription->trainer_limit = max(0, (int) $request->trainer_limit);
             $subscription->trainee_limit = max(0, (int) $request->trainee_limit);
             $subscription->outlet_limit = max(0, (int) ($request->outlet_limit ?? 0));
-            $subscription->enabled_logged_history = isset($request->enabled_logged_history) ? 1 : 0;
-            $subscription->enabled_whitelabel = isset($request->enabled_whitelabel) ? 1 : 0;
-            $subscription->enabled_automation = isset($request->enabled_automation) ? 1 : 0;
+            $subscription->biometric_device_limit = max(0, (int) ($request->biometric_device_limit ?? 0));
+            $subscription->is_public = $request->boolean('is_public', true);
+            foreach (array_keys(Subscription::featureCatalog()) as $featureKey) {
+                $subscription->{$featureKey} = $request->has($featureKey) ? 1 : 0;
+            }
             $subscription->save();
 
             return redirect()->route('subscriptions.index')->with('success', __('Subscription successfully updated.'));

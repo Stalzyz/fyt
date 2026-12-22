@@ -61,6 +61,15 @@ class BiometricDeviceController extends Controller
             return redirect()->back()->with('error', __('Permission Denied.'));
         }
 
+        $owner = Auth::user()->resolveTenantOwner();
+        $deviceLimit = $owner ? $owner->effectivePackageLimit('biometric_device_limit') : 0;
+        if ($deviceLimit > 0 && BiometricDevice::where('parent_id', parentId())->count() >= $deviceLimit) {
+            return redirect()->back()->withInput()->with(
+                'error',
+                __('Your biometric door limit (:limit) is reached. Upgrade your plan to connect more eSSL devices.', ['limit' => $deviceLimit])
+            );
+        }
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'model' => ['nullable', 'string', 'max:80'],

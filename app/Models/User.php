@@ -34,7 +34,8 @@ class User extends Authenticatable
         'is_active',
         'email_verified_at',
         'twofa_secret',
-        'code'
+        'code',
+        'feature_overrides',
     ];
 
 
@@ -46,7 +47,65 @@ class User extends Authenticatable
 
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'feature_overrides' => 'array',
     ];
+
+    public function resolveTenantOwner(): self
+    {
+        if (in_array($this->type, ['super admin', 'owner'], true)) {
+            return $this;
+        }
+
+        return self::find($this->parent_id) ?? $this;
+    }
+
+    public function hasPackageFeature(string $featureKey): bool
+    {
+        if ($this->type === 'super admin') {
+            return true;
+        }
+
+        $owner = $this->resolveTenantOwner();
+        $overrides = is_array($owner->feature_overrides) ? $owner->feature_overrides : [];
+
+        if (isset($overrides['features']) && array_key_exists($featureKey, $overrides['features']) && $overrides['features'][$featureKey] !== null) {
+            return (bool) $overrides['features'][$featureKey];
+        }
+
+        $plan = $owner->subscription ? Subscription::find($owner->subscription) : null;
+        if (! $plan) {
+            return true;
+        }
+
+        $val = $plan->{$featureKey} ?? true;
+
+        return (bool) $val;
+    }
+
+    public function effectivePackageLimit(string $limitKey): int
+    {
+        if ($this->type === 'super admin') {
+            return 0;
+        }
+
+        $owner = $this->resolveTenantOwner();
+        $overrides = is_array($owner->feature_overrides) ? $owner->feature_overrides : [];
+
+        if ($limitKey === 'outlet_limit' && ! $owner->hasPackageFeature('enabled_multi_gym')) {
+            return 1;
+        }
+
+        if (isset($overrides['limits']) && array_key_exists($limitKey, $overrides['limits']) && $overrides['limits'][$limitKey] !== null && $overrides['limits'][$limitKey] !== '') {
+            return max(0, (int) $overrides['limits'][$limitKey]);
+        }
+
+        $plan = $owner->subscription ? Subscription::find($owner->subscription) : null;
+        if (! $plan) {
+            return 0;
+        }
+
+        return max(0, (int) ($plan->{$limitKey} ?? 0));
+    }
 
     public function canImpersonate()
     {
