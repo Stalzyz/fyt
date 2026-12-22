@@ -321,7 +321,7 @@
                                 $ovFeatures = $ov['features'] ?? [];
                                 $ovLimits = $ov['limits'] ?? [];
                                 $tenantPlan = $user->subscription ? \App\Models\Subscription::find($user->subscription) : null;
-                                $groupedCatalog = collect(\App\Models\Subscription::featureCatalog())->groupBy('group');
+                                $groupedCatalog = collect(\App\Models\Subscription::featureCatalog())->groupBy('group', true);
                             @endphp
                             <div class="tab-pane" id="profile-3" role="tabpanel" aria-labelledby="profile-tab-3">
                                 <form method="POST" action="{{ route('users.feature_overrides', $user->id) }}">

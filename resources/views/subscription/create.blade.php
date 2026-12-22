@@ -58,7 +58,7 @@
         </div>
 
         @php
-            $groupedFeatures = collect(\App\Models\Subscription::featureCatalog())->groupBy('group');
+            $groupedFeatures = collect(\App\Models\Subscription::featureCatalog())->groupBy('group', true);
         @endphp
         @foreach ($groupedFeatures as $groupName => $items)
             <div class="col-12">

@@ -108,6 +108,13 @@ class PackageFeatureControlsTest extends TestCase
         $plan->refresh();
         $this->assertTrue((bool) $plan->enabled_biometric);
         $this->assertFalse((bool) $plan->enabled_whitelabel);
+
+        // Verify the rendered Edit modal HTML uses real feature keys (not numeric 0, 1, 2)
+        $editHtml = $this->actingAs($superAdmin)->get(route('subscriptions.edit', \Illuminate\Support\Facades\Crypt::encrypt($plan->id)));
+        $editHtml->assertStatus(200);
+        $editHtml->assertSee('name="enabled_biometric"', false);
+        $editHtml->assertSee('name="enabled_whitelabel"', false);
+        $editHtml->assertDontSee('name="0"', false);
     }
 
     public function test_super_admin_per_tenant_overrides_force_allow_and_bump_limits(): void
