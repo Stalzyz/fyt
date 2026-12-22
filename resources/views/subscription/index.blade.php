@@ -155,20 +155,20 @@
                                                 @endif
                                             @endif
 
-                                    {!! Form::open(['method' => 'DELETE', 'route' => ['subscriptions.destroy', encrypt($subscription->id)]]) !!}
                                     @can('edit pricing packages')
-                                        <a class="btn btn-icon btn-link-secondary customModal" data-bs-toggle="tooltip"
+                                        <a class="btn btn-icon btn-link-secondary customModal" data-size="lg" data-bs-toggle="tooltip"
                                             data-bs-original-title="{{ __('Edit') }}" href="#"
                                             data-url="{{ route('subscriptions.edit', encrypt($subscription->id)) }}"
                                             data-title="{{ __('Edit Package') }}"> <i data-feather="edit"></i></a>
                                     @endcan
                                     @if ($subscription->id != 1)
                                         @can('delete pricing packages')
-                                            <a class="btn btn-icon btn-link-danger confirm_dialog" data-bs-toggle="tooltip"
-                                                data-bs-original-title="{{ __('Detete') }}" href="#"> <i
-                                                    data-feather="trash-2"></i></a>
+                                            {!! Form::open(['method' => 'DELETE', 'route' => ['subscriptions.destroy', encrypt($subscription->id)], 'class' => 'd-inline']) !!}
+                                                <a class="btn btn-icon btn-link-danger confirm_dialog" data-bs-toggle="tooltip"
+                                                    data-bs-original-title="{{ __('Delete') }}" href="#"> <i
+                                                        data-feather="trash-2"></i></a>
+                                            {!! Form::close() !!}
                                         @endcan
-                                        {!! Form::close() !!}
                                     @endif
 
                                     </td>

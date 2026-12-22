@@ -67,6 +67,7 @@
                     @foreach ($items as $key => $meta)
                         <div class="col-md-6">
                             <div class="form-check form-switch custom-switch-v1">
+                                <input type="hidden" name="{{ $key }}" value="0">
                                 <input type="checkbox" class="form-check-input" name="{{ $key }}" id="edit_{{ $key }}" value="1" {{ ($subscription->{$key} ?? true) ? 'checked' : '' }}>
                                 <label class="form-check-label small" for="edit_{{ $key }}">{{ __($meta['label']) }}</label>
                             </div>

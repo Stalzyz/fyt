@@ -38,6 +38,7 @@ class Kernel extends HttpKernel
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
             \App\Http\Middleware\EnsureSubscriptionActive::class,
             \App\Http\Middleware\EnforceRoleWorkspace::class,
+            \App\Http\Middleware\EnsurePackageFeature::class,
         ],
 
         'api' => [

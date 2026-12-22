@@ -45,7 +45,7 @@ class SubscriptionController extends Controller
 
     public function store(Request $request)
     {
-        if (\Auth::user()->can('create pricing packages')) {
+        if (\Auth::user()->type === 'super admin' || \Auth::user()->can('create pricing packages')) {
             $validator = \Validator::make(
                 $request->all(),
                 [
@@ -77,7 +77,7 @@ class SubscriptionController extends Controller
             $subscription->biometric_device_limit = max(0, (int) ($request->biometric_device_limit ?? 0));
             $subscription->is_public = $request->boolean('is_public', true);
             foreach (array_keys(Subscription::featureCatalog()) as $featureKey) {
-                $subscription->{$featureKey} = $request->has($featureKey) ? 1 : 0;
+                $subscription->{$featureKey} = $request->boolean($featureKey) ? 1 : 0;
             }
             $subscription->save();
 
@@ -112,10 +112,10 @@ class SubscriptionController extends Controller
     }
 
 
-    public function update(Request $request, subscription $subscription)
+    public function update(Request $request, Subscription $subscription)
     {
 
-        if (\Auth::user()->can('edit pricing packages')) {
+        if (\Auth::user()->type === 'super admin' || \Auth::user()->can('edit pricing packages')) {
             $validator = \Validator::make(
                 $request->all(),
                 [
@@ -146,7 +146,7 @@ class SubscriptionController extends Controller
             $subscription->biometric_device_limit = max(0, (int) ($request->biometric_device_limit ?? 0));
             $subscription->is_public = $request->boolean('is_public', true);
             foreach (array_keys(Subscription::featureCatalog()) as $featureKey) {
-                $subscription->{$featureKey} = $request->has($featureKey) ? 1 : 0;
+                $subscription->{$featureKey} = $request->boolean($featureKey) ? 1 : 0;
             }
             $subscription->save();
 

@@ -384,19 +384,21 @@
                         @endif
 
                         @if (Gate::check('manage contact'))
+                            @php $crmAllowed = tenantHasFeature('enabled_crm_leads'); @endphp
                             <li class="pc-item {{ str_starts_with($routeName, 'contact.') ? 'active' : '' }}">
-                                <a href="{{ route('contact.index') }}" class="pc-link">
-                                    <span class="pc-micon"><i class="ti ti-phone"></i></span>
-                                    <span class="pc-mtext">{{ __('Enquiries & Leads') }}</span>
+                                <a href="{{ $crmAllowed ? route('contact.index') : route('subscriptions.index') }}" class="pc-link d-flex align-items-center justify-content-between">
+                                    <span><span class="pc-micon"><i class="ti ti-phone"></i></span><span class="pc-mtext">{{ __('Enquiries & Leads') }}</span></span>
+                                    @if (! $crmAllowed)<i class="ti ti-lock text-warning small"></i>@endif
                                 </a>
                             </li>
                         @endif
 
                         @if (Gate::check('manage class'))
+                            @php $classesAllowed = tenantHasFeature('enabled_classes'); @endphp
                             <li class="pc-item {{ str_starts_with($routeName, 'classes.') ? 'active' : '' }}">
-                                <a href="{{ route('classes.index') }}" class="pc-link">
-                                    <span class="pc-micon"><i class="ti ti-calendar"></i></span>
-                                    <span class="pc-mtext">{{ __('Classes & Schedule') }}</span>
+                                <a href="{{ $classesAllowed ? route('classes.index') : route('subscriptions.index') }}" class="pc-link d-flex align-items-center justify-content-between">
+                                    <span><span class="pc-micon"><i class="ti ti-calendar"></i></span><span class="pc-mtext">{{ __('Classes & Schedule') }}</span></span>
+                                    @if (! $classesAllowed)<i class="ti ti-lock text-warning small"></i>@endif
                                 </a>
                             </li>
                         @endif
@@ -502,8 +504,12 @@
                                         </li>
                                     @endif
                                     @if (Gate::check('manage expense'))
+                                        @php $expAllowed = tenantHasFeature('enabled_expenses'); @endphp
                                         <li class="pc-item {{ str_starts_with($routeName, 'expense.') ? 'active' : '' }}">
-                                            <a class="pc-link" href="{{ route('expense.index') }}"><span class="pc-micon"><i class="ti ti-cash"></i></span>{{ __('Expenses') }}</a>
+                                            <a class="pc-link d-flex align-items-center justify-content-between" href="{{ $expAllowed ? route('expense.index') : route('subscriptions.index') }}">
+                                                <span><span class="pc-micon"><i class="ti ti-cash"></i></span>{{ __('Expenses') }}</span>
+                                                @if (! $expAllowed)<i class="ti ti-lock text-warning small"></i>@endif
+                                            </a>
                                         </li>
                                     @endif
                                     @if (Gate::check('manage finance type'))
@@ -559,10 +565,11 @@
                         </li>
 
                         @if (Gate::check('manage automation'))
+                            @php $autoAllowed = tenantHasFeature('enabled_automation'); @endphp
                             <li class="pc-item {{ request()->is('app/automation*') ? 'active' : '' }}">
-                                <a href="{{ route('automation.index') }}" class="pc-link">
-                                    <span class="pc-micon"><i class="ti ti-bolt"></i></span>
-                                    <span class="pc-mtext">{{ __('Automation Studio') }}</span>
+                                <a href="{{ $autoAllowed ? route('automation.index') : route('subscriptions.index') }}" class="pc-link d-flex align-items-center justify-content-between">
+                                    <span><span class="pc-micon"><i class="ti ti-bolt"></i></span><span class="pc-mtext">{{ __('Automation Studio') }}</span></span>
+                                    @if (! $autoAllowed)<i class="ti ti-lock text-warning small"></i>@endif
                                 </a>
                             </li>
                         @endif
@@ -579,11 +586,18 @@
                                 </a>
                                 <ul class="pc-submenu" style="display: {{ $isCommsOpen ? 'block' : 'none' }}">
                                     @if (Gate::check('manage whatsapp'))
+                                        @php $waAllowed = tenantHasFeature('enabled_whatsapp'); @endphp
                                         <li class="pc-item {{ request()->is('app/communication/whatsapp/settings*') ? 'active' : '' }}">
-                                            <a class="pc-link" href="{{ route('communication.whatsapp.settings') }}"><span class="pc-micon"><i class="ti ti-brand-whatsapp"></i></span>{{ __('WhatsApp API') }}</a>
+                                            <a class="pc-link d-flex align-items-center justify-content-between" href="{{ $waAllowed ? route('communication.whatsapp.settings') : route('subscriptions.index') }}">
+                                                <span><span class="pc-micon"><i class="ti ti-brand-whatsapp"></i></span>{{ __('WhatsApp API') }}</span>
+                                                @if (! $waAllowed)<i class="ti ti-lock text-warning small"></i>@endif
+                                            </a>
                                         </li>
                                         <li class="pc-item {{ request()->is('app/communication/whatsapp/templates*') ? 'active' : '' }}">
-                                            <a class="pc-link" href="{{ route('communication.whatsapp.templates') }}"><span class="pc-micon"><i class="ti ti-file-text"></i></span>{{ __('WhatsApp Templates') }}</a>
+                                            <a class="pc-link d-flex align-items-center justify-content-between" href="{{ $waAllowed ? route('communication.whatsapp.templates') : route('subscriptions.index') }}">
+                                                <span><span class="pc-micon"><i class="ti ti-file-text"></i></span>{{ __('WhatsApp Templates') }}</span>
+                                                @if (! $waAllowed)<i class="ti ti-lock text-warning small"></i>@endif
+                                            </a>
                                         </li>
                                     @endif
                                     @if (Gate::check('manage email templates'))
@@ -640,13 +654,21 @@
                                         </li>
                                     @endif
                                     @if (Gate::check('manage role'))
+                                        @php $rolesAllowed = tenantHasFeature('enabled_custom_roles'); @endphp
                                         <li class="pc-item {{ in_array($routeName, ['role.index', 'role.create', 'role.edit']) ? 'active' : '' }}">
-                                            <a class="pc-link" href="{{ route('role.index') }}"><span class="pc-micon"><i class="ti ti-key"></i></span>{{ __('Roles & Permissions') }}</a>
+                                            <a class="pc-link d-flex align-items-center justify-content-between" href="{{ $rolesAllowed ? route('role.index') : route('subscriptions.index') }}">
+                                                <span><span class="pc-micon"><i class="ti ti-key"></i></span>{{ __('Roles & Permissions') }}</span>
+                                                @if (! $rolesAllowed)<i class="ti ti-lock text-warning small"></i>@endif
+                                            </a>
                                         </li>
                                     @endif
-                                    @if (($pricing_feature_settings == 'off' || ($subscription && $subscription->enabled_logged_history == 1)) && Gate::check('manage logged history'))
+                                    @if (Gate::check('manage logged history'))
+                                        @php $logAllowed = tenantHasFeature('enabled_logged_history'); @endphp
                                         <li class="pc-item {{ $routeName === 'logged.history' ? 'active' : '' }}">
-                                            <a class="pc-link" href="{{ route('logged.history') }}"><span class="pc-micon"><i class="ti ti-history"></i></span>{{ __('Activity Log') }}</a>
+                                            <a class="pc-link d-flex align-items-center justify-content-between" href="{{ $logAllowed ? route('logged.history') : route('subscriptions.index') }}">
+                                                <span><span class="pc-micon"><i class="ti ti-history"></i></span>{{ __('Activity Log') }}</span>
+                                                @if (! $logAllowed)<i class="ti ti-lock text-warning small"></i>@endif
+                                            </a>
                                         </li>
                                     @endif
                                 </ul>

@@ -45,6 +45,69 @@ class PackageFeatureControlsTest extends TestCase
         // Middleware blocks direct access to Biometric Doors & White-Label
         $this->actingAs($owner)->get('/app/biometric-doors')->assertRedirect(route('subscriptions.index'));
         $this->actingAs($owner)->get('/whitelabel')->assertRedirect(route('subscriptions.index'));
+
+        // Turn off CRM Leads, Classes & Expenses on package -> global middleware blocks them too
+        $starter->enabled_crm_leads = false;
+        $starter->enabled_classes = false;
+        $starter->enabled_expenses = false;
+        $starter->save();
+
+        $this->actingAs($owner)->get(route('contact.index'))->assertRedirect(route('subscriptions.index'));
+        $this->actingAs($owner)->get(route('classes.index'))->assertRedirect(route('subscriptions.index'));
+        $this->actingAs($owner)->get(route('expense.index'))->assertRedirect(route('subscriptions.index'));
+    }
+
+    public function test_subscription_update_persists_toggled_off_and_back_on_switches(): void
+    {
+        $superAdmin = User::where('type', 'super admin')->first()
+            ?: User::factory()->create(['type' => 'super admin', 'parent_id' => 0]);
+
+        $plan = Subscription::create([
+            'title' => 'Toggle Test Plan',
+            'package_amount' => 1499,
+            'interval' => 'Monthly',
+            'user_limit' => 5,
+            'trainer_limit' => 5,
+            'trainee_limit' => 200,
+            'outlet_limit' => 2,
+            'biometric_device_limit' => 1,
+            'is_public' => true,
+            'enabled_biometric' => true,
+            'enabled_multi_gym' => true,
+            'enabled_whitelabel' => true,
+        ]);
+
+        // Submit PUT with biometric & whitelabel explicitly set to 0 (unchecked hidden input)
+        $payload = [
+            'title' => 'Toggle Test Plan',
+            'package_amount' => 1499,
+            'interval' => 'Monthly',
+            'trial_days' => 7,
+            'user_limit' => 5,
+            'trainer_limit' => 5,
+            'trainee_limit' => 200,
+            'outlet_limit' => 2,
+            'biometric_device_limit' => 1,
+            'is_public' => '1',
+            'enabled_biometric' => '0',
+            'enabled_whitelabel' => '0',
+            'enabled_multi_gym' => '1',
+        ];
+
+        $this->actingAs($superAdmin)->put(route('subscriptions.update', $plan->id), $payload)->assertRedirect(route('subscriptions.index'));
+
+        $plan->refresh();
+        $this->assertFalse((bool) $plan->enabled_biometric);
+        $this->assertFalse((bool) $plan->enabled_whitelabel);
+        $this->assertTrue((bool) $plan->enabled_multi_gym);
+
+        // Turn biometric back ON and confirm it persists as true
+        $payload['enabled_biometric'] = '1';
+        $this->actingAs($superAdmin)->put(route('subscriptions.update', $plan->id), $payload)->assertRedirect(route('subscriptions.index'));
+
+        $plan->refresh();
+        $this->assertTrue((bool) $plan->enabled_biometric);
+        $this->assertFalse((bool) $plan->enabled_whitelabel);
     }
 
     public function test_super_admin_per_tenant_overrides_force_allow_and_bump_limits(): void
