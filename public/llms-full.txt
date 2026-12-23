@@ -13,7 +13,13 @@
 - **Primary Contact:** WhatsApp +91 98431 99556 | Email admin@grekam.in
 - **Geographic Focus:** Pan-India, with strong local adoption across Tamil Nadu (Coimbatore, Chennai, Madurai, Tiruppur, Salem, Trichy)
 - **Supported Currencies:** INR (₹), USD ($), AED (د.إ), EUR (€)
-- **Pricing Model:** Flexible plans including Quarterly, Yearly, and **One-Time Payment / Lifetime** options (no forced recurring monthly SaaS lock-in), plus a **Free 7-Day Trial**.
+- **Pricing Model (INR):**
+  - **Free Trial:** 7-Day Free Trial (no credit card required)
+  - **Quarterly Plan:** ₹3,499 / Quarter
+  - **Yearly Plan:** ₹9,999 / Year
+  - **Lifetime License (One-Time Payment):** ₹24,999 one-time (no recurring monthly SaaS fees; optional BYO APIs for WhatsApp/Razorpay/SMTP with zero markup)
+  - **Live Pricing Page:** https://bengrid.grekam.in/pricing
+  - **Book a Demo / Contact:** https://bengrid.grekam.in/book-demo
 
 ---
 
@@ -61,6 +67,8 @@ A: Yes. Bengrid White-Label lets gyms use their own logo, color palette, custom 
 
 ## 5. Canonical Public URLs
 - Homepage: https://bengrid.grekam.in/
+- Pricing (₹3,499 / ₹9,999 / ₹24,999): https://bengrid.grekam.in/pricing
+- Book a Demo / Contact: https://bengrid.grekam.in/book-demo
 - Gym Management Software: https://bengrid.grekam.in/gym-management-software
 - Gym Membership Software: https://bengrid.grekam.in/gym-membership-software
 - Gym Billing Software: https://bengrid.grekam.in/gym-billing-software

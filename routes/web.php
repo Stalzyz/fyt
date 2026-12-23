@@ -56,6 +56,8 @@ Route::get('/sitemap.xml', [\App\Http\Controllers\SeoPagesController::class, 'si
 Route::get('/resources', [\App\Http\Controllers\SeoPagesController::class, 'resourcesIndex'])->name('seo.resources');
 Route::get('/resources/{slug}', [\App\Http\Controllers\SeoPagesController::class, 'guideShow'])->name('seo.guide');
 foreach ([
+    'pricing',
+    'book-demo',
     'gym-management-software',
     'gym-membership-software',
     'gym-billing-software',

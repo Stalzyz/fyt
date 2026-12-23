@@ -195,6 +195,46 @@ class SeoPagesController extends Controller
                     ['q' => 'Can I try Bengrid before paying?', 'a' => 'Yes. You can start with a free 7-day trial at bengrid.grekam.in with full onboarding support.'],
                 ],
             ],
+            'pricing' => [
+                'slug' => 'pricing',
+                'title' => 'Bengrid Pricing — ₹3,499 Quarterly, ₹9,999 Yearly & ₹24,999 Lifetime | India',
+                'meta_description' => 'Transparent Bengrid gym management software pricing in India: Free 7-day trial, ₹3,499 Quarterly, ₹9,999 Yearly, or ₹24,999 One-Time Lifetime license with eSSL biometric doors & white-label options.',
+                'keywords' => 'Bengrid pricing, gym management software price India, lifetime gym software cost, ₹24999 gym software',
+                'eyebrow' => 'Transparent INR Pricing · Free 7-Day Trial',
+                'h1' => 'Simple, Transparent Pricing — Quarterly, Yearly or One-Time Lifetime',
+                'lead' => 'Start free for 7 days with zero card required. Choose ₹3,499 / Quarter, ₹9,999 / Year, or pay ₹24,999 once for a Lifetime license — no forced monthly subscription.',
+                'quick_answer' => 'Bengrid pricing in India starts with a Free 7-Day Trial, followed by ₹3,499 / Quarterly, ₹9,999 / Yearly, or ₹24,999 One-Time Lifetime license — with zero per-member fees and direct Razorpay/WhatsApp/eSSL biometric integration.',
+                'features' => [
+                    ['title' => 'Quarterly Plan — ₹3,499 / Quarter', 'desc' => 'Ideal for new and growing gyms getting started with member management, PDF billing, reception QR check-in, daily streaks, and mobile access.'],
+                    ['title' => 'Yearly Plan — ₹9,999 / Year', 'desc' => 'Full gym operations suite with automated WhatsApp reminders, workouts & diet studio, CRM leads, and priority support — save over quarterly billing.'],
+                    ['title' => 'Lifetime License — ₹24,999 One-Time', 'desc' => 'Pay once and own your gym software license with no recurring monthly SaaS lock-in, including white-label branding and direct eSSL biometric door support.'],
+                    ['title' => 'Free 7-Day Trial Included', 'desc' => 'Sign up at bengrid.grekam.in and test every module live with your own gym data before choosing a plan.'],
+                ],
+                'faqs' => [
+                    ['q' => 'What are the exact Bengrid plans in India?', 'a' => 'Bengrid offers a Free 7-Day Trial, ₹3,499 / Quarterly, ₹9,999 / Yearly, and a ₹24,999 One-Time Lifetime license.'],
+                    ['q' => 'Are there hidden per-member or WhatsApp markups?', 'a' => 'No. You can connect your own Razorpay, SMTP, and Meta WhatsApp Cloud API credentials directly so you pay zero middleman markup.'],
+                ],
+            ],
+            'book-demo' => [
+                'slug' => 'book-demo',
+                'title' => 'Book a Live Demo & Contact Bengrid (Grekam Tech, Coimbatore)',
+                'meta_description' => 'Book a 10-minute live walkthrough of Bengrid Gym Management Software, eSSL biometric door locks, and white-label gym apps. WhatsApp +91 98431 99556 or email admin@grekam.in.',
+                'keywords' => 'Bengrid demo, contact Grekam Tech, gym software demo India, Coimbatore gym software contact',
+                'eyebrow' => '10-Minute Live Walkthrough',
+                'h1' => 'Book a Live Demo or Start Your Free 7-Day Trial Today',
+                'lead' => 'Talk directly with our Coimbatore-based Grekam Tech product team on WhatsApp (+91 98431 99556) or email (admin@grekam.in) for a live walkthrough of billing, QR streaks, white-label branding, and eSSL biometric door locks.',
+                'quick_answer' => 'To book a live Bengrid demo or request onboarding support, message Grekam Tech on WhatsApp at +91 98431 99556, email admin@grekam.in, or start a self-serve Free 7-Day Trial directly at https://bengrid.grekam.in/register.',
+                'features' => [
+                    ['title' => 'WhatsApp Instant Demo: +91 98431 99556', 'desc' => 'Get a quick 10-minute screen-share walkthrough of Owner, Coach, and Member workspaces plus eSSL biometric door pairing.'],
+                    ['title' => 'Direct Email: admin@grekam.in', 'desc' => 'Send your branch count, biometric hardware model (e.g. eSSL F22 / SpeedFace), or custom white-label requirements for a tailored setup plan.'],
+                    ['title' => 'Self-Serve 7-Day Free Trial', 'desc' => 'Prefer to explore right now? Create your gym workspace in 60 seconds with our guided setup wizard.'],
+                    ['title' => 'Coimbatore HQ & Pan-India Support', 'desc' => 'Built and supported by Grekam Tech in Coimbatore, Tamil Nadu — serving gyms across Coimbatore, Chennai, Madurai, Tiruppur, Salem, Trichy, and all of India.'],
+                ],
+                'faqs' => [
+                    ['q' => 'How quickly can my gym go live on Bengrid?', 'a' => 'Most gyms configure their profile, membership plans, and Reception QR poster in under 10 minutes, and eSSL biometric doors connect in ~5 minutes over ADMS Cloud Push.'],
+                    ['q' => 'Can Grekam Tech help import our existing Excel member list?', 'a' => 'Yes. Bengrid includes a built-in CSV member importer, and our onboarding team can assist over WhatsApp during your trial.'],
+                ],
+            ],
         ];
     }
 

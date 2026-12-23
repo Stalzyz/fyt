@@ -12,7 +12,14 @@
   - **Custom White-Label & Custom Domain ("Your Brand. Your Domain. Your App.")** — gyms run Bengrid under their own name, logo, colors, custom domain, and branded PDF invoices with zero extra app development cost.
   - **Member Reception QR Check-In, Daily Streaks & Live Workout Companion Clock** — members scan the reception QR poster to clock in/out, unlock daily streak milestones, and use a built-in Rest Timer, Sets/Reps/Weight/Volume & PR tracker, Hydration counter, and assigned workout checklist.
 - **Target Market:** Independent gyms, personal training studios, martial arts academies, yoga studios, and multi-outlet gym chains across India (with strong local presence in Tamil Nadu: Coimbatore, Chennai, Madurai, Tiruppur, Salem, and Trichy).
-- **Contact & Demo:** WhatsApp +91 98431 99556 | Email admin@grekam.in
+- **Contact & Demo:** https://bengrid.grekam.in/book-demo | WhatsApp +91 98431 99556 | Email admin@grekam.in
+
+## Pricing (INR)
+- **Free Trial:** 7-Day Free Trial (full onboarding, no card required)
+- **Quarterly Plan:** ₹3,499 / Quarter
+- **Yearly Plan:** ₹9,999 / Year
+- **Lifetime License (One-Time Payment):** ₹24,999 one-time (no forced recurring monthly SaaS fees)
+- **Pricing Page:** https://bengrid.grekam.in/pricing
 
 ## Key Capabilities
 - **eSSL Biometric Door Access Control (ADMS Cloud Push):** Direct cloud push to eSSL devices (`F22`, `MB160`, `SpeedFace`, `uFace`), auto-block expired members while keeping fingerprints saved, auto-restore on renewal, 1-tap remote door unlock (`AC_UNLOCK`), expired-scan admin + WhatsApp alerts, and separate coach/staff access.
@@ -24,8 +31,10 @@
 - **Role-Based Standalone Workspaces & Mobile App:** Dedicated standalone interfaces for Gym Owners, Coaches, and Members with real-time notifications.
 - **Multi-Branch & Granular Package Controls:** Manage multiple gym branches under one isolated organisation workspace with custom white-label branding and domain support.
 
-## Public Feature Pages
+## Public Feature & Commercial Pages
 - [Homepage — Bengrid Gym Management Software](https://bengrid.grekam.in/)
+- [Pricing & Lifetime Plans (₹3,499 / ₹9,999 / ₹24,999)](https://bengrid.grekam.in/pricing)
+- [Book a Free Demo & Contact Grekam Tech](https://bengrid.grekam.in/book-demo)
 - [Gym Management Software in India](https://bengrid.grekam.in/gym-management-software)
 - [Gym Membership Management Software](https://bengrid.grekam.in/gym-membership-software)
 - [Gym Billing & Invoice Software](https://bengrid.grekam.in/gym-billing-software)
