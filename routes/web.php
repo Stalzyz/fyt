@@ -62,6 +62,9 @@ foreach ([
     'gym-attendance-software',
     'gym-management-app',
     'gym-software-tamil-nadu',
+    'essl-biometric-gym-door-software',
+    'white-label-gym-management-app',
+    'gym-software-one-time-payment',
 ] as $seoSlug) {
     Route::get('/' . $seoSlug, fn () => app(\App\Http\Controllers\SeoPagesController::class)->featurePage($seoSlug))
         ->name('seo.feature.' . str_replace('-', '_', $seoSlug));

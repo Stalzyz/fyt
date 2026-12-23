@@ -4,10 +4,15 @@ Allow: /gym-management-software
 Allow: /gym-membership-software
 Allow: /gym-billing-software
 Allow: /gym-attendance-software
+Allow: /essl-biometric-gym-door-software
+Allow: /white-label-gym-management-app
+Allow: /gym-software-one-time-payment
 Allow: /gym-management-app
 Allow: /gym-software-tamil-nadu
 Allow: /resources
 Allow: /resources/
+Allow: /llms.txt
+Allow: /llms-full.txt
 Allow: /page/
 Disallow: /dashboard
 Disallow: /trainees

@@ -30,6 +30,9 @@
 - [Gym Membership Management Software](https://bengrid.grekam.in/gym-membership-software)
 - [Gym Billing & Invoice Software](https://bengrid.grekam.in/gym-billing-software)
 - [Gym Attendance, eSSL Biometric Doors & QR Check-In Software](https://bengrid.grekam.in/gym-attendance-software)
+- [eSSL Biometric Door Lock & Unlock Software for Gyms (No PC Needed)](https://bengrid.grekam.in/essl-biometric-gym-door-software)
+- [White-Label Gym Management App (Your Brand, Your Domain, Your App)](https://bengrid.grekam.in/white-label-gym-management-app)
+- [Gym Management Software with One-Time Payment (No Monthly Subscription)](https://bengrid.grekam.in/gym-software-one-time-payment)
 - [Gym Management Mobile App](https://bengrid.grekam.in/gym-management-app)
 - [Gym Software in Tamil Nadu (Coimbatore, Chennai, Madurai, Tiruppur, Salem, Trichy)](https://bengrid.grekam.in/gym-software-tamil-nadu)
 
@@ -39,3 +42,9 @@
 - [How to Manage Gym Membership Renewals & Reduce Churn](https://bengrid.grekam.in/resources/how-to-manage-gym-membership-renewals)
 - [Manual Registers vs. Digital Gym Management Software](https://bengrid.grekam.in/resources/manual-vs-digital-gym-management)
 - [How to Choose the Best Gym Management Software in India](https://bengrid.grekam.in/resources/best-gym-management-software-india)
+- [How to Connect eSSL Biometric Door Locks to Cloud Gym Software (ADMS Guide)](https://bengrid.grekam.in/resources/essl-biometric-door-setup-for-gyms)
+- [One-Time Payment Gym Software vs. Monthly SaaS Subscriptions](https://bengrid.grekam.in/resources/bengrid-vs-monthly-saas-gym-software)
+- [7 WhatsApp Fee & Renewal Reminder Templates for Gyms in India](https://bengrid.grekam.in/resources/whatsapp-fee-reminder-templates-for-gyms)
+
+## Full AI Reference
+- [Full Specification & Q&A (`llms-full.txt`)](https://bengrid.grekam.in/llms-full.txt)

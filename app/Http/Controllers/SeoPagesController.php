@@ -134,6 +134,67 @@ class SeoPagesController extends Controller
                     ['q' => 'Can I book a live walkthrough before buying?', 'a' => 'Yes. Message us directly on WhatsApp at +91 98431 99556 or click Book Demo on bengrid.grekam.in for a 10-minute live walkthrough.'],
                 ],
             ],
+            'essl-biometric-gym-door-software' => [
+                'slug' => 'essl-biometric-gym-door-software',
+                'title' => 'eSSL Biometric Door Access Control Software for Gyms (No PC Needed) | Bengrid',
+                'meta_description' => 'Connect eSSL F22, MB160, SpeedFace, and uFace door locks directly to Bengrid over ADMS Cloud Push. Zero reception PC, offline-safe unlock, auto-block expired members, and instant restore on renewal.',
+                'keywords' => 'eSSL biometric gym software India, eSSL F22 gym door integration, ADMS cloud push gym access control, auto block expired gym members biometric',
+                'eyebrow' => 'Direct ADMS Cloud Push · Zero PC',
+                'h1' => 'eSSL Biometric Door Lock & Unlock Software Built for Gyms',
+                'lead' => 'Connect your eSSL F22, MB160, SpeedFace, or uFace directly to Bengrid over ADMS Cloud Push — no reception PC, no static IP, and no eTimeTrackLite license required.',
+                'quick_answer' => 'Bengrid connects directly to eSSL ADMS biometric door locks so active members unlock the gym door instantly (even if Wi-Fi drops), expired members are auto-blocked past grace days while keeping fingerprints saved, and renewed members regain access within 10 seconds.',
+                'features' => [
+                    ['title' => 'Direct ADMS Cloud Push (No Local PC)', 'desc' => 'Point your eSSL device directly to bengrid.grekam.in and enter the Serial Number in Bengrid. Works across single or multi-branch gyms with zero bridge software.'],
+                    ['title' => 'Auto-Block on Expiry & Instant Restore', 'desc' => 'Expired plans past your configured grace days automatically move to the blocked access group while preserving enrolled fingerprints/faces. Renewing restores access in ~10 seconds.'],
+                    ['title' => 'Per-Member Override & Coach Sync', 'desc' => 'Set Auto, Force Allow (VIP), or Force Block per member right on their profile, and sync Coaches & Staff separately with no expiry lock.'],
+                    ['title' => 'Remote Finger/Face Enrolment & Unlock', 'desc' => 'Trigger remote Fingerprint or Face enrolment while registering a new member, unlock the door remotely in one tap, and get instant admin + WhatsApp alerts on expired scans.'],
+                ],
+                'faqs' => [
+                    ['q' => 'Which eSSL biometric models work with Bengrid?', 'a' => 'All eSSL / ZKTeco access-control models with ADMS Cloud Push — including eSSL F22, MB160, SpeedFace, and uFace — connect directly to Bengrid.'],
+                    ['q' => 'Does the gym door still unlock if the internet goes down?', 'a' => 'Yes. Bengrid pushes active member permissions to the eSSL device locally so active members unlock the door instantaneously even during a Wi-Fi outage.'],
+                    ['q' => 'Do members have to re-scan their fingerprint after renewing an expired plan?', 'a' => 'No. Bengrid’s default Disable Access Group mode blocks door access on expiry while keeping their fingerprint/face template stored on the device, so renewal restores entry automatically.'],
+                ],
+            ],
+            'white-label-gym-management-app' => [
+                'slug' => 'white-label-gym-management-app',
+                'title' => 'White-Label Gym Management App — Your Brand, Your Domain, Your App | Bengrid',
+                'meta_description' => 'Launch your gym’s own branded app on your custom domain with your logo, colors, and branded PDF invoices. Powered by Bengrid with zero extra app development cost.',
+                'keywords' => 'white label gym management software India, custom branded gym app, gym software custom domain, gym app with own logo',
+                'eyebrow' => 'Your Brand · Your Domain · Your App',
+                'h1' => 'Turn Bengrid Into Your Gym’s Own Branded App & Portal',
+                'lead' => 'Give your members a premium mobile and web experience carrying your gym’s name, logo, colors, custom domain, and branded invoices — without spending lakhs on custom app development.',
+                'quick_answer' => 'Bengrid White-Label lets gym owners and fitness chains run a complete gym management platform under their own logo, color theme, branded portal URL or custom domain, and custom-branded PDF invoices in minutes.',
+                'features' => [
+                    ['title' => 'Your Logo & Brand Theme Everywhere', 'desc' => 'Upload your gym logo and select your brand color palette across the web dashboard, member portal, mobile app, and reception QR posters.'],
+                    ['title' => 'Custom Domain & Branded Login Portal', 'desc' => 'Members sign in at your own branded portal URL (or custom domain like app.yourgym.com) with your gym’s identity front and center.'],
+                    ['title' => '100% Gym-Branded PDF Invoices', 'desc' => 'Every fee receipt, membership invoice, and WhatsApp reminder carries your gym’s name, logo, phone, and address.'],
+                    ['title' => 'Zero Extra Development Cost', 'desc' => 'Skip ₹3L–₹8L agency builds and months of maintenance. Go live under your own brand in under 5 minutes.'],
+                ],
+                'faqs' => [
+                    ['q' => 'Can I use my own gym logo and domain with Bengrid?', 'a' => 'Yes. Bengrid supports custom logos, brand color palettes, custom branded login portals, and custom domain mapping for gym owners and multi-branch chains.'],
+                    ['q' => 'Do I need developers to maintain my white-label gym app?', 'a' => 'No. Bengrid handles hosting, updates, security, and new feature releases automatically while your members see your gym’s brand.'],
+                ],
+            ],
+            'gym-software-one-time-payment' => [
+                'slug' => 'gym-software-one-time-payment',
+                'title' => 'Gym Management Software with One-Time Payment (No Monthly Subscription) | Bengrid',
+                'meta_description' => 'Stop paying recurring monthly SaaS fees every year. Bengrid offers transparent one-time payment / lifetime gym management software options for independent gyms in India, plus a free 7-day trial.',
+                'keywords' => 'gym management software one time payment India, gym software without monthly subscription, lifetime gym software India, affordable gym software',
+                'eyebrow' => 'No Forced Monthly Lock-In',
+                'h1' => 'Gym Management Software with One-Time Payment Options',
+                'lead' => 'Why rent your gym software forever? Bengrid gives independent gym owners transparent one-time payment licensing alongside flexible plans — plus a free 7-day trial to test everything first.',
+                'quick_answer' => 'Bengrid is one of India’s few full-featured gym management platforms offering transparent one-time payment licensing options — covering members, billing, WhatsApp reminders, reception QR streaks, eSSL biometric doors, and multi-branch management without forced monthly SaaS fees.',
+                'features' => [
+                    ['title' => 'Save ₹50,000+ Over 3 Years', 'desc' => 'Typical ₹2,000–₹4,000/month gym subscriptions cost ₹72,000–₹1,44,000 over 3 years. A one-time license keeps your operating cost predictable.'],
+                    ['title' => 'Zero Per-Member Growth Penalties', 'desc' => 'Grow from 50 members to 1,000+ without being forced into punitive per-member monthly billing tiers.'],
+                    ['title' => 'Free 7-Day Trial Included', 'desc' => 'Test every feature — billing, QR check-in, daily streaks, biometric doors, and mobile workspaces — risk-free for 7 days before committing.'],
+                    ['title' => 'Bring Your Own APIs (Zero Markup)', 'desc' => 'Connect your own Razorpay, SMTP, or Meta WhatsApp Cloud API credentials directly with zero middleman markup.'],
+                ],
+                'faqs' => [
+                    ['q' => 'Is Bengrid really available without a monthly subscription?', 'a' => 'Yes. Bengrid offers one-time payment licensing options in addition to quarterly and yearly plans, so gym owners can choose the model that fits their cash flow.'],
+                    ['q' => 'Can I try Bengrid before paying?', 'a' => 'Yes. You can start with a free 7-day trial at bengrid.grekam.in with full onboarding support.'],
+                ],
+            ],
         ];
     }
 
@@ -258,6 +319,90 @@ class SeoPagesController extends Controller
                 ],
                 'faqs' => [
                     ['q' => 'Is there gym management software in India without monthly subscription?', 'a' => 'Yes. Bengrid offers one-time payment licensing options designed for independent gyms and fitness studios across India.'],
+                ],
+            ],
+            'essl-biometric-door-setup-for-gyms' => [
+                'slug' => 'essl-biometric-door-setup-for-gyms',
+                'title' => 'How to Connect eSSL Biometric Door Locks to Cloud Gym Software (ADMS Setup Guide)',
+                'meta_description' => 'Step-by-step guide for Indian gym owners to wire and connect eSSL F22, MB160, SpeedFace, or uFace biometric doors over ADMS Cloud Push with zero reception PC.',
+                'category' => 'Hardware & Access',
+                'read_time' => '5 min read',
+                'updated_at' => '2026-12-24',
+                'quick_answer' => 'To connect an eSSL biometric door lock to Bengrid without a PC, wire the 12V magnetic lock to COM+NC, open Comm. → Cloud Server Setting (ADMS) on the eSSL device, set Server Address to bengrid.grekam.in with Domain Name ON, and add the device Serial Number inside Bengrid.',
+                'sections' => [
+                    [
+                        'heading' => 'Why ADMS Cloud Push beats eTimeTrackLite on a reception PC',
+                        'body' => 'Traditional eSSL setups require a Windows PC running 24/7 at the gym desk with eTimeTrackLite and static LAN IPs. If the PC sleeps or crashes, attendance stops syncing and expired members keep walking in. Direct ADMS Cloud Push lets the eSSL device talk straight to Bengrid over Wi-Fi or Ethernet — zero PC, zero extra software licenses, and instant offline-safe unlocking.',
+                    ],
+                    [
+                        'heading' => '5-step eSSL biometric door connection checklist',
+                        'bullets' => [
+                            'Step 1 (Wiring & Internet): Connect the 12V magnetic lock / drop bolt to the device COM + NC relay terminals and plug in Ethernet or Wi-Fi with DHCP ON.',
+                            'Step 2 (Cloud Server Setting): On the eSSL screen go to Menu → Comm. → Cloud Server Setting (ADMS) and set Server Mode = ADMS, Enable Domain Name = ON, Server Address = bengrid.grekam.in, Port = 443 (or 80 on older HTTP-only firmware), Proxy = OFF.',
+                            'Step 3 (Add Serial Number): Copy the device Serial Number from System Info → Device Info and add it under Check-Ins → Biometric Doors in Bengrid.',
+                            'Step 4 (Enrol Finger or Face): Register new members directly in Bengrid and select Fingerprint or Face enrolment to trigger remote enrolment on the reception device.',
+                            'Step 5 (Automatic Expiry Blocking): Set your preferred Grace Days and keep Disable Access Group selected so expired members are blocked automatically while their fingerprint stays saved for instant restore on renewal.',
+                        ],
+                    ],
+                ],
+                'faqs' => [
+                    ['q' => 'Do I need a static IP or reception PC for eSSL ADMS with Bengrid?', 'a' => 'No. Standard gym broadband Wi-Fi or Ethernet with DHCP is all that is required.'],
+                    ['q' => 'What happens when a blocked member renews their gym membership?', 'a' => 'Bengrid immediately queues an ADMS enable command so the eSSL door restores their access within ~10 seconds without re-enrolling their fingerprint or face.'],
+                ],
+            ],
+            'bengrid-vs-monthly-saas-gym-software' => [
+                'slug' => 'bengrid-vs-monthly-saas-gym-software',
+                'title' => 'One-Time Payment Gym Software vs. Monthly SaaS Subscriptions (3-Year Cost Breakdown)',
+                'meta_description' => 'Compare the real 3-year cost of monthly gym SaaS subscriptions vs. Bengrid’s one-time payment option for independent gyms in India.',
+                'category' => 'Pricing & ROI',
+                'read_time' => '3 min read',
+                'updated_at' => '2026-12-24',
+                'quick_answer' => 'A typical ₹2,500–₹4,000/month gym software subscription costs ₹90,000 to ₹1,44,000 over 3 years and locks your data if you stop paying. A transparent one-time payment license like Bengrid dramatically lowers 3-year software spend while giving you full ownership of your workflow.',
+                'sections' => [
+                    [
+                        'heading' => '3-year cost & control comparison',
+                        'comparison' => [
+                            ['area' => '3-Year Software Spend', 'manual' => '₹72,000 – ₹1,44,000+ (Monthly SaaS)', 'digital' => 'One-time license — predictable upfront cost'],
+                            ['area' => 'Member Growth Fees', 'manual' => 'Price jumps at 100 / 300 / 500 members', 'digital' => 'Scale members without monthly tier penalties'],
+                            ['area' => 'White-Label Branding', 'manual' => 'Often locked to ₹10,000+/mo Enterprise tiers', 'digital' => 'Custom logo, theme & branded portal included'],
+                            ['area' => 'eSSL Biometric Doors', 'manual' => 'Extra per-device monthly fees or PC bridge', 'digital' => 'Direct ADMS Cloud Push built in'],
+                        ],
+                    ],
+                    [
+                        'heading' => 'Keep recurring costs separate from your core license',
+                        'body' => 'Bengrid lets you connect your own Razorpay, SMTP email, and Meta WhatsApp Cloud API accounts directly — so you only pay official gateway/API rates with zero software markup.',
+                    ],
+                ],
+                'faqs' => [
+                    ['q' => 'Can a small gym start with a free trial before choosing one-time payment?', 'a' => 'Yes. Bengrid includes a free 7-day trial so you can test invoicing, QR check-in, and biometric doors before purchasing.'],
+                ],
+            ],
+            'whatsapp-fee-reminder-templates-for-gyms' => [
+                'slug' => 'whatsapp-fee-reminder-templates-for-gyms',
+                'title' => '7 High-Converting WhatsApp Fee & Renewal Reminder Templates for Gyms in India',
+                'meta_description' => 'Copy-paste polite WhatsApp message templates for gym fee due alerts, 7-day renewal reminders, expired membership follow-ups, and payment receipts.',
+                'category' => 'Retention & Growth',
+                'read_time' => '4 min read',
+                'updated_at' => '2026-12-24',
+                'quick_answer' => 'Polite, concise WhatsApp reminders sent 7 days before expiry, 2 days before expiry, and on expiry day recover up to 30% more on-time gym renewals without awkward front-desk conversations.',
+                'sections' => [
+                    [
+                        'heading' => 'Ready-to-use WhatsApp templates for Indian gyms',
+                        'bullets' => [
+                            '7-Day Heads-Up: "Hi [Name], great consistency at [Gym Name] this month! Your [Plan] renews on [Date]. Reply YES if you’d like to lock in our quarterly renewal rate."',
+                            '2-Day Reminder: "Hi [Name], friendly reminder that your [Gym Name] membership expires in 2 days ([Date]). Renew at reception or via UPI to keep your biometric door access & streak active!"',
+                            'Expiry Day Alert: "Hi [Name], your [Gym Name] membership ends today. Renew anytime at the front desk to keep your daily streak going without interruption."',
+                            'Payment Receipt: "Thank you [Name]! We received ₹[Amount] for your [Plan] renewal at [Gym Name]. Your branded PDF invoice is attached. See you on the floor!"',
+                            'Inactive Member Check-In (7 Days Missed): "Hey [Name], we missed seeing you at [Gym Name] this week! Everything okay? Your coach has your workout ready whenever you’re back."',
+                        ],
+                    ],
+                    [
+                        'heading' => 'Automate fee collection with Bengrid',
+                        'body' => 'Instead of manually typing messages every morning, Bengrid tracks every member’s expiry date automatically, triggers morning renewal notifications, generates branded PDF invoices in one tap, and integrates with WhatsApp automation.',
+                    ],
+                ],
+                'faqs' => [
+                    ['q' => 'What is the best time of day to send gym fee reminders on WhatsApp?', 'a' => 'Between 9:00 AM and 10:30 AM works best for Indian gyms — right after morning workouts and before busy workdays peak.'],
                 ],
             ],
         ];
