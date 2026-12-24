@@ -143,15 +143,28 @@ class GymReviewsTest extends TestCase
             'gym_name' => 'Missing Link Gym',
         ])->assertStatus(422);
 
-        // Create free shareable gym review page without login
+        // Create free shareable gym review page without login (with location + local SEO keywords)
+        $gymName = 'Titan Barbell ' . uniqid();
         $createRes = $this->postJson(route('review.studio.create'), [
-            'gym_name' => 'Titan Barbell ' . uniqid(),
+            'gym_name' => $gymName,
+            'gym_location' => 'RS Puram, Coimbatore',
+            'seo_keywords' => 'personal trainer, strength training, unisex gym',
             'google_review_url' => 'https://g.page/r/TITANBARBELL/review',
             'default_language' => 'en',
         ]);
         $createRes->assertOk()->assertJsonPath('ok', true);
 
         $slug = $createRes->json('slug');
+        $draftRes = $this->postJson(route('gym.review.public.drafts', ['slug' => $slug]), [
+            'language' => 'en',
+            'tone' => 'natural',
+            'answers' => ['Highlight' => 'Clean racks and supportive coaches'],
+        ]);
+        $draftRes->assertOk()->assertJsonCount(3, 'drafts');
+        $drafts = $draftRes->json('drafts');
+        $this->assertCount(3, array_unique($drafts));
+        $this->assertStringContainsString($gymName, $drafts[0]);
+        $this->assertStringContainsString('RS Puram, Coimbatore', $drafts[0]);
         $this->get(route('gym.review.public.show', ['slug' => $slug]))
             ->assertOk()
             ->assertSee('bengrid-favicon.png')

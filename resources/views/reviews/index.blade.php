@@ -140,6 +140,21 @@
                         </div>
 
                         <div class="mb-3">
+                            <label class="form-label">{{ __('Gym Area & City (For Local SEO)') }}</label>
+                            <input type="text" name="gym_location" class="form-control"
+                                placeholder="e.g. RS Puram, Coimbatore"
+                                value="{{ old('gym_location', $setting->gym_location ?: $setting->displayGymLocation()) }}">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">{{ __('Local SEO Keywords (Comma-Separated)') }}</label>
+                            <input type="text" name="seo_keywords" class="form-control"
+                                placeholder="e.g. strength training, personal trainer, fat loss, unisex gym"
+                                value="{{ old('seo_keywords', $setting->seo_keywords) }}">
+                            <small class="text-muted">{{ __('AI weaves 1–2 of these naturally into each unique review draft.') }}</small>
+                        </div>
+
+                        <div class="mb-3">
                             <label class="form-label">{{ __('Page Headline') }}</label>
                             <input type="text" name="headline" class="form-control" value="{{ old('headline', $setting->headline) }}" required>
                         </div>

@@ -84,6 +84,8 @@ class GymReviewController extends Controller
 
         $validated = $request->validate([
             'slug' => 'required|string|max:100|unique:gym_review_settings,slug,' . $setting->id,
+            'gym_location' => 'nullable|string|max:160',
+            'seo_keywords' => 'nullable|string|max:300',
             'is_enabled' => 'nullable|boolean',
             'google_place_id' => 'nullable|string|max:160',
             'google_review_url' => 'nullable|url|max:500',
@@ -134,6 +136,8 @@ class GymReviewController extends Controller
 
         $setting->update([
             'slug' => $slug,
+            'gym_location' => trim((string) ($validated['gym_location'] ?? '')) ?: null,
+            'seo_keywords' => trim((string) ($validated['seo_keywords'] ?? '')) ?: null,
             'is_enabled' => $request->boolean('is_enabled'),
             'google_place_id' => trim((string) ($validated['google_place_id'] ?? '')) ?: null,
             'google_review_url' => $googleUrl,

@@ -136,12 +136,22 @@
 
                 <div class="field">
                     <label class="lbl">Gym / Studio Name *</label>
-                    <input type="text" name="gym_name" id="createGymName" required placeholder="e.g. IronPeak Fitness, Coimbatore" value="{{ $prefillGym }}">
+                    <input type="text" name="gym_name" id="createGymName" required placeholder="e.g. IronPeak Fitness" value="{{ $prefillGym }}">
+                </div>
+
+                <div class="field">
+                    <label class="lbl">Area &amp; City (For Local SEO)</label>
+                    <input type="text" name="gym_location" placeholder="e.g. RS Puram, Coimbatore">
                 </div>
 
                 <div class="field">
                     <label class="lbl">Google Review Link *</label>
                     <input type="url" name="google_review_url" id="createGoogleUrl" required placeholder="https://g.page/r/YOUR_CODE/review" value="{{ $prefillGoogleUrl }}">
+                </div>
+
+                <div class="field">
+                    <label class="lbl">Local SEO Keywords</label>
+                    <input type="text" name="seo_keywords" placeholder="e.g. strength training, personal trainer, fat loss, unisex gym">
                 </div>
 
                 <div class="field">

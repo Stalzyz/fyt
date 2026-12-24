@@ -52,6 +52,8 @@ class ReviewStudioController extends Controller
 
         $validated = $request->validate([
             'gym_name' => 'required|string|min:2|max:120',
+            'gym_location' => 'nullable|string|max:160',
+            'seo_keywords' => 'nullable|string|max:300',
             'google_review_url' => 'required|url|max:500',
             'google_place_id' => 'nullable|string|max:160',
             'default_language' => 'nullable|in:en,ta',
@@ -77,8 +79,10 @@ class ReviewStudioController extends Controller
             'parent_id' => null,
             'slug' => $slug,
             'gym_name' => $gymName,
-            'owner_email' => trim((string) ($validated['owner_email'] ?? '')) ?: null,
-            'owner_phone' => trim((string) ($validated['owner_phone'] ?? '')) ?: null,
+            'gym_location' => trim((string) ($validated['gym_location'] ?? '')) ?: null,
+            'seo_keywords' => trim((string) ($validated['seo_keywords'] ?? '')) ?: null,
+            'owner_email' => null,
+            'owner_phone' => null,
             'is_enabled' => true,
             'google_place_id' => trim((string) ($validated['google_place_id'] ?? '')) ?: null,
             'google_review_url' => $googleUrl,

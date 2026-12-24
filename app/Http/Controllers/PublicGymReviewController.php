@@ -61,13 +61,23 @@ class PublicGymReviewController extends Controller
 
         $setting->increment('drafts_generated');
 
+        $recentReviews = GymReview::where('review_setting_id', $setting->id)
+            ->when($setting->parent_id, fn ($q) => $q->orWhere('parent_id', $setting->parent_id))
+            ->latest()
+            ->limit(15)
+            ->pluck('review_text')
+            ->all();
+
         $result = $draftService->generateDrafts(
             $setting->displayGymName(),
             (int) ($validated['rating'] ?? 5),
             $validated['answers'] ?? [],
             $validated['reviewer_name'] ?? null,
             $validated['language'] ?? ($setting->default_language ?: 'en'),
-            $validated['tone'] ?? 'natural'
+            $validated['tone'] ?? 'natural',
+            $setting->displayGymLocation(),
+            $setting->parsedSeoKeywords(),
+            $recentReviews
         );
 
         return response()->json($result);

@@ -11,6 +11,8 @@ class GymReviewSetting extends Model
         'parent_id',
         'slug',
         'gym_name',
+        'gym_location',
+        'seo_keywords',
         'owner_email',
         'owner_phone',
         'is_enabled',
@@ -142,6 +144,47 @@ class GymReviewSetting extends Model
         }
 
         return 'Our Gym';
+    }
+
+    public function displayGymLocation(): ?string
+    {
+        if (! empty($this->gym_location)) {
+            return trim($this->gym_location);
+        }
+
+        if ($this->parent_id) {
+            $outlet = Outlet::where('organization_id', $this->parent_id)->where('is_active', true)->first()
+                ?? Outlet::where('organization_id', $this->parent_id)->first();
+            if ($outlet) {
+                $parts = array_filter([
+                    trim((string) $outlet->address),
+                    trim((string) $outlet->city),
+                ]);
+                if (count($parts) > 0) {
+                    return implode(', ', $parts);
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public function parsedSeoKeywords(): array
+    {
+        if (empty($this->seo_keywords)) {
+            return [];
+        }
+
+        return collect(explode(',', $this->seo_keywords))
+            ->map(fn ($k) => trim($k))
+            ->filter()
+            ->unique()
+            ->take(6)
+            ->values()
+            ->all();
     }
 
     public static function isTrustedGoogleUrl(?string $url): bool
