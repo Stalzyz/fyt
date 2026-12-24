@@ -52,7 +52,7 @@ class PublicGymReviewController extends Controller
         }
 
         $validated = $request->validate([
-            'rating' => 'required|integer|min:1|max:5',
+            'rating' => 'nullable|integer|min:1|max:5',
             'answers' => 'nullable|array',
             'reviewer_name' => 'nullable|string|max:120',
             'language' => 'nullable|in:en,ta',
@@ -63,7 +63,7 @@ class PublicGymReviewController extends Controller
 
         $result = $draftService->generateDrafts(
             $setting->displayGymName(),
-            (int) $validated['rating'],
+            (int) ($validated['rating'] ?? 5),
             $validated['answers'] ?? [],
             $validated['reviewer_name'] ?? null,
             $validated['language'] ?? ($setting->default_language ?: 'en'),
@@ -78,7 +78,7 @@ class PublicGymReviewController extends Controller
         $setting = GymReviewSetting::where('slug', $slug)->where('is_enabled', true)->firstOrFail();
 
         $validated = $request->validate([
-            'rating' => 'required|integer|min:1|max:5',
+            'rating' => 'nullable|integer|min:1|max:5',
             'reviewer_name' => 'nullable|string|max:120',
             'reviewer_phone' => 'nullable|string|max:40',
             'reviewer_email' => 'nullable|email|max:160',
@@ -104,7 +104,7 @@ class PublicGymReviewController extends Controller
             $photoPath = 'uploads/reviews/' . $filename;
         }
 
-        $rating = (int) $validated['rating'];
+        $rating = (int) ($validated['rating'] ?? 5);
         $notifyManager = $request->boolean('notify_manager');
 
         $cleanAnswers = collect($validated['answers'] ?? [])

@@ -132,28 +132,37 @@ class GymReviewsTest extends TestCase
 
         $this->get(route('review.studio.index'))
             ->assertOk()
-            ->assertSee('BENGRID Review Studio');
+            ->assertSee('BENGRID Review Studio')
+            ->assertSee('bengrid-favicon.png')
+            ->assertSee('review-studio-og.jpg')
+            ->assertDontSee('Try the AI Review Generator Live')
+            ->assertDontSee('(Optional)');
 
-        // Live try-it sandbox without login
-        $this->postJson(route('review.studio.try_drafts'), [
-            'gym_name' => 'Titan Barbell',
-            'rating' => 5,
-            'language' => 'en',
-            'tone' => 'concise',
-            'answers' => ['Highlights' => 'Clean racks and great trainers'],
-        ])->assertOk()->assertJsonCount(3, 'drafts');
+        // Google Review URL is mandatory on /review-studio/create
+        $this->postJson(route('review.studio.create'), [
+            'gym_name' => 'Missing Link Gym',
+        ])->assertStatus(422);
 
         // Create free shareable gym review page without login
         $createRes = $this->postJson(route('review.studio.create'), [
             'gym_name' => 'Titan Barbell ' . uniqid(),
             'google_review_url' => 'https://g.page/r/TITANBARBELL/review',
-            'owner_email' => 'titan@example.com',
             'default_language' => 'en',
         ]);
         $createRes->assertOk()->assertJsonPath('ok', true);
 
         $slug = $createRes->json('slug');
-        $this->get(route('gym.review.public.show', ['slug' => $slug]))->assertOk();
+        $this->get(route('gym.review.public.show', ['slug' => $slug]))
+            ->assertOk()
+            ->assertSee('bengrid-favicon.png')
+            ->assertDontSee('starRow')
+            ->assertDontSee('(Optional)');
+
+        // Public submit works cleanly without rating (member rates on Google)
+        $this->postJson(route('gym.review.public.submit', ['slug' => $slug]), [
+            'review_text' => 'Clean gym with helpful coaches and great equipment.',
+        ])->assertOk()->assertJsonPath('google_review_url', 'https://g.page/r/TITANBARBELL/review');
+
         $this->get(route('review.studio.qr', ['slug' => $slug]))
             ->assertOk()
             ->assertHeader('Content-Type', 'image/svg+xml')

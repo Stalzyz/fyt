@@ -66,7 +66,7 @@ class GymReviewSetting extends Model
             ],
             [
                 'key' => 'shoutout',
-                'label' => 'Any coach or staff member you want to appreciate? (Optional)',
+                'label' => 'Any coach or staff member you want to appreciate?',
                 'type' => 'text',
                 'options' => [],
             ],

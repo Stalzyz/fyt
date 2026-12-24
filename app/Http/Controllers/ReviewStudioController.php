@@ -17,7 +17,7 @@ class ReviewStudioController extends Controller
     {
         return view('reviews.studio', [
             'prefillGym' => trim((string) $request->query('gym', '')),
-            'prefillGoogleUrl' => trim((string) $request->query('google_url', '')),
+            'prefillGoogleUrl' => trim((string) ($request->query('google_review_url') ?: $request->query('google_url', ''))),
         ]);
     }
 
@@ -52,10 +52,8 @@ class ReviewStudioController extends Controller
 
         $validated = $request->validate([
             'gym_name' => 'required|string|min:2|max:120',
-            'google_review_url' => 'nullable|url|max:500',
+            'google_review_url' => 'required|url|max:500',
             'google_place_id' => 'nullable|string|max:160',
-            'owner_email' => 'nullable|email|max:160',
-            'owner_phone' => 'nullable|string|max:40',
             'default_language' => 'nullable|in:en,ta',
             'welcome_message' => 'nullable|string|max:260',
         ]);

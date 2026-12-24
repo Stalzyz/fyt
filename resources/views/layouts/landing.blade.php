@@ -634,7 +634,7 @@
                                         style="width:100%; background:#1f2228; border:1px solid rgba(255,255,255,0.12); color:#fff; border-radius:10px; padding:11px 13px; font-size:14px;">
                                 </div>
                                 <div style="margin-bottom:12px;">
-                                    <input type="url" name="google_url" placeholder="Google Review Link (Optional)"
+                                    <input type="url" name="google_review_url" placeholder="Google Review Link (https://g.page/r/...)" required
                                         style="width:100%; background:#1f2228; border:1px solid rgba(255,255,255,0.12); color:#fff; border-radius:10px; padding:11px 13px; font-size:14px;">
                                 </div>
                                 <button type="submit" class="gm-btn gm-btn--primary" style="width:100%; justify-content:center;">

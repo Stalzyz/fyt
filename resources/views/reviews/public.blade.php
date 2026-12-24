@@ -6,6 +6,14 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $gymName }} — BENGRID Review Studio</title>
     <meta name="description" content="Share your genuine workout experience at {{ $gymName }} with BENGRID Review Studio.">
+    <link rel="icon" type="image/png" href="{{ asset('assets/images/brand/bengrid-favicon.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('assets/images/brand/bengrid-favicon.png') }}">
+    @php $ogImg = asset('assets/images/brand/review-studio-og.jpg'); @endphp
+    <meta property="og:title" content="{{ $gymName }} — Share Your Experience">
+    <meta property="og:description" content="Answer 3 quick questions, draft your review in English or Tamil, and post on Google in seconds.">
+    <meta property="og:image" content="{{ $ogImg }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="{{ $ogImg }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -47,16 +55,6 @@
             font-size: 12px; font-weight: 700; text-transform: uppercase;
             letter-spacing: 0.06em; color: var(--muted); margin-bottom: 10px; display: block;
         }
-        .stars { display: flex; justify-content: center; gap: 10px; padding: 6px 0; }
-        .star-btn {
-            background: var(--card-soft); border: 1px solid var(--border);
-            border-radius: 14px; width: 54px; height: 54px;
-            display: inline-flex; align-items: center; justify-content: center;
-            cursor: pointer; transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
-            color: #4b505c;
-        }
-        .star-btn:hover { transform: translateY(-2px); border-color: var(--accent); }
-        .star-btn.active { color: var(--accent); border-color: var(--accent); background: rgba(247, 172, 43, 0.12); }
         .q-block { margin-bottom: 16px; }
         .q-block:last-child { margin-bottom: 0; }
         .q-title { font-size: 14px; font-weight: 600; margin-bottom: 9px; color: var(--text); }
@@ -148,31 +146,16 @@
 
         <form id="gymReviewForm" enctype="multipart/form-data">
             @csrf
-            <input type="hidden" name="rating" id="ratingInput" value="5">
             <input type="hidden" name="ai_generated" id="aiGeneratedInput" value="0">
             <input type="hidden" name="language" id="langInput" value="{{ $setting->default_language ?: 'en' }}">
             <input type="hidden" name="tone" id="toneInput" value="natural">
 
-            {{-- Step 1: Honest Rating --}}
-            <div class="card">
-                <span class="section-label">1. How Was Your Experience?</span>
-                <div class="stars" id="starRow" role="radiogroup" aria-label="Experience Rating">
-                    @for ($s = 1; $s <= 5; $s++)
-                        <button type="button" class="star-btn active" data-star="{{ $s }}" aria-label="{{ $s }} out of 5">
-                            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
-                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-                            </svg>
-                        </button>
-                    @endfor
-                </div>
-            </div>
-
-            {{-- Step 2: Quick Questions --}}
+            {{-- Step 1: Quick Questions --}}
             @if (count($questions) > 0)
                 <div class="card">
-                    <span class="section-label">2. Answer a Few Quick Questions (Optional)</span>
+                    <span class="section-label">1. Quick Highlights</span>
                     @foreach ($questions as $idx => $q)
-                        @php $qLabel = $q['label'] ?? ('Question ' . ($idx + 1)); @endphp
+                        @php $qLabel = preg_replace('/\s*\(optional\)/i', '', (string) ($q['label'] ?? ('Question ' . ($idx + 1)))); @endphp
                         <div class="q-block">
                             <div class="q-title">{{ $qLabel }}</div>
                             @if (($q['type'] ?? 'text') === 'chips' && ! empty($q['options']))
@@ -183,16 +166,16 @@
                                 </div>
                                 <input type="hidden" name="answers[{{ $qLabel }}]" id="ans_q{{ $idx }}" value="">
                             @else
-                                <input type="text" name="answers[{{ $qLabel }}]" placeholder="Type your answer (optional)">
+                                <input type="text" name="answers[{{ $qLabel }}]" placeholder="Type your answer">
                             @endif
                         </div>
                     @endforeach
                 </div>
             @endif
 
-            {{-- Step 3: Write Directly OR Generate Editable Drafts (English / Tamil + Tone) --}}
+            {{-- Step 2: Write Directly OR Generate Editable Drafts --}}
             <div class="card">
-                <span class="section-label">3. Draft or Write Your Own Review</span>
+                <span class="section-label">2. Draft or Write Your Own Review</span>
 
                 @if ($setting->allow_ai_drafts)
                     <div class="ai-controls">
@@ -221,7 +204,7 @@
 
                 @if ($setting->allow_photo_upload)
                     <div style="margin-top:14px;">
-                        <span class="section-label">Optional Photo</span>
+                        <span class="section-label">Add a Photo</span>
                         <label class="photo-drop" for="photoInput">
                             <img id="photoPreview" class="photo-preview" alt="Preview">
                             <svg id="photoIcon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent); flex-shrink:0;">
@@ -237,17 +220,17 @@
                 @endif
 
                 <div style="margin-top:14px;">
-                    <span class="section-label">Your Name (Optional)</span>
+                    <span class="section-label">Your Details</span>
                     <div class="grid-2">
-                        <input type="text" name="reviewer_name" id="reviewerName" placeholder="Your Name (optional)">
-                        <input type="tel" name="reviewer_phone" placeholder="Phone (optional)">
+                        <input type="text" name="reviewer_name" id="reviewerName" placeholder="Your Name">
+                        <input type="tel" name="reviewer_phone" placeholder="Phone">
                     </div>
                 </div>
 
                 @if ($setting->parent_id)
                     <label class="check-row">
                         <input type="checkbox" name="notify_manager" value="1" style="margin-top:2px;">
-                        <span>Also notify the gym manager if I'd like a follow-up (optional — does not affect posting on Google)</span>
+                        <span>Also notify the gym manager if I'd like a follow-up</span>
                     </label>
                 @endif
 
@@ -258,12 +241,12 @@
                 </div>
 
                 <p class="policy-note">
-                    AI only polishes your own answers — please edit your draft so it reflects your genuine experience. Everyone receives the same option to post on Google, and posting is always optional.
+                    AI only polishes your own answers — edit freely so it reflects your genuine experience. You can select your star rating directly on Google.
                 </p>
             </div>
         </form>
 
-        {{-- Universal Google Review Handoff Card (Shown identically for ALL ratings 1-5) --}}
+        {{-- Google Review Handoff Card --}}
         <div class="card result-card" id="googleResultCard">
             <div class="result-icon">
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -271,7 +254,7 @@
                 </svg>
             </div>
             <h2 style="margin:0 0 6px; font-size:20px;">Your Review Draft Is Ready</h2>
-            <p class="sub">Copy your words below and paste them on Google if you'd like to publish your review.</p>
+            <p class="sub">Copy your words below, select your star rating on Google, and paste your review.</p>
             <div class="result-review-box" id="finalReviewPreview"></div>
             <button type="button" class="btn btn-primary" id="copyAndGoogleBtn">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -294,16 +277,8 @@
         const submitUrl = @json(route('gym.review.public.submit', ['slug' => $setting->slug]));
         const fallbackGoogleUrl = @json($googleReviewUrl);
 
-        const ratingInput = document.getElementById('ratingInput');
         const langInput = document.getElementById('langInput');
         const toneInput = document.getElementById('toneInput');
-        const starBtns = document.querySelectorAll('.star-btn');
-
-        starBtns.forEach(btn => btn.addEventListener('click', () => {
-            const val = parseInt(btn.dataset.star, 10);
-            ratingInput.value = val;
-            starBtns.forEach(b => b.classList.toggle('active', parseInt(b.dataset.star, 10) <= val));
-        }));
 
         document.querySelectorAll('[data-lang]').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -369,7 +344,6 @@
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
                         body: JSON.stringify({
-                            rating: parseInt(ratingInput.value, 10),
                             answers: collectAnswers(),
                             reviewer_name: document.getElementById('reviewerName')?.value || '',
                             language: langInput.value,
