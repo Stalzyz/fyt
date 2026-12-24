@@ -66,6 +66,16 @@
                         </a>
                     </li>
                 @endif
+                @if (\Auth::user()->type !== 'super admin' && \Auth::user()->type !== 'trainee' && Route::has('help.center'))
+                    <li class="pc-h-item me-2" data-bs-toggle="tooltip" data-bs-original-title="{{ __('Help & Demo Guides') }}" data-bs-placement="bottom">
+                        <a href="{{ route('help.center') }}"
+                           class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1"
+                           aria-label="{{ __('Help & Demo Guides') }}">
+                            <i class="ti ti-help"></i>
+                            <span class="d-none d-lg-inline">{{ __('Guide') }}</span>
+                        </a>
+                    </li>
+                @endif
                 @if (\Auth::user()->type !== 'super admin' && \Auth::user()->type !== 'trainee')
                     <li class="dropdown pc-h-item me-2 bg-hdr-quickcreate">
                         <a class="btn btn-sm btn-primary dropdown-toggle arrow-none d-inline-flex align-items-center gap-1"

@@ -634,6 +634,9 @@ Route::prefix('app')->middleware(['auth', 'XSS'])->group(function () {
         Route::post('/member/{user}', [\App\Http\Controllers\BiometricDeviceController::class, 'updateMemberAccess'])->name('biometric.member.update');
     });
 
+    // In-App Help & Module-by-Module Demo Center
+    Route::get('/help-center', [\App\Http\Controllers\HelpCenterController::class, 'index'])->name('help.center');
+
     // Super Admin Per-Tenant Package Feature & Limit Overrides
     Route::post('/tenants/{user}/feature-overrides', [\App\Http\Controllers\UserController::class, 'updateFeatureOverrides'])
         ->name('users.feature_overrides');

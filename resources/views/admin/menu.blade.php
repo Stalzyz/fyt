@@ -718,6 +718,14 @@
                             </li>
                         @endif
                     @endif
+                    @if (Route::has('help.center'))
+                        <li class="pc-item {{ $routeName === 'help.center' ? 'active' : '' }}">
+                            <a href="{{ route('help.center') }}" class="pc-link">
+                                <span class="pc-micon"><i class="ti ti-book"></i></span>
+                                <span class="pc-mtext">{{ __('Help & Demo Guides') }}</span>
+                            </a>
+                        </li>
+                    @endif
                 @endif
             </ul>
         </div>
