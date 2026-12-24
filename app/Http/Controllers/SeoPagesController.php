@@ -487,6 +487,7 @@ class SeoPagesController extends Controller
 
         $urls = [
             ['loc' => $base . '/', 'lastmod' => $today, 'changefreq' => 'weekly', 'priority' => '1.0'],
+            ['loc' => $base . '/review-studio', 'lastmod' => $today, 'changefreq' => 'weekly', 'priority' => '0.9'],
             ['loc' => $base . '/resources', 'lastmod' => $today, 'changefreq' => 'weekly', 'priority' => '0.8'],
         ];
 

@@ -56,4 +56,5 @@
 - [7 WhatsApp Fee & Renewal Reminder Templates for Gyms in India](https://bengrid.grekam.in/resources/whatsapp-fee-reminder-templates-for-gyms)
 
 ## Full AI Reference
+- [BENGRID Review Studio (Free AI Google Review Generator for Gyms)](https://bengrid.grekam.in/review-studio)
 - [Full Specification & Q&A (`llms-full.txt`)](https://bengrid.grekam.in/llms-full.txt)

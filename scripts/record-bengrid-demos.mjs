@@ -31,28 +31,33 @@ const VIEWPORT_MODE = args.viewport === 'mobile' ? 'mobile' : 'desktop';
 const DEMO_EMAIL = process.env.DEMO_OWNER_EMAIL || 'demo.owner@ironpeak.in';
 const DEMO_PASS = process.env.DEMO_OWNER_PASS || 'Demo@1234';
 
-const OUT_DIR = path.resolve(process.cwd(), 'public/assets/videos/demos');
+const OUT_DIR = path.resolve(
+  process.cwd(),
+  VIEWPORT_MODE === 'mobile' ? 'public/assets/videos/demos-mobile' : 'public/assets/videos/demos'
+);
 const TMP_DIR = path.resolve(process.cwd(), 'storage/app/demo-recordings-tmp');
 fs.mkdirSync(OUT_DIR, { recursive: true });
 fs.mkdirSync(TMP_DIR, { recursive: true });
 
 const VIEWPORT = VIEWPORT_MODE === 'mobile'
-  ? { width: 430, height: 932 }
+  ? { width: 430, height: 764 }
   : { width: 1280, height: 720 };
+const VIDEO_SIZE = VIEWPORT;
 
 const OVERLAY_INIT_SCRIPT = () => {
   window.__bengridDemoInit = () => {
     if (document.getElementById('bg-demo-caption')) return;
+    const isMob = window.innerWidth <= 520;
     const style = document.createElement('style');
     style.textContent = `
       #bg-demo-caption {
-        position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
+        position: fixed; left: 50%; bottom: ${isMob ? '88px' : '22px'}; transform: translateX(-50%);
         z-index: 999999; background: rgba(20, 21, 23, 0.94); color: #ffffff;
-        border: 1.5px solid rgba(247, 172, 43, 0.72); border-radius: 999px;
-        padding: 10px 24px; font-family: Inter, -apple-system, sans-serif;
-        font-size: 15px; font-weight: 600; letter-spacing: 0.01em;
+        border: 1.5px solid rgba(247, 172, 43, 0.72); border-radius: ${isMob ? '18px' : '999px'};
+        padding: ${isMob ? '9px 16px' : '10px 24px'}; font-family: Inter, -apple-system, sans-serif;
+        font-size: ${isMob ? '13px' : '15px'}; font-weight: 600; letter-spacing: 0.01em;
         box-shadow: 0 14px 40px rgba(0,0,0,0.55); pointer-events: none;
-        max-width: 88vw; text-align: center; transition: opacity 0.25s ease;
+        max-width: 90vw; text-align: center; transition: opacity 0.25s ease;
       }
       #bg-demo-cursor {
         position: fixed; left: -40px; top: -40px; width: 22px; height: 22px;
@@ -308,10 +313,13 @@ async function main() {
     }
 
     for (const mod of selected) {
-      console.log(`\nRecording Module ${mod.id} -> ${mod.file} (${VIEWPORT.width}x${VIEWPORT.height})...`);
+      console.log(`\nRecording Module ${mod.id} -> ${mod.file} (${VIDEO_SIZE.width}x${VIDEO_SIZE.height}, ${VIEWPORT_MODE})...`);
       const contextOpts = {
         viewport: VIEWPORT,
-        recordVideo: { dir: TMP_DIR, size: VIEWPORT },
+        deviceScaleFactor: VIEWPORT_MODE === 'mobile' ? 2 : 1,
+        isMobile: VIEWPORT_MODE === 'mobile',
+        hasTouch: VIEWPORT_MODE === 'mobile',
+        recordVideo: { dir: TMP_DIR, size: VIDEO_SIZE },
       };
       if (sharedAuthState) {
         contextOpts.storageState = sharedAuthState;

@@ -637,6 +637,16 @@ Route::prefix('app')->middleware(['auth', 'XSS'])->group(function () {
     // In-App Help & Module-by-Module Demo Center
     Route::get('/help-center', [\App\Http\Controllers\HelpCenterController::class, 'index'])->name('help.center');
 
+    // BENGRID Review Studio (Owner Dashboard)
+    Route::prefix('reviews')->group(function () {
+        Route::get('/', [\App\Http\Controllers\GymReviewController::class, 'index'])->name('gym.reviews.index');
+        Route::post('/settings', [\App\Http\Controllers\GymReviewController::class, 'updateSettings'])->name('gym.reviews.settings.update');
+        Route::get('/qr-poster', [\App\Http\Controllers\GymReviewController::class, 'downloadQrPoster'])->name('gym.reviews.qr');
+        Route::delete('/purge', [\App\Http\Controllers\GymReviewController::class, 'purgeAll'])->name('gym.reviews.purge');
+        Route::post('/{review}/status', [\App\Http\Controllers\GymReviewController::class, 'updateStatus'])->name('gym.reviews.status');
+        Route::delete('/{review}', [\App\Http\Controllers\GymReviewController::class, 'destroy'])->name('gym.reviews.destroy');
+    });
+
     // Super Admin Per-Tenant Package Feature & Limit Overrides
     Route::post('/tenants/{user}/feature-overrides', [\App\Http\Controllers\UserController::class, 'updateFeatureOverrides'])
         ->name('users.feature_overrides');
@@ -650,7 +660,18 @@ Route::prefix('iclock')->group(function () {
     Route::post('devicecmd', [\App\Http\Controllers\BiometricAdmsController::class, 'deviceCmd'])->name('iclock.devicecmd');
 });
 
-// Public Outlet Common QR Check-In & White-Label Branded Portal Login
+// Public Outlet Common QR Check-In, White-Label Portal Login & Public Gym Review Page
 Route::get('/checkin/{outlet}/{sig}', [\App\Http\Controllers\OutletCheckinController::class, 'show'])->name('outlet.checkin.show');
 Route::post('/checkin/{outlet}/{sig}', [\App\Http\Controllers\OutletCheckinController::class, 'submit'])->name('outlet.checkin.submit');
 Route::get('/portal/{slug}/login', [\App\Http\Controllers\WhiteLabelController::class, 'portalLogin'])->name('whitelabel.portal.login');
+
+// Public BENGRID Review Studio (Free Lead-Magnet Tool) & Shareable Gym Review Pages
+Route::get('/review-studio', [\App\Http\Controllers\ReviewStudioController::class, 'index'])->name('review.studio.index');
+Route::post('/review-studio/try', [\App\Http\Controllers\ReviewStudioController::class, 'tryDrafts'])->middleware('throttle:20,1')->name('review.studio.try_drafts');
+Route::post('/review-studio/create', [\App\Http\Controllers\ReviewStudioController::class, 'createPage'])->middleware('throttle:10,1')->name('review.studio.create');
+Route::get('/review-studio/{slug}/qr', [\App\Http\Controllers\ReviewStudioController::class, 'downloadPublicQr'])->name('review.studio.qr');
+
+Route::get('/review/{slug}', [\App\Http\Controllers\PublicGymReviewController::class, 'show'])->name('gym.review.public.show');
+Route::post('/review/{slug}/drafts', [\App\Http\Controllers\PublicGymReviewController::class, 'generateDrafts'])->middleware('throttle:20,1')->name('gym.review.public.drafts');
+Route::post('/review/{slug}', [\App\Http\Controllers\PublicGymReviewController::class, 'submit'])->middleware('throttle:15,1')->name('gym.review.public.submit');
+Route::post('/review/{slug}/{review}/google-click', [\App\Http\Controllers\PublicGymReviewController::class, 'trackGoogleClick'])->middleware('throttle:30,1')->name('gym.review.public.google_click');

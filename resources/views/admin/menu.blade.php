@@ -153,6 +153,12 @@
                         </li>
                     @endif
                     @if (Gate::check('manage account settings') || Gate::check('manage general settings') || Gate::check('manage company settings'))
+                        <li class="pc-item {{ request()->is('app/reviews*') ? 'active' : '' }}">
+                            <a href="{{ route('gym.reviews.index') }}" class="pc-link">
+                                <span class="pc-micon"><i class="ti ti-star"></i></span>
+                                <span class="pc-mtext">{{ __('Review Studio Leads') }}</span>
+                            </a>
+                        </li>
                         <li class="pc-item {{ $routeName === 'setting.index' ? 'active' : '' }}">
                             <a href="{{ route('setting.index') }}" class="pc-link">
                                 <span class="pc-micon"><i class="ti ti-settings"></i></span>
@@ -573,6 +579,13 @@
                                 </a>
                             </li>
                         @endif
+
+                        <li class="pc-item {{ request()->is('app/reviews*') ? 'active' : '' }}">
+                            <a href="{{ route('gym.reviews.index') }}" class="pc-link">
+                                <span class="pc-micon"><i class="ti ti-star"></i></span>
+                                <span class="pc-mtext">{{ __('Review Studio') }}</span>
+                            </a>
+                        </li>
 
                         @if (Gate::check('manage whatsapp') || Gate::check('manage email templates') || Gate::check('manage communication') || Gate::check('manage note'))
                             @php

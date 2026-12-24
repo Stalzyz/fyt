@@ -225,6 +225,7 @@
                     <li><a href="#solutions">Solutions</a></li>
                     <li><a href="#integrations">Integrations</a></li>
                     <li><a href="#pricing">Pricing</a></li>
+                    <li><a href="{{ route('review.studio.index') }}">Review Studio</a></li>
                     <li><a href="#resources">Resources</a></li>
                     <li><a href="#contact">Contact</a></li>
                 </ul>
@@ -252,6 +253,7 @@
             <a href="#solutions">Solutions</a>
             <a href="#integrations">Integrations</a>
             <a href="#pricing">Pricing</a>
+            <a href="{{ route('review.studio.index') }}">Review Studio</a>
             <a href="#resources">Resources</a>
             <a href="#contact">Contact</a>
         </div>
@@ -599,6 +601,50 @@
                         <div class="gm-step-num">04</div>
                         <h3 class="gm-h3">Manage and Grow</h3>
                         <p>Track your operations, automate communication and monitor business performance.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        {{-- =====================================================================
+             FREE PUBLIC TOOL: BENGRID REVIEW STUDIO (LEAD MAGNET)
+             ===================================================================== --}}
+        <section class="gm-section" id="review-studio">
+            <div class="gm-container">
+                <div class="gm-reveal" style="background:linear-gradient(135deg, rgba(247,172,43,0.12), rgba(26,28,32,0.96)); border:1px solid rgba(247,172,43,0.34); border-radius:24px; padding:36px 28px;">
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:28px; align-items:center;">
+                        <div>
+                            <div class="gm-eyebrow">FREE TOOL FOR GYM OWNERS · BENGRID REVIEW STUDIO</div>
+                            <h2 class="gm-h2" style="margin-top:10px;">Make It Easier for Members to Share Their Experience.</h2>
+                            <p class="gm-lead" style="margin-top:10px;">
+                                A free AI-powered Google Review Generator for your gym. Members answer 3 quick questions, get natural English or Tamil review drafts to edit in their own words, and continue directly to Google.
+                            </p>
+                            <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; font-size:13px; color:#c8cdd6;">
+                                <span>&#10003; Shareable Gym Review Link &amp; QR</span>
+                                <span>&#10003; English &amp; Tamil Support</span>
+                                <span>&#10003; 100% Google Policy Compliant</span>
+                            </div>
+                        </div>
+                        <div style="background:rgba(17,18,21,0.88); border:1px solid rgba(255,255,255,0.09); border-radius:18px; padding:22px;">
+                            <div style="font-weight:700; font-size:16px; color:#fff; margin-bottom:4px;">Create Your Free Gym Review Page</div>
+                            <div style="font-size:13px; color:#9aa0aa; margin-bottom:14px;">Try the AI generator live or get your reception QR code — no login required.</div>
+                            <form method="GET" action="{{ route('review.studio.index') }}">
+                                <div style="margin-bottom:10px;">
+                                    <input type="text" name="gym" placeholder="Your Gym Name (e.g. IronPeak Fitness)" required
+                                        style="width:100%; background:#1f2228; border:1px solid rgba(255,255,255,0.12); color:#fff; border-radius:10px; padding:11px 13px; font-size:14px;">
+                                </div>
+                                <div style="margin-bottom:12px;">
+                                    <input type="url" name="google_url" placeholder="Google Review Link (Optional)"
+                                        style="width:100%; background:#1f2228; border:1px solid rgba(255,255,255,0.12); color:#fff; border-radius:10px; padding:11px 13px; font-size:14px;">
+                                </div>
+                                <button type="submit" class="gm-btn gm-btn--primary" style="width:100%; justify-content:center;">
+                                    Try Free Review Studio &rarr;
+                                </button>
+                            </form>
+                            <div style="text-align:center; font-size:11.5px; color:#8b919d; margin-top:10px;">
+                                Powered by BENGRID &middot; Gym Management Software
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
