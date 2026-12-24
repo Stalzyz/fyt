@@ -46,15 +46,11 @@
             -webkit-font-smoothing: antialiased;
         }
         .nav {
-            max-width: 960px; margin: 0 auto; padding: 18px 20px;
-            display: flex; align-items: center; justify-content: space-between; gap: 14px;
+            max-width: 720px; margin: 0 auto; padding: 22px 20px 8px;
+            display: flex; align-items: center; justify-content: center;
         }
-        .nav-brand { font-weight: 800; font-size: 17px; color: var(--text); text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
-        .nav-brand img { width: 28px; height: 28px; border-radius: 7px; object-fit: contain; }
-        .nav-brand span { color: var(--accent); }
-        .nav-links { display: flex; align-items: center; gap: 12px; }
-        .nav-link { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; }
-        .nav-link:hover { color: var(--text); }
+        .nav-brand { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+        .nav-brand img { height: 38px; width: auto; max-width: 200px; object-fit: contain; }
         .btn {
             display: inline-flex; align-items: center; justify-content: center; gap: 8px;
             border: none; border-radius: 12px; padding: 12px 18px;
@@ -116,15 +112,9 @@
 </head>
 <body>
     <header class="nav">
-        <a href="{{ url('/') }}" class="nav-brand">
-            <img src="{{ asset('assets/images/brand/bengrid-favicon.png') }}" alt="Bengrid">
-            <span>BENGRID</span> Review Studio
+        <a href="{{ url('/') }}" class="nav-brand" aria-label="BENGRID Home">
+            <img src="{{ asset('assets/images/brand/bengrid-logo.png') }}" alt="BENGRID">
         </a>
-        <div class="nav-links">
-            <a href="{{ url('/pricing') }}" class="nav-link">Pricing</a>
-            <a href="{{ url('/book-demo') }}" class="nav-link">Book Demo</a>
-            <a href="{{ route('register') }}" class="btn btn-primary btn-sm">Start Free Trial</a>
-        </div>
     </header>
 
     <main class="container">
