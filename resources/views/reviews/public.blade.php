@@ -256,12 +256,12 @@
             <h2 style="margin:0 0 6px; font-size:20px;">Your Review Draft Is Ready</h2>
             <p class="sub">Copy your words below, select your star rating on Google, and paste your review.</p>
             <div class="result-review-box" id="finalReviewPreview"></div>
-            <button type="button" class="btn btn-primary" id="copyAndGoogleBtn">
+            <a href="#" target="_blank" rel="noopener" class="btn btn-primary" id="copyAndGoogleBtn">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
                 </svg>
                 <span id="copyAndGoogleLabel">Copy Review &amp; Continue to Google</span>
-            </button>
+            </a>
             <p class="sub" id="copyStatusNote" style="margin-top:10px; color:var(--success); min-height:18px;"></p>
         </div>
 
@@ -334,6 +334,33 @@
         const reviewText = document.getElementById('reviewText');
         const aiGenInput = document.getElementById('aiGeneratedInput');
 
+        function safeCopyText(text) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).catch(() => legacyCopy(text));
+                return true;
+            }
+            return legacyCopy(text);
+        }
+
+        function legacyCopy(text) {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                ta.setSelectionRange(0, text.length);
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                return true;
+            } catch (_) {
+                return false;
+            }
+        }
+
         if (btnAi) {
             btnAi.addEventListener('click', async () => {
                 const origHtml = btnAi.innerHTML;
@@ -350,6 +377,14 @@
                             tone: toneInput.value
                         })
                     });
+                    if (res.status === 419) {
+                        window.location.reload();
+                        return;
+                    }
+                    if (res.status === 429) {
+                        alert('Please wait a few seconds before generating more drafts.');
+                        return;
+                    }
                     const data = await res.json();
                     draftsBox.innerHTML = '';
                     (data.drafts || []).forEach((draft, i) => {
@@ -380,6 +415,7 @@
         const form = document.getElementById('gymReviewForm');
         const submitBtn = document.getElementById('submitBtn');
         const formErr = document.getElementById('formErr');
+        const copyAndGoogleBtn = document.getElementById('copyAndGoogleBtn');
         let lastResponse = null;
 
         form.addEventListener('submit', async (e) => {
@@ -400,6 +436,13 @@
                     headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
                     body: fd
                 });
+                if (res.status === 419) {
+                    window.location.reload();
+                    return;
+                }
+                if (res.status === 429) {
+                    throw new Error('Too many attempts. Please wait a minute and try again.');
+                }
                 const data = await res.json();
                 if (!res.ok || !data.ok) {
                     throw new Error(data.message || 'Please check your input and try again.');
@@ -408,7 +451,11 @@
                 form.style.display = 'none';
                 document.getElementById('finalReviewPreview').textContent = data.review_text;
                 const gUrl = data.google_review_url || fallbackGoogleUrl;
-                if (!gUrl) {
+                if (gUrl) {
+                    copyAndGoogleBtn.setAttribute('href', gUrl);
+                } else {
+                    copyAndGoogleBtn.removeAttribute('target');
+                    copyAndGoogleBtn.setAttribute('href', '#');
                     document.getElementById('copyAndGoogleLabel').textContent = 'Copy Review';
                 }
                 document.getElementById('googleResultCard').style.display = 'block';
@@ -420,24 +467,21 @@
             }
         });
 
-        document.getElementById('copyAndGoogleBtn').addEventListener('click', async () => {
+        copyAndGoogleBtn.addEventListener('click', (e) => {
             if (!lastResponse) return;
             const text = lastResponse.review_text || '';
             const gUrl = lastResponse.google_review_url || fallbackGoogleUrl;
-            try {
-                await navigator.clipboard.writeText(text);
-                document.getElementById('copyStatusNote').textContent = 'Review copied to clipboard!';
-            } catch (_) {
-                document.getElementById('copyStatusNote').textContent = 'Copy the review above and paste it on Google.';
-            }
+            safeCopyText(text);
+            document.getElementById('copyStatusNote').textContent = 'Review copied to clipboard!';
             if (lastResponse.track_click_url) {
                 fetch(lastResponse.track_click_url, {
                     method: 'POST',
+                    keepalive: true,
                     headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' }
                 }).catch(() => {});
             }
-            if (gUrl) {
-                window.open(gUrl, '_blank', 'noopener');
+            if (!gUrl) {
+                e.preventDefault();
             }
         });
     })();

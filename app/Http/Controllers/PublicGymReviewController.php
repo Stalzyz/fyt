@@ -7,6 +7,7 @@ use App\Models\GymReview;
 use App\Models\GymReviewSetting;
 use App\Services\ReviewDraftService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -61,12 +62,20 @@ class PublicGymReviewController extends Controller
 
         $setting->increment('drafts_generated');
 
-        $recentReviews = GymReview::where('review_setting_id', $setting->id)
-            ->when($setting->parent_id, fn ($q) => $q->orWhere('parent_id', $setting->parent_id))
+        $recentDb = GymReview::where(function ($q) use ($setting) {
+            $q->where('review_setting_id', $setting->id);
+            if ($setting->parent_id) {
+                $q->orWhere('parent_id', $setting->parent_id);
+            }
+        })
             ->latest()
             ->limit(15)
             ->pluck('review_text')
             ->all();
+
+        $cacheKey = 'review_studio_recent_drafts_' . $setting->id;
+        $recentCached = Cache::get($cacheKey, []);
+        $recentAll = array_values(array_unique(array_merge($recentDb, is_array($recentCached) ? $recentCached : [])));
 
         $result = $draftService->generateDrafts(
             $setting->displayGymName(),
@@ -77,8 +86,12 @@ class PublicGymReviewController extends Controller
             $validated['tone'] ?? 'natural',
             $setting->displayGymLocation(),
             $setting->parsedSeoKeywords(),
-            $recentReviews
+            $recentAll
         );
+
+        // Remember generated drafts for 24h so even rapid repeat clicks never repeat phrasing
+        $updatedCache = array_slice(array_merge($result['drafts'] ?? [], is_array($recentCached) ? $recentCached : []), 0, 18);
+        Cache::put($cacheKey, $updatedCache, now()->addHours(24));
 
         return response()->json($result);
     }

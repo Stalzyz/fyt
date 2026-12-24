@@ -82,6 +82,12 @@ class GymReviewController extends Controller
         $tenantId = (int) parentId();
         $setting = GymReviewSetting::forTenant($tenantId);
 
+        if ($request->filled('google_review_url')) {
+            $request->merge([
+                'google_review_url' => GymReviewSetting::normalizeGoogleUrl($request->input('google_review_url')),
+            ]);
+        }
+
         $validated = $request->validate([
             'slug' => 'required|string|max:100|unique:gym_review_settings,slug,' . $setting->id,
             'gym_location' => 'nullable|string|max:160',
@@ -174,6 +180,12 @@ class GymReviewController extends Controller
 
         if ((int) $review->parent_id !== (int) parentId()) {
             abort(403);
+        }
+
+        if ($request->filled('google_review_url')) {
+            $request->merge([
+                'google_review_url' => GymReviewSetting::normalizeGoogleUrl($request->input('google_review_url')),
+            ]);
         }
 
         $validated = $request->validate([

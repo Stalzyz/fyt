@@ -50,6 +50,12 @@ class ReviewStudioController extends Controller
             return response()->json(['message' => 'Invalid submission.'], 422);
         }
 
+        if ($request->filled('google_review_url')) {
+            $request->merge([
+                'google_review_url' => GymReviewSetting::normalizeGoogleUrl($request->input('google_review_url')),
+            ]);
+        }
+
         $validated = $request->validate([
             'gym_name' => 'required|string|min:2|max:120',
             'gym_location' => 'nullable|string|max:160',
@@ -60,10 +66,10 @@ class ReviewStudioController extends Controller
             'welcome_message' => 'nullable|string|max:260',
         ]);
 
-        $googleUrl = trim((string) ($validated['google_review_url'] ?? '')) ?: null;
+        $googleUrl = GymReviewSetting::normalizeGoogleUrl($validated['google_review_url']);
         if (! GymReviewSetting::isTrustedGoogleUrl($googleUrl)) {
             return response()->json([
-                'message' => 'Google Review URL must be an HTTPS Google link (e.g., https://g.page/r/... or https://search.google.com/...).',
+                'message' => 'Google Review URL must be an HTTPS Google link (e.g., https://g.page/r/..., https://share.google/..., or https://maps.app.goo.gl/...).',
             ], 422);
         }
 

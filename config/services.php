@@ -31,4 +31,9 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'openai' => [
+        'key' => env('OPENAI_API_KEY'),
+        'review_model' => env('OPENAI_REVIEW_MODEL', 'gpt-4o-mini'),
+    ],
+
 ];

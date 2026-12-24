@@ -146,7 +146,7 @@
 
                 <div class="field">
                     <label class="lbl">Google Review Link *</label>
-                    <input type="url" name="google_review_url" id="createGoogleUrl" required placeholder="https://g.page/r/YOUR_CODE/review" value="{{ $prefillGoogleUrl }}">
+                    <input type="text" name="google_review_url" id="createGoogleUrl" required placeholder="https://g.page/r/YOUR_CODE/review" value="{{ $prefillGoogleUrl }}">
                 </div>
 
                 <div class="field">

@@ -187,6 +187,17 @@ class GymReviewsTest extends TestCase
             'google_review_url' => 'https://evil-phishing-example.com/steal',
         ])->assertStatus(422);
 
+        // Failproof: accept schemeless g.page link & share.google link (auto-normalized to https://)
+        $this->postJson(route('review.studio.create'), [
+            'gym_name' => 'Auto HTTPS Gym ' . uniqid(),
+            'google_review_url' => 'g.page/r/AUTOHTTPS/review',
+        ])->assertOk()->assertJsonPath('ok', true);
+
+        $this->postJson(route('review.studio.create'), [
+            'gym_name' => 'Share Google Gym ' . uniqid(),
+            'google_review_url' => 'https://share.google/abc123XYZ',
+        ])->assertOk()->assertJsonPath('ok', true);
+
         // Security: Trainee cannot access owner's /app/reviews dashboard
         $owner = $this->makeOwner('owner.guard.' . uniqid() . '@example.com');
         $trainee = User::create([

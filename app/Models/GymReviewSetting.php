@@ -187,13 +187,34 @@ class GymReviewSetting extends Model
             ->all();
     }
 
+    public static function normalizeGoogleUrl(?string $url): ?string
+    {
+        if ($url === null) {
+            return null;
+        }
+
+        $trimmed = trim($url);
+        if ($trimmed === '') {
+            return null;
+        }
+
+        if (! preg_match('#^https?://#i', $trimmed)) {
+            $trimmed = 'https://' . ltrim($trimmed, '/');
+        } elseif (str_starts_with(strtolower($trimmed), 'http://')) {
+            $trimmed = 'https://' . substr($trimmed, 7);
+        }
+
+        return $trimmed;
+    }
+
     public static function isTrustedGoogleUrl(?string $url): bool
     {
         if ($url === null || trim($url) === '') {
             return true;
         }
 
-        $parsed = parse_url(trim($url));
+        $normalized = self::normalizeGoogleUrl($url);
+        $parsed = parse_url((string) $normalized);
         if (! is_array($parsed)) {
             return false;
         }
@@ -207,6 +228,7 @@ class GymReviewSetting extends Model
 
         $allowedHosts = [
             'g.page',
+            'share.google',
             'google.com',
             'www.google.com',
             'search.google.com',
@@ -219,13 +241,18 @@ class GymReviewSetting extends Model
             return true;
         }
 
-        return str_ends_with($host, '.google.com') || str_ends_with($host, '.google.co.in');
+        return str_ends_with($host, '.google.com')
+            || str_ends_with($host, '.google.co.in')
+            || str_ends_with($host, '.g.page');
     }
 
     public function renderPrintablePosterSvg(string $publicUrl, string $qrInnerSvg): string
     {
-        $gymName = htmlspecialchars($this->displayGymName(), ENT_QUOTES, 'UTF-8');
-        $displayUrl = htmlspecialchars(preg_replace('#^https?://#', '', $publicUrl), ENT_QUOTES, 'UTF-8');
+        $rawName = $this->displayGymName();
+        $nameLen = mb_strlen($rawName);
+        $titleSize = $nameLen > 34 ? 24 : ($nameLen > 24 ? 30 : 38);
+        $gymName = htmlspecialchars(mb_strimwidth($rawName, 0, 48, '...'), ENT_QUOTES, 'UTF-8');
+        $displayUrl = htmlspecialchars(mb_strimwidth((string) preg_replace('#^https?://#', '', $publicUrl), 0, 48, '...'), ENT_QUOTES, 'UTF-8');
 
         // Strip XML header from inner QR SVG so it nests cleanly
         $cleanQr = preg_replace('/<\?xml[^>]*\?>\s*/', '', $qrInnerSvg);
@@ -238,7 +265,7 @@ class GymReviewSetting extends Model
   <rect width="720" height="1020" rx="36" fill="#141517"/>
   <rect x="24" y="24" width="672" height="972" rx="28" fill="#1b1d22" stroke="#F7AC2B" stroke-opacity="0.45" stroke-width="2"/>
   <text x="360" y="102" text-anchor="middle" fill="#F7AC2B" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="3">SHARE YOUR EXPERIENCE</text>
-  <text x="360" y="158" text-anchor="middle" fill="#FFFFFF" font-family="Inter, Arial, sans-serif" font-size="38" font-weight="800">{$gymName}</text>
+  <text x="360" y="158" text-anchor="middle" fill="#FFFFFF" font-family="Inter, Arial, sans-serif" font-size="{$titleSize}" font-weight="800">{$gymName}</text>
   <text x="360" y="202" text-anchor="middle" fill="#9AA0AA" font-family="Inter, Arial, sans-serif" font-size="20">Scan with your phone camera to review us on Google</text>
   <rect x="120" y="232" width="480" height="480" rx="28" fill="#FFFFFF"/>
   {$cleanQr}

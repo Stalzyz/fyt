@@ -93,9 +93,9 @@ class ReviewDraftService
 
     protected function resolveApiKey(): ?string
     {
-        $envKey = env('OPENAI_API_KEY') ?: config('services.openai.key');
-        if (! empty($envKey)) {
-            return trim((string) $envKey);
+        $cfgKey = config('services.openai.key') ?: env('OPENAI_API_KEY');
+        if (! empty($cfgKey)) {
+            return trim((string) $cfgKey);
         }
 
         try {
@@ -190,7 +190,7 @@ class ReviewDraftService
             $response = Http::withToken($apiKey)
                 ->timeout(14)
                 ->post('https://api.openai.com/v1/chat/completions', [
-                    'model' => env('OPENAI_REVIEW_MODEL', 'gpt-4o-mini'),
+                    'model' => config('services.openai.review_model', 'gpt-4o-mini'),
                     'temperature' => 0.92,
                     'presence_penalty' => 0.65,
                     'frequency_penalty' => 0.45,
