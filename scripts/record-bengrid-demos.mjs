@@ -169,7 +169,7 @@ const MODULES = [
     run: async (page) => {
       await page.goto(`${BASE_URL}/membership`, { waitUntil: 'networkidle' });
       await caption(page, 'Module 03: Create Monthly, Quarterly & Yearly Plans', 2400);
-      await smoothScroll(page, 300, 1600);
+      await smoothClick(page, 'a.customModal', 'Click Add Plan to Create Any Custom Membership Tier', 2800);
     },
   },
   {
@@ -296,16 +296,36 @@ async function main() {
     browser = await chromium.launch({ headless: true });
   }
   try {
+    let sharedAuthState = null;
+
+    // Pre-authenticate once in a silent context if Module 1 is not the first clip
+    if (selected[0].id !== 1) {
+      const authCtx = await browser.newContext({ viewport: VIEWPORT });
+      const authPage = await authCtx.newPage();
+      await loginAsOwner(authPage);
+      sharedAuthState = await authCtx.storageState();
+      await authCtx.close();
+    }
+
     for (const mod of selected) {
       console.log(`\nRecording Module ${mod.id} -> ${mod.file} (${VIEWPORT.width}x${VIEWPORT.height})...`);
-      const context = await browser.newContext({
+      const contextOpts = {
         viewport: VIEWPORT,
         recordVideo: { dir: TMP_DIR, size: VIEWPORT },
-      });
+      };
+      if (sharedAuthState) {
+        contextOpts.storageState = sharedAuthState;
+      }
+
+      const context = await browser.newContext(contextOpts);
       await context.addInitScript(OVERLAY_INIT_SCRIPT);
       const page = await context.newPage();
 
-      await loginAsOwner(page);
+      // Single smooth login ONLY at the start of Module 1; reuse session for Modules 2..12
+      if (!sharedAuthState) {
+        await loginAsOwner(page);
+        sharedAuthState = await context.storageState();
+      }
       await mod.run(page);
 
       const video = page.video();

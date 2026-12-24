@@ -54,7 +54,7 @@
                                     <tr>
                                         <td>{{ $membership->title }} </td>
                                         <td>
-                                            {{ \App\Models\Membership::$package[$membership->package] }}
+                                            {{ \App\Models\Membership::$package[strtolower((string) $membership->package)] ?? ucfirst((string) $membership->package) }}
                                         </td>
                                         <td>{{ priceFormat($membership->amount) }} </td>
 

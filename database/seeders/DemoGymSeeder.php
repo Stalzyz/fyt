@@ -30,7 +30,21 @@ class DemoGymSeeder extends Seeder
     public function run(): void
     {
         $ownerRole = Role::where('name', 'owner')->first();
-        $unlimitedPlan = Subscription::where('interval', 'Unlimited')->first() ?? Subscription::first();
+        $unlimitedPlan = Subscription::where('interval', 'Unlimited')->first()
+            ?? Subscription::first()
+            ?? Subscription::create(array_merge([
+                'title' => 'Lifetime Pro',
+                'interval' => 'Unlimited',
+                'package_amount' => 24999,
+                'trial_days' => 0,
+                'user_limit' => 0,
+                'trainer_limit' => 0,
+                'trainee_limit' => 0,
+                'outlet_limit' => 0,
+                'biometric_device_limit' => 0,
+                'is_public' => 1,
+                'enabled_logged_history' => 1,
+            ], collect(Subscription::featureCatalog())->mapWithKeys(fn ($v, $k) => [$k => true])->all()));
 
         // 1. Demo Gym Owner (IronPeak Fitness — Coimbatore)
         $owner = User::updateOrCreate(
@@ -110,17 +124,17 @@ class DemoGymSeeder extends Seeder
             ['parent_id' => $orgId, 'title' => 'Strength & Conditioning']
         );
 
-        $monthlyPlan = Membership::firstOrCreate(
+        $monthlyPlan = Membership::updateOrCreate(
             ['parent_id' => $orgId, 'title' => 'Monthly Starter'],
-            ['package' => 'Monthly', 'amount' => 2000, 'notes' => 'Full gym floor + QR attendance']
+            ['package' => 'monthly', 'amount' => 2000, 'notes' => 'Full gym floor + QR attendance']
         );
-        $quarterlyPlan = Membership::firstOrCreate(
+        $quarterlyPlan = Membership::updateOrCreate(
             ['parent_id' => $orgId, 'title' => 'Quarterly Transformation'],
-            ['package' => 'Quarterly', 'amount' => 5500, 'notes' => 'Includes workout & diet tracking']
+            ['package' => 'quarterly', 'amount' => 5500, 'notes' => 'Includes workout & diet tracking']
         );
-        $annualPlan = Membership::firstOrCreate(
+        $annualPlan = Membership::updateOrCreate(
             ['parent_id' => $orgId, 'title' => 'Annual Pro'],
-            ['package' => 'Yearly', 'amount' => 16000, 'notes' => 'All-access + biometric door + priority coaching']
+            ['package' => 'yearly', 'amount' => 16000, 'notes' => 'All-access + biometric door + priority coaching']
         );
 
         // 4. Demo Coaches
