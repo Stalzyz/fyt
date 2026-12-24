@@ -42,7 +42,7 @@ class DemoGymSeeder extends Seeder
                 'phone_number' => '+919843100001',
                 'lang' => 'english',
                 'subscription' => $unlimitedPlan?->id ?? 1,
-                'subscription_expire_date' => now()->addYear()->toDateString(),
+                'subscription_expire_date' => null,
                 'parent_id' => 1,
                 'is_active' => 1,
                 'email_verified_at' => now(),

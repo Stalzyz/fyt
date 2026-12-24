@@ -123,6 +123,14 @@ async function smoothScroll(page, pixels = 420, waitMs = 1200) {
   await page.waitForTimeout(waitMs);
 }
 
+async function safeFill(page, selector, value) {
+  const loc = page.locator(selector).first();
+  if (await loc.count()) {
+    await loc.scrollIntoViewIfNeeded();
+    await loc.fill(value);
+  }
+}
+
 async function loginAsOwner(page) {
   await page.goto(`${BASE_URL}/login`, { waitUntil: 'networkidle' });
   await page.fill('input[name="email"]', DEMO_EMAIL);
@@ -172,8 +180,8 @@ const MODULES = [
       await caption(page, 'Module 04: Register Member — Contact, Plan & Auto-Invoice', 2000);
       await smoothScroll(page, 520, 1600);
       await caption(page, 'Enter Height, Weight & Sizes — Live BMI Calculates Automatically', 2200);
-      await page.fill('#height_cm', '175');
-      await page.fill('#weight_kg', '72');
+      await safeFill(page, '#height_cm', '175');
+      await safeFill(page, '#weight_kg', '72');
       await page.waitForTimeout(1400);
       await smoothScroll(page, 460, 1600);
       await caption(page, 'Trigger Instant eSSL Finger or Face Enrolment Right on Sign-Up', 2400);
@@ -269,14 +277,24 @@ function convertWebmToMp4(webmPath, mp4Path) {
 async function main() {
   const selected = TARGET_MODULE === 'all'
     ? MODULES
-    : MODULES.filter((m) => String(m.id) === String(TARGET_MODULE));
+    : TARGET_MODULE.includes('-')
+      ? (() => {
+          const [a, b] = TARGET_MODULE.split('-').map(Number);
+          return MODULES.filter((m) => m.id >= a && m.id <= b);
+        })()
+      : MODULES.filter((m) => String(m.id) === String(TARGET_MODULE));
 
   if (selected.length === 0) {
     console.error(`Unknown --module=${TARGET_MODULE}. Use 1..12 or all.`);
     process.exit(1);
   }
 
-  const browser = await chromium.launch({ headless: true });
+  let browser;
+  try {
+    browser = await chromium.launch({ headless: true, channel: 'chrome' });
+  } catch {
+    browser = await chromium.launch({ headless: true });
+  }
   try {
     for (const mod of selected) {
       console.log(`\nRecording Module ${mod.id} -> ${mod.file} (${VIEWPORT.width}x${VIEWPORT.height})...`);
