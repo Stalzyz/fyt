@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\McpApiToken;
+use App\Models\McpAuditLog;
 use App\Services\BengridMcpService;
+use App\Services\BengridSuperAdminMcpService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -11,33 +13,25 @@ class McpServerController extends Controller
 {
     public const PROTOCOL_VERSION = '2025-03-26';
 
-    /**
-     * GET /mcp — Discovery / health metadata for Streamable HTTP MCP clients (Meta Muse, Muse Code, etc.)
-     */
     public function info(): JsonResponse
     {
         return response()->json([
             'name' => 'bengrid-mcp',
-            'version' => '1.0.0',
+            'version' => '2.0.0',
             'protocolVersion' => self::PROTOCOL_VERSION,
             'transport' => 'streamable_http',
             'endpoint' => url('/mcp'),
+            'scopes' => ['tenant (bg_mcp_*)', 'super_admin (bg_mcp_admin_*)'],
             'authentication' => 'Bearer token (generate inside Bengrid -> AI & MCP Connectors)',
         ]);
     }
 
-    /**
-     * DELETE /mcp — Stateless Streamable HTTP session termination.
-     */
     public function close()
     {
         return response()->noContent();
     }
 
-    /**
-     * POST /mcp — JSON-RPC 2.0 Streamable HTTP MCP endpoint.
-     */
-    public function handle(Request $request, BengridMcpService $mcp)
+    public function handle(Request $request, BengridMcpService $tenantMcp, BengridSuperAdminMcpService $adminMcp)
     {
         $token = $this->authenticate($request);
         if (! $token) {
@@ -60,7 +54,6 @@ class McpServerController extends Controller
         $method = (string) ($payload['method'] ?? '');
         $params = is_array($payload['params'] ?? null) ? $payload['params'] : [];
 
-        // Notifications (no id) return 202 Accepted per MCP Streamable HTTP spec
         if ($id === null && str_starts_with($method, 'notifications/')) {
             return response('', 202);
         }
@@ -72,26 +65,36 @@ class McpServerController extends Controller
                     'tools' => ['listChanged' => false],
                 ],
                 'serverInfo' => [
-                    'name' => 'bengrid-mcp',
-                    'version' => '1.0.0',
+                    'name' => $token->isSuperAdmin() ? 'bengrid-super-admin-mcp' : 'bengrid-mcp',
+                    'version' => '2.0.0',
                 ],
-                'instructions' => 'Bengrid Gym Management MCP server. All queries and actions are strictly scoped to the authenticated gym workspace.',
+                'instructions' => $token->isSuperAdmin()
+                    ? 'Bengrid Super Admin MCP server. Every gym operation requires explicit gymId and is audit-logged.'
+                    : 'Bengrid Gym Tenant MCP server. All queries and actions are strictly scoped to your gym workspace.',
             ]),
 
             'ping' => $this->rpcResult($id, (object) []),
 
             'tools/list' => $this->rpcResult($id, [
-                'tools' => $mcp->toolDefinitions(),
+                'tools' => $token->isSuperAdmin()
+                    ? $adminMcp->toolDefinitions()
+                    : $tenantMcp->toolDefinitions(),
             ]),
 
-            'tools/call' => $this->executeToolCall($id, (int) $token->parent_id, $params, $mcp),
+            'tools/call' => $this->executeToolCall($request, $id, $token, $params, $tenantMcp, $adminMcp),
 
             default => $this->rpcError($id, -32601, "Method not found: {$method}", 200),
         };
     }
 
-    protected function executeToolCall($id, int $tenantId, array $params, BengridMcpService $mcp): JsonResponse
-    {
+    protected function executeToolCall(
+        Request $request,
+        $id,
+        McpApiToken $token,
+        array $params,
+        BengridMcpService $tenantMcp,
+        BengridSuperAdminMcpService $adminMcp
+    ): JsonResponse {
         $toolName = (string) ($params['name'] ?? '');
         $arguments = is_array($params['arguments'] ?? null) ? $params['arguments'] : [];
 
@@ -99,8 +102,43 @@ class McpServerController extends Controller
             return $this->rpcError($id, -32602, 'Invalid params: tool name is required.');
         }
 
+        $isAdminTool = in_array($toolName, $adminMcp->toolNames(), true);
+
+        // Strict scope enforcement: tenant token CANNOT call any super-admin tool -> HTTP 403
+        if ($isAdminTool && ! $token->isSuperAdmin()) {
+            $this->writeAudit($request, $token, $toolName, null, $arguments, null, null, 'forbidden', 'Tenant token cannot invoke Super Admin MCP tools.');
+
+            return $this->rpcError($id, -32003, 'Forbidden: Super Admin MCP token (bg_mcp_admin_*) is required for this tool.', 403);
+        }
+
         try {
-            $data = $mcp->callTool($tenantId, $toolName, $arguments);
+            if ($token->isSuperAdmin()) {
+                if ($isAdminTool) {
+                    $res = $adminMcp->callTool($toolName, $arguments);
+                    $data = $res['data'];
+                    $this->writeAudit(
+                        $request,
+                        $token,
+                        $toolName,
+                        $res['target_gym_id'] ?? null,
+                        $arguments,
+                        $res['before'] ?? null,
+                        $res['after'] ?? null,
+                        'ok',
+                        null
+                    );
+                } else {
+                    // Super admin calling a tenant tool directly must pass explicit gymId (no implicit tenant)
+                    if (empty($arguments['gymId'])) {
+                        throw new \InvalidArgumentException('Super Admin calls require explicit gymId (or use impersonate_read).');
+                    }
+                    $gymId = (int) $arguments['gymId'];
+                    $data = $tenantMcp->callTool($gymId, $toolName, $arguments);
+                    $this->writeAudit($request, $token, $toolName, $gymId, $arguments, null, null, 'ok', null);
+                }
+            } else {
+                $data = $tenantMcp->callTool((int) $token->parent_id, $toolName, $arguments);
+            }
 
             return $this->rpcResult($id, [
                 'content' => [
@@ -113,19 +151,53 @@ class McpServerController extends Controller
                 'isError' => false,
             ]);
         } catch (\InvalidArgumentException $e) {
+            if ($token->isSuperAdmin()) {
+                $this->writeAudit($request, $token, $toolName, isset($arguments['gymId']) ? (int) $arguments['gymId'] : null, $arguments, null, null, 'error', $e->getMessage());
+            }
+
             return $this->rpcResult($id, [
-                'content' => [
-                    ['type' => 'text', 'text' => $e->getMessage()],
-                ],
+                'content' => [['type' => 'text', 'text' => $e->getMessage()]],
                 'isError' => true,
             ]);
         } catch (\Throwable $e) {
+            if ($token->isSuperAdmin()) {
+                $this->writeAudit($request, $token, $toolName, isset($arguments['gymId']) ? (int) $arguments['gymId'] : null, $arguments, null, null, 'error', $e->getMessage());
+            }
+
             return $this->rpcResult($id, [
-                'content' => [
-                    ['type' => 'text', 'text' => 'Tool execution error: ' . $e->getMessage()],
-                ],
+                'content' => [['type' => 'text', 'text' => 'Tool execution error: ' . $e->getMessage()]],
                 'isError' => true,
             ]);
+        }
+    }
+
+    protected function writeAudit(
+        Request $request,
+        McpApiToken $token,
+        string $toolName,
+        ?int $targetGymId,
+        array $arguments,
+        ?array $before,
+        ?array $after,
+        string $status,
+        ?string $errorMessage
+    ): void {
+        try {
+            McpAuditLog::create([
+                'mcp_api_token_id' => $token->id,
+                'actor_user_id' => $token->created_by ?: $token->parent_id,
+                'scope' => $token->scope,
+                'tool_name' => $toolName,
+                'target_gym_id' => $targetGymId,
+                'arguments' => $arguments,
+                'before_state' => $before,
+                'after_state' => $after,
+                'status' => $status,
+                'error_message' => $errorMessage,
+                'ip_address' => $request->ip(),
+            ]);
+        } catch (\Throwable $e) {
+            // Never block response if audit log insert fails
         }
     }
 

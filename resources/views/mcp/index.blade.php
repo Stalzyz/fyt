@@ -29,7 +29,7 @@
         <div class="col-12 col-lg-6">
             <div class="card mb-3">
                 <div class="card-header d-flex align-items-center justify-content-between">
-                    <h5 class="mb-0">{{ __('Remote MCP Server Endpoint') }}</h5>
+                    <h5 class="mb-0">{{ !empty($isSuperAdmin) ? __('Super Admin MCP Endpoint (bg_mcp_admin_*)') : __('Remote MCP Server Endpoint') }}</h5>
                     <span class="badge bg-success">{{ __('Streamable HTTP · Ready') }}</span>
                 </div>
                 <div class="card-body">

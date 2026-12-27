@@ -332,6 +332,11 @@ class BengridMcpService
 
     protected function listBiometricDoors(int $tenantId): array
     {
+        $owner = User::find($tenantId);
+        if ($owner && ! $owner->hasPackageFeature('enabled_biometric')) {
+            throw new \InvalidArgumentException('Biometric door access (enabled_biometric) is disabled for this gym.');
+        }
+
         $doors = BiometricDevice::where('parent_id', $tenantId)
             ->get()
             ->map(fn (BiometricDevice $d) => [

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\McpApiToken;
 use App\Services\BengridMcpService;
+use App\Services\BengridSuperAdminMcpService;
 use Illuminate\Http\Request;
 
 class McpConnectController extends Controller
@@ -16,16 +17,20 @@ class McpConnectController extends Controller
         }
     }
 
-    public function index(BengridMcpService $mcp)
+    public function index(BengridMcpService $tenantMcp, BengridSuperAdminMcpService $adminMcp)
     {
         $this->ensureAllowed();
 
+        $isSuperAdmin = auth()->user()->type === 'super admin';
         $tenantId = (int) parentId();
-        $tokens = McpApiToken::where('parent_id', $tenantId)->latest()->get();
-        $endpointUrl = url('/mcp');
-        $tools = $mcp->toolDefinitions();
+        $tokens = $isSuperAdmin
+            ? McpApiToken::where('scope', McpApiToken::SCOPE_SUPER_ADMIN)->latest()->get()
+            : McpApiToken::where('parent_id', $tenantId)->where('scope', McpApiToken::SCOPE_TENANT)->latest()->get();
 
-        return view('mcp.index', compact('tokens', 'endpointUrl', 'tools'));
+        $endpointUrl = url('/mcp');
+        $tools = $isSuperAdmin ? $adminMcp->toolDefinitions() : $tenantMcp->toolDefinitions();
+
+        return view('mcp.index', compact('tokens', 'endpointUrl', 'tools', 'isSuperAdmin'));
     }
 
     public function store(Request $request)
@@ -36,10 +41,14 @@ class McpConnectController extends Controller
             'name' => 'required|string|max:100',
         ]);
 
-        $issued = McpApiToken::issueForTenant((int) parentId(), $validated['name'], (int) auth()->id());
+        if (auth()->user()->type === 'super admin') {
+            $issued = McpApiToken::issueSuperAdmin((int) auth()->id(), $validated['name']);
+        } else {
+            $issued = McpApiToken::issueForTenant((int) parentId(), $validated['name'], (int) auth()->id());
+        }
 
         return redirect()->route('mcp.connect.index')
-            ->with('success', __('MCP Bearer token created. Copy it now — it will only be shown once.'))
+            ->with('success', __('MCP Bearer token created. Store it securely in Meta Muse Vault — it will only be shown once.'))
             ->with('new_mcp_token', $issued['plain']);
     }
 
@@ -47,7 +56,8 @@ class McpConnectController extends Controller
     {
         $this->ensureAllowed();
 
-        if ((int) $token->parent_id !== (int) parentId()) {
+        $isSuperAdmin = auth()->user()->type === 'super admin';
+        if (! $isSuperAdmin && (int) $token->parent_id !== (int) parentId()) {
             abort(403);
         }
 

@@ -159,6 +159,12 @@
                                 <span class="pc-mtext">{{ __('Review Studio Leads') }}</span>
                             </a>
                         </li>
+                        <li class="pc-item {{ request()->is('app/mcp-connect*') ? 'active' : '' }}">
+                            <a href="{{ route('mcp.connect.index') }}" class="pc-link">
+                                <span class="pc-micon"><i class="ti ti-plug"></i></span>
+                                <span class="pc-mtext">{{ __('Super Admin MCP') }}</span>
+                            </a>
+                        </li>
                         <li class="pc-item {{ $routeName === 'setting.index' ? 'active' : '' }}">
                             <a href="{{ route('setting.index') }}" class="pc-link">
                                 <span class="pc-micon"><i class="ti ti-settings"></i></span>
