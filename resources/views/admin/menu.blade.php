@@ -586,6 +586,12 @@
                                 <span class="pc-mtext">{{ __('Review Studio') }}</span>
                             </a>
                         </li>
+                        <li class="pc-item {{ request()->is('app/mcp-connect*') ? 'active' : '' }}">
+                            <a href="{{ route('mcp.connect.index') }}" class="pc-link">
+                                <span class="pc-micon"><i class="ti ti-plug"></i></span>
+                                <span class="pc-mtext">{{ __('AI & MCP Connectors') }}</span>
+                            </a>
+                        </li>
 
                         @if (Gate::check('manage whatsapp') || Gate::check('manage email templates') || Gate::check('manage communication') || Gate::check('manage note'))
                             @php

@@ -647,6 +647,13 @@ Route::prefix('app')->middleware(['auth', 'XSS'])->group(function () {
         Route::delete('/{review}', [\App\Http\Controllers\GymReviewController::class, 'destroy'])->name('gym.reviews.destroy');
     });
 
+    // Meta Muse & AI MCP Connectors (Owner Dashboard)
+    Route::prefix('mcp-connect')->group(function () {
+        Route::get('/', [\App\Http\Controllers\McpConnectController::class, 'index'])->name('mcp.connect.index');
+        Route::post('/tokens', [\App\Http\Controllers\McpConnectController::class, 'store'])->name('mcp.connect.store');
+        Route::delete('/tokens/{token}', [\App\Http\Controllers\McpConnectController::class, 'destroy'])->name('mcp.connect.destroy');
+    });
+
     // Super Admin Per-Tenant Package Feature & Limit Overrides
     Route::post('/tenants/{user}/feature-overrides', [\App\Http\Controllers\UserController::class, 'updateFeatureOverrides'])
         ->name('users.feature_overrides');
@@ -664,6 +671,11 @@ Route::prefix('iclock')->group(function () {
 Route::get('/checkin/{outlet}/{sig}', [\App\Http\Controllers\OutletCheckinController::class, 'show'])->name('outlet.checkin.show');
 Route::post('/checkin/{outlet}/{sig}', [\App\Http\Controllers\OutletCheckinController::class, 'submit'])->name('outlet.checkin.submit');
 Route::get('/portal/{slug}/login', [\App\Http\Controllers\WhiteLabelController::class, 'portalLogin'])->name('whitelabel.portal.login');
+
+// Public Streamable HTTP Remote MCP Server (Meta Muse, Muse Code, Claude, ChatGPT)
+Route::get('/mcp', [\App\Http\Controllers\McpServerController::class, 'info'])->name('mcp.info');
+Route::post('/mcp', [\App\Http\Controllers\McpServerController::class, 'handle'])->middleware('throttle:120,1')->name('mcp.handle');
+Route::delete('/mcp', [\App\Http\Controllers\McpServerController::class, 'close'])->name('mcp.close');
 
 // Public BENGRID Review Studio (Free Lead-Magnet Tool) & Shareable Gym Review Pages
 Route::get('/review-studio', [\App\Http\Controllers\ReviewStudioController::class, 'index'])->name('review.studio.index');
